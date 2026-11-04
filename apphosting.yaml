@@ -14,9 +14,9 @@ env:
   - variable: RAZORPAY_KEY_SECRET
     secret: RAZORPAY_KEY_SECRET
   - variable: RAZORPAY_KEY_ID
-    value: rzp_live_T2lZIXOSc8dXuA
+    value: rzp_live_TvxRgh226kOcC9
   - variable: NEXT_PUBLIC_RAZORPAY_KEY_ID
-    value: rzp_live_T2lZIXOSc8dXuA
+    value: rzp_live_TvxRgh226kOcC9
   - variable: RAZORPAY_WEBHOOK_SECRET
     secret: RAZORPAY_WEBHOOK_SECRET
 

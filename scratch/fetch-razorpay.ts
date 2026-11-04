@@ -6,8 +6,8 @@ import * as path from 'path';
 dotenv.config({ path: path.join(__dirname, '../.env.local') });
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
-const key_id = process.env.RAZORPAY_KEY_ID || 'rzp_live_T2lZIXOSc8dXuA';
-const key_secret = process.env.RAZORPAY_KEY_SECRET || 'qwc68Pt1Ra8f1AswPWFJ842I';
+const key_id = process.env.RAZORPAY_KEY_ID || 'rzp_live_TvxRgh226kOcC9';
+const key_secret = process.env.RAZORPAY_KEY_SECRET || 'CbDTtuVjzMufxeBmOMeMxkoj';
 
 console.log('Using Razorpay Key:', key_id);
 const r = new Razorpay({ key_id, key_secret });
