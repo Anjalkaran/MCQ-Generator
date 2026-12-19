@@ -1,47 +1,60 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { razorpayInstance } from '@/lib/razorpay';
+import { getPlanById } from '@/lib/subscriptions/plans';
 import crypto from 'crypto';
 
 export const runtime = 'nodejs';
 
+/**
+ * Hardened Razorpay Order Creation API.
+ * Derives authoritative pricing strictly on the server from SUBSCRIPTION_PLANS;
+ * never trusts client-supplied amount.
+ */
 export async function POST(req: NextRequest) {
-    try {
-        const body = await req.json();
-        const { userId, amount, planType } = body;
+  try {
+    const body = await req.json();
+    const { userId, planType } = body;
 
-        // Server-Side Validation
-        if (!userId || !amount || !planType) {
-            return NextResponse.json({ error: 'User ID, amount, and plan type are required.' }, { status: 400 });
-        }
-        
-        const amountInPaise = Math.round(amount * 100);
-
-        if (isNaN(amountInPaise) || amountInPaise < 100) { 
-            return NextResponse.json({ error: 'Invalid amount. Amount must be at least 1 INR.' }, { status: 400 });
-        }
-        
-        const receiptId = `receipt_${userId.slice(0,4)}_${crypto.randomBytes(4).toString('hex')}`;
-
-        const options = {
-            amount: amountInPaise,
-            currency: 'INR',
-            receipt: receiptId,
-            notes: {
-                userId: userId,
-                planType: planType,
-            }
-        };
-
-        const order = await razorpayInstance.orders.create(options);
-        
-        return NextResponse.json(order);
-
-    } catch (error: any) {
-        console.error('Razorpay order creation error:', error);
-        const errorMessage = error.error?.description || error.message || 'An unknown error occurred while creating the payment order.';
-        return NextResponse.json(
-            { error: `Failed to create payment order: ${errorMessage}` },
-            { status: 500 }
-        );
+    if (!userId || !planType) {
+      return NextResponse.json(
+        { error: 'User ID and plan type are required.' },
+        { status: 400 }
+      );
     }
+
+    const plan = getPlanById(planType);
+    if (!plan || !plan.isLive || plan.priceInr <= 0) {
+      return NextResponse.json(
+        { error: 'Selected subscription plan is not currently available for checkout.' },
+        { status: 400 }
+      );
+    }
+
+    const amountInPaise = Math.round(plan.priceInr * 100);
+    const receiptId = `receipt_${String(userId).slice(0, 6)}_${crypto.randomBytes(4).toString('hex')}`;
+
+    const options = {
+      amount: amountInPaise,
+      currency: 'INR',
+      receipt: receiptId,
+      notes: {
+        userId: String(userId),
+        planType: plan.id,
+        planTier: plan.tier,
+      },
+    };
+
+    const order = await razorpayInstance.orders.create(options);
+    return NextResponse.json(order);
+  } catch (error: any) {
+    console.error('Razorpay order creation error:', error);
+    const errorMessage =
+      error.error?.description ||
+      error.message ||
+      'An unknown error occurred while creating the payment order.';
+    return NextResponse.json(
+      { error: `Failed to create payment order: ${errorMessage}` },
+      { status: 500 }
+    );
+  }
 }

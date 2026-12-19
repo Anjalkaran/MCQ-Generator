@@ -85,7 +85,7 @@ export default function CourseDetailPage() {
                 {courseId} Study Journey
               </h2>
               <p className="text-white/85 text-sm md:text-base font-medium max-w-xl">
-                Your personalized {courseId} preparation roadmap &bull; 30-180 Days
+                Your personalized {courseId} preparation roadmap &bull; 15&ndash;90 Days &amp; Custom Exam Date
               </p>
             </div>
           </div>

@@ -78,6 +78,17 @@ const nextConfig = {
     });
     return config;
   },
+  async headers() {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
+      return [
+        {
+          source: '/:path*',
+          headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+        },
+      ];
+    }
+    return [];
+  },
   async rewrites() {
     return [
       {

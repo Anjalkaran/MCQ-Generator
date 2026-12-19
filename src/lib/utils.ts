@@ -100,6 +100,15 @@ export function checkIsPro(userData: UserData | null, targetCategory?: string): 
       return catUpper === targetUpper;
     }
     const subCat = (userData.subscribedCategory || userData.examCategory || 'MTS').toUpperCase();
+    // Honor advertised existing Pro benefits:
+    // - MTS & Postman Pro grant access to both MTS and Postman
+    // - PA Pro grants access to PA, Postman, and MTS
+    if (subCat === 'PA') {
+      return ['PA', 'POSTMAN', 'MTS'].includes(targetUpper);
+    }
+    if (subCat === 'MTS' || subCat === 'POSTMAN') {
+      return ['MTS', 'POSTMAN'].includes(targetUpper);
+    }
     if (subCat !== targetUpper) {
       return false;
     }

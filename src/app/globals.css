@@ -4,68 +4,109 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    /* Anjalkaran Academy 2.0 Locked Brand Tokens */
+    --brand-red: #D62927;
+    --brand-navy: #0F172A;
+    --brand-white: #FFFFFF;
+    --brand-bg: #F8FAFC;
+    --brand-gold: #E8B529;
+    --brand-light-red: #FCE8E9;
+    --brand-success: #15803D;
+
+    --background: 210 40% 98%;          /* #F8FAFC */
+    --foreground: 222 47% 11%;          /* #0F172A */
+    --card: 0 0% 100%;                  /* #FFFFFF */
+    --card-foreground: 222 47% 11%;     /* #0F172A */
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 0 100% 37%; /* Post Office Red */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 13% 91%;
-    --secondary-foreground: 224 71.4% 4.1%;
-    --muted: 0 0% 96.1%; /* A very light gray for dashboard background */
-    --muted-foreground: 220 8.9% 46.1%;
-    --accent: 0 100% 96%; /* Lighter Red Accent */
-    --accent-foreground: 0 80% 40%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 0 100% 37%; /* Post Office Red */
-    --radius: 0.5rem;
+    --popover-foreground: 222 47% 11%;
+    --primary: 1 69% 50%;               /* #D62927 */
+    --primary-foreground: 0 0% 100%;    /* #FFFFFF */
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 42%;    /* Accessible contrast >= 4.5:1 on white */
+    --accent: 357 77% 95%;              /* #FCE8E9 */
+    --accent-foreground: 1 72% 40%;
+    --destructive: 0 84% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 89%;
+    --input: 214 32% 86%;
+    --ring: 1 69% 50%;                  /* #D62927 */
+    --radius: 0.75rem;
   }
- 
+
   .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 0 85% 55%; /* Lighter Post Office Red for dark mode */
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 14%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 14%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 1 74% 56%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 0 30% 15%; /* Darker Red Accent */
+    --secondary: 217 33% 20%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 18%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 0 35% 18%;
     --accent-foreground: 0 90% 85%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 0 85% 55%; /* Lighter Post Office Red for dark mode */
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 33% 22%;
+    --input: 217 33% 22%;
+    --ring: 1 74% 56%;
   }
 }
- 
+
 @layer base {
   * {
     @apply border-border;
-    -webkit-tap-highlight-color: transparent; /* Remove blue highlight on touch */
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
   }
   html, body {
-    overscroll-behavior-y: none; /* Prevent pull-to-refresh bounce effect */
+    overscroll-behavior-y: none;
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans), var(--font-tamil), var(--font-hindi), system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+  /* Visible keyboard focus ring for WCAG 2.2 AA */
+  :focus-visible {
+    outline: 2px solid #D62927;
+    outline-offset: 2px;
+  }
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 @layer utilities {
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #e2e8f0 transparent;
+    scrollbar-color: #cbd5e1 transparent;
   }
   .dark .custom-scrollbar {
     scrollbar-color: #1e293b transparent;
@@ -77,6 +118,6 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-slate-200 dark:bg-slate-800 rounded-full;
+    @apply bg-slate-300 dark:bg-slate-700 rounded-full;
   }
 }

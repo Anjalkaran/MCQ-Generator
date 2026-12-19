@@ -1,33 +1,53 @@
-
 import { NextResponse } from 'next/server';
 
 /**
- * @fileOverview A proxy route to fetch PDFs from external URLs.
- * This bypasses CORS restrictions that prevent react-pdf from loading external files directly.
+ * Hardened PDF proxy route for Firebase Storage PDFs.
+ * Enforces an explicit HTTPS domain allowlist to prevent SSRF.
  */
+const ALLOWED_PDF_HOSTS = new Set([
+  'firebasestorage.googleapis.com',
+  'storage.googleapis.com',
+]);
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const url = searchParams.get('url');
+  const rawUrl = searchParams.get('url');
 
-  if (!url) {
+  if (!rawUrl) {
     return NextResponse.json({ error: 'Missing URL parameter.' }, { status: 400 });
   }
 
+  let parsedUrl: URL;
   try {
-    const response = await fetch(url);
-    
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return NextResponse.json({ error: 'Invalid URL format.' }, { status: 400 });
+  }
+
+  if (parsedUrl.protocol !== 'https:' || !ALLOWED_PDF_HOSTS.has(parsedUrl.hostname)) {
+    return NextResponse.json(
+      { error: 'URL host is not permitted by the PDF proxy.' },
+      { status: 403 }
+    );
+  }
+
+  try {
+    const response = await fetch(parsedUrl.toString());
+
     if (!response.ok) {
-      return NextResponse.json({ error: `Failed to fetch PDF: ${response.statusText}` }, { status: response.status });
+      return NextResponse.json(
+        { error: `Failed to fetch PDF: ${response.statusText}` },
+        { status: response.status }
+      );
     }
 
+    const contentType = response.headers.get('Content-Type') || 'application/pdf';
     const blob = await response.blob();
     const headers = new Headers();
-    
-    // Pass through the content type or default to PDF
-    headers.set('Content-Type', response.headers.get('Content-Type') || 'application/pdf');
-    // Ensure the browser doesn't block this response
-    headers.set('Access-Control-Allow-Origin', '*');
+
+    headers.set('Content-Type', contentType);
+    headers.set('Cache-Control', 'private, max-age=300');
+    headers.set('X-Content-Type-Options', 'nosniff');
 
     return new NextResponse(blob, {
       status: 200,

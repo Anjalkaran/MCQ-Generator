@@ -16,12 +16,19 @@ const BLUEPRINTS: Record<string, any> = {
 };
 
 export const DEFAULT_DURATIONS: Record<string, { fast: number; standard: number; comprehensive: number }> = {
-  MTS: { fast: 20, standard: 30, comprehensive: 45 },
-  POSTMAN: { fast: 30, standard: 45, comprehensive: 60 },
-  PA: { fast: 45, standard: 75, comprehensive: 90 },
-  IP: { fast: 60, standard: 120, comprehensive: 180 },
-  'GROUP B': { fast: 90, standard: 150, comprehensive: 180 },
+  MTS: { fast: 15, standard: 30, comprehensive: 45 },
+  POSTMAN: { fast: 20, standard: 45, comprehensive: 60 },
+  PA: { fast: 30, standard: 60, comprehensive: 90 },
+  IP: { fast: 45, standard: 90, comprehensive: 120 },
+  'GROUP B': { fast: 60, standard: 90, comprehensive: 180 },
 };
+
+export const CONFIGURABLE_PLAN_DAYS = [15, 20, 30, 45, 60, 90] as const;
+export const DAILY_STUDY_MINUTES_OPTIONS = [15, 30, 60, 120, 180] as const;
+
+export function getTodayISTDate(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
 
 /**
  * Generates a structured study plan based on the exam category and desired duration.

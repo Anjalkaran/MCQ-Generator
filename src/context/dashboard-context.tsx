@@ -1,17 +1,29 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
-import { 
-  getDashboardData, 
-  hasUserSubmittedFeedback, 
-  getOnlineUsers as fetchOnlineUsers 
+import {
+  getDashboardData,
+  hasUserSubmittedFeedback,
+  getOnlineUsers as fetchOnlineUsers,
 } from '@/lib/firestore';
-import type { UserData, Category, Topic, VideoClass, StudyMaterial, WeeklyTest, DailyTest, Notification, SyllabusBlueprint } from '@/lib/types';
+import type {
+  UserData,
+  Category,
+  Topic,
+  VideoClass,
+  StudyMaterial,
+  WeeklyTest,
+  DailyTest,
+  Notification,
+  SyllabusBlueprint,
+} from '@/lib/types';
 import { ADMIN_EMAILS } from '@/lib/constants';
 import { doc, updateDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+
+export type SupportedLanguage = 'English' | 'Tamil' | 'Hindi';
 
 interface DashboardContextType {
   user: User | null;
@@ -27,9 +39,17 @@ interface DashboardContextType {
   syllabusMCQs: any[];
   onlineUsers: any[];
   isLoading: boolean;
+  isAdmin: boolean;
   setUserData: React.Dispatch<React.SetStateAction<UserData | null>>;
   hasGivenFeedback: boolean;
   refreshDashboardData: () => Promise<void>;
+  preferredLanguage: SupportedLanguage;
+  setPreferredLanguage: (lang: SupportedLanguage) => Promise<void>;
+  switchExamCategory: (category: UserData['examCategory']) => Promise<void>;
+  hideBottomNav: boolean;
+  setHideBottomNav: React.Dispatch<React.SetStateAction<boolean>>;
+  lowDataMode: boolean;
+  setLowDataMode: (enabled: boolean) => void;
 }
 
 export const DashboardContext = createContext<DashboardContextType | null>(null);
@@ -57,25 +77,96 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasGivenFeedback, setHasGivenFeedback] = useState(false);
+  const [hideBottomNav, setHideBottomNav] = useState(false);
+  const [preferredLanguage, setPreferredLanguageState] = useState<SupportedLanguage>('English');
+  const [lowDataMode, setLowDataModeState] = useState(false);
+
+  // Hydrate client preferences from localStorage
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem('anjalkaran_lang') as SupportedLanguage | null;
+      if (savedLang && ['English', 'Tamil', 'Hindi'].includes(savedLang)) {
+        setPreferredLanguageState(savedLang);
+      }
+      const savedLowData = localStorage.getItem('anjalkaran_low_data');
+      if (savedLowData === 'true') {
+        setLowDataModeState(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (userData?.preferredLanguage && ['English', 'Tamil', 'Hindi'].includes(userData.preferredLanguage)) {
+      setPreferredLanguageState(userData.preferredLanguage);
+    }
+  }, [userData?.preferredLanguage]);
+
+  const setLowDataMode = useCallback((enabled: boolean) => {
+    setLowDataModeState(enabled);
+    try {
+      localStorage.setItem('anjalkaran_low_data', String(enabled));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const setPreferredLanguage = useCallback(
+    async (lang: SupportedLanguage) => {
+      setPreferredLanguageState(lang);
+      try {
+        localStorage.setItem('anjalkaran_lang', lang);
+      } catch {
+        // Ignore storage errors
+      }
+      setUserData((prev) => (prev ? { ...prev, preferredLanguage: lang } : null));
+      if (user?.uid) {
+        try {
+          const db = getFirebaseDb();
+          if (db) {
+            await updateDoc(doc(db, 'users', user.uid), { preferredLanguage: lang });
+          }
+        } catch (err) {
+          console.error('Failed to persist preferredLanguage:', err);
+        }
+      }
+    },
+    [user?.uid]
+  );
+
+  const switchExamCategory = useCallback(
+    async (category: UserData['examCategory']) => {
+      if (!user?.uid) return;
+      setUserData((prev) => (prev ? { ...prev, examCategory: category } : null));
+      try {
+        const db = getFirebaseDb();
+        if (db) {
+          await updateDoc(doc(db, 'users', user.uid), { examCategory: category });
+        }
+      } catch (err) {
+        console.error('Failed to update examCategory:', err);
+      }
+    },
+    [user?.uid]
+  );
 
   useEffect(() => {
     const auth = getFirebaseAuth();
-    if (!auth) { 
-      router.push('/auth/login'); 
-      setIsLoading(false); 
-      return; 
+    if (!auth) {
+      router.push('/auth/login');
+      setIsLoading(false);
+      return;
     }
-    
+
     let unsubscribeUserSnapshot: (() => void) | null = null;
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
-      // If we already have data and the user hasn't changed, don't re-fetch everything
       if (currentUser && user?.uid === currentUser.uid && userData) {
         setIsLoading(false);
         return;
       }
 
-      // Clean up previous user snapshot listener if user changed/logged out
       if (unsubscribeUserSnapshot) {
         unsubscribeUserSnapshot();
         unsubscribeUserSnapshot = null;
@@ -85,17 +176,17 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         setUser(currentUser);
         try {
           const [data, feedbackStatus] = await Promise.all([
-            getDashboardData(currentUser.uid), 
-            hasUserSubmittedFeedback(currentUser.uid)
+            getDashboardData(currentUser.uid),
+            hasUserSubmittedFeedback(currentUser.uid),
           ]);
-          
-          if (!data.userData) { 
-            await signOut(auth); 
-            router.push('/auth/login'); 
+
+          if (!data.userData) {
+            await signOut(auth);
+            router.push('/auth/login');
             setIsLoading(false);
-            return; 
+            return;
           }
-          
+
           setUserData(data.userData);
           setRawCategories(data.categories || []);
           setRawTopics(data.topics || []);
@@ -108,41 +199,33 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
           setNotifications(data.notifications || []);
           setHasGivenFeedback(feedbackStatus);
 
-          // Setup real-time listener for user document changes (like manual pro upgrade)
           const db = getFirebaseDb();
           if (db) {
             unsubscribeUserSnapshot = onSnapshot(doc(db, 'users', currentUser.uid), (snapshot) => {
               if (snapshot.exists()) {
                 const updatedData = snapshot.data();
-                setUserData(prev => {
+                setUserData((prev) => {
                   if (!prev) {
-                    return {
-                      uid: currentUser.uid,
-                      ...updatedData
-                    } as UserData;
+                    return { uid: currentUser.uid, ...updatedData } as UserData;
                   }
-                  
-                  // Only update state if something relevant actually changed to avoid unnecessary renders
                   if (
                     prev.isPro !== updatedData.isPro ||
                     prev.examCategory !== updatedData.examCategory ||
                     prev.subscribedCategory !== updatedData.subscribedCategory ||
                     JSON.stringify(prev.proValidUntil) !== JSON.stringify(updatedData.proValidUntil) ||
                     prev.name !== updatedData.name ||
-                    prev.email !== updatedData.email
+                    prev.email !== updatedData.email ||
+                    prev.preferredLanguage !== updatedData.preferredLanguage
                   ) {
-                    return {
-                      ...prev,
-                      ...updatedData
-                    } as UserData;
+                    return { ...prev, ...updatedData } as UserData;
                   }
                   return prev;
                 });
               }
             });
           }
-        } catch (error) { 
-          console.error("Dashboard context init error:", error);
+        } catch (error) {
+          console.error('Dashboard context init error:', error);
         } finally {
           setIsLoading(false);
         }
@@ -166,40 +249,49 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (user?.uid) {
-      const heartbeat = async () => { 
-        try { 
-          const db = getFirebaseDb(); 
-          if (db) await updateDoc(doc(db, 'users', user.uid), { lastSeen: serverTimestamp() }); 
-        } catch (e) {} 
+      const heartbeat = async () => {
+        try {
+          const db = getFirebaseDb();
+          if (db) await updateDoc(doc(db, 'users', user.uid), { lastSeen: serverTimestamp() });
+        } catch {
+          // Ignore heartbeat failures
+        }
       };
       heartbeat();
-      const id = setInterval(heartbeat, 600000); 
+      const id = setInterval(heartbeat, 600000);
       return () => clearInterval(id);
     }
   }, [user?.uid]);
 
+  const isAdmin = useMemo(
+    () => Boolean(userData?.email && ADMIN_EMAILS.includes(userData.email)),
+    [userData?.email]
+  );
+
   useEffect(() => {
-    if (userData?.email && ADMIN_EMAILS.includes(userData.email)) {
-      const fetch = async () => { 
-        try { 
-          const users = await fetchOnlineUsers(); 
-          setOnlineUsers(users); 
-        } catch (e) {} 
+    if (isAdmin) {
+      const fetchOnline = async () => {
+        try {
+          const users = await fetchOnlineUsers();
+          setOnlineUsers(users);
+        } catch {
+          // Ignore online fetch errors
+        }
       };
-      fetch();
-      const id = setInterval(fetch, 300000); 
+      fetchOnline();
+      const id = setInterval(fetchOnline, 300000);
       return () => clearInterval(id);
     }
-  }, [userData?.email]);
+  }, [isAdmin]);
 
-  const refreshDashboardData = async () => {
+  const refreshDashboardData = useCallback(async () => {
     if (!user) return;
     try {
       const [data, feedbackStatus] = await Promise.all([
-        getDashboardData(user.uid), 
-        hasUserSubmittedFeedback(user.uid)
+        getDashboardData(user.uid),
+        hasUserSubmittedFeedback(user.uid),
       ]);
-      
+
       if (data.userData) {
         setUserData(data.userData);
         setRawCategories(data.categories || []);
@@ -214,58 +306,96 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         setHasGivenFeedback(feedbackStatus);
       }
     } catch (e) {
-      console.error("Manual refresh error:", e);
+      console.error('Manual refresh error:', e);
     }
-  };
+  }, [user]);
 
   const filteredContent = useMemo(() => {
-    if (!userData) return { categories: [], topics: [], videoClasses: [], studyMaterials: [], syllabusMCQs: [], weeklyTests: [], dailyTests: [], syllabi: [] };
-    
-    const userCat = userData.examCategory;
-    
-    const filterFn = (item: any) => {
-      // Admins see everything
-      if (userData?.email && ADMIN_EMAILS.includes(userData.email)) return true;
+    if (!userData) {
+      return {
+        categories: [],
+        topics: [],
+        videoClasses: [],
+        studyMaterials: [],
+        syllabusMCQs: [],
+        weeklyTests: [],
+        dailyTests: [],
+        syllabi: [],
+      };
+    }
 
+    const userCat = userData.examCategory;
+
+    const filterFn = (item: any) => {
+      if (isAdmin) return true;
       const itemCats = item.examCategories || [];
-      
-      // If user is IP or Group B, they see both categories
       if (userCat === 'IP' || userCat === 'GROUP B') {
         return itemCats.includes('IP') || itemCats.includes('GROUP B');
       }
-      
-      // Otherwise strict filtering
       return itemCats.includes(userCat);
     };
 
-    const categories = rawCategories.filter(filterFn);
-    const topics = rawTopics.filter(filterFn);
-    const videoClasses = rawVideoClasses.filter(filterFn);
-    const weeklyTests = rawWeeklyTests; // Allow all weekly tests, tabs will filter them
-    const dailyTests = rawDailyTests;   // Allow all daily tests, tabs will filter them
-    
-    const syllabusMCQs = rawSyllabusMCQs;
-    const studyMaterials = rawStudyMaterials;
+    return {
+      categories: rawCategories.filter(filterFn),
+      topics: rawTopics.filter(filterFn),
+      videoClasses: rawVideoClasses.filter(filterFn),
+      weeklyTests: rawWeeklyTests,
+      dailyTests: rawDailyTests,
+      syllabusMCQs: rawSyllabusMCQs,
+      studyMaterials: rawStudyMaterials,
+      syllabi: rawSyllabi,
+    };
+  }, [
+    userData,
+    isAdmin,
+    rawCategories,
+    rawTopics,
+    rawVideoClasses,
+    rawStudyMaterials,
+    rawWeeklyTests,
+    rawDailyTests,
+    rawSyllabi,
+    rawSyllabusMCQs,
+  ]);
 
-    const filteredContent = { categories, topics, videoClasses, studyMaterials, syllabusMCQs, weeklyTests, dailyTests, syllabi: rawSyllabi };
-    return filteredContent;
-  }, [userData?.examCategory, rawCategories, rawTopics, rawVideoClasses, rawStudyMaterials, rawWeeklyTests, rawDailyTests, rawSyllabi, rawSyllabusMCQs]);
-
-  const contextValue = useMemo(() => ({ 
-    user, 
-    userData, 
-    ...filteredContent,
-    notifications, 
-    onlineUsers, 
-    isLoading, 
-    setUserData, 
-    hasGivenFeedback,
-    refreshDashboardData
-  }), [user, userData, filteredContent, notifications, onlineUsers, isLoading, hasGivenFeedback, refreshDashboardData]);
-
-  return (
-    <DashboardContext.Provider value={contextValue}>
-      {children}
-    </DashboardContext.Provider>
+  const contextValue = useMemo(
+    () => ({
+      user,
+      userData,
+      ...filteredContent,
+      notifications,
+      onlineUsers,
+      isLoading,
+      isAdmin,
+      setUserData,
+      hasGivenFeedback,
+      refreshDashboardData,
+      preferredLanguage,
+      setPreferredLanguage,
+      switchExamCategory,
+      hideBottomNav,
+      setHideBottomNav,
+      lowDataMode,
+      setLowDataMode,
+    }),
+    [
+      user,
+      userData,
+      filteredContent,
+      notifications,
+      onlineUsers,
+      isLoading,
+      isAdmin,
+      hasGivenFeedback,
+      refreshDashboardData,
+      preferredLanguage,
+      setPreferredLanguage,
+      switchExamCategory,
+      hideBottomNav,
+      lowDataMode,
+      setLowDataMode,
+    ]
   );
+
+  return <DashboardContext.Provider value={contextValue}>{children}</DashboardContext.Provider>;
 }

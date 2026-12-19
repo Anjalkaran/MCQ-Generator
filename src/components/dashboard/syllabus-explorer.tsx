@@ -1,67 +1,153 @@
 "use client";
 
-import React, { useMemo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { 
-  Book, 
-  FileText, 
-  Clock, 
-  HelpCircle, 
-  ChevronRight, 
-  Layers,
-  GraduationCap,
-  PlayCircle
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import {
+  Search,
+  ChevronRight,
+  ArrowLeft,
+  X,
+  BookOpen,
+  Clock,
+  FileText,
+  PlayCircle,
+  Video,
+  History,
 } from 'lucide-react';
-import { 
-  MTS_BLUEPRINT, 
-  POSTMAN_BLUEPRINT, 
-  PA_BLUEPRINT, 
+import {
+  MTS_BLUEPRINT,
+  POSTMAN_BLUEPRINT,
+  PA_BLUEPRINT,
   IP_BLUEPRINT,
-  GROUPB_BLUEPRINT
+  GROUPB_BLUEPRINT,
 } from '@/lib/exam-blueprints';
 import { cn } from '@/lib/utils';
-import { StaggerContainer, StaggerItem, HoverScale } from '@/components/animations/motion-wrapper';
-import { getSyllabi } from '@/lib/firestore';
-import { RefreshCw } from 'lucide-react';
-import { TopicHubModal } from './topic-hub-modal';
+import { TopicHubModal, type AlternativeTopicSuggestion } from './topic-hub-modal';
 import { useDashboard } from '@/context/dashboard-context';
-
-const blueprintMap: Record<string, any> = {
-  'MTS': MTS_BLUEPRINT,
-  'POSTMAN': POSTMAN_BLUEPRINT,
-  'PA': PA_BLUEPRINT,
-  'IP': IP_BLUEPRINT,
-  'GROUP B': GROUPB_BLUEPRINT
-};
+import { getExamHistoryForUser } from '@/lib/firestore';
+import {
+  buildSearchTokens,
+  matchesSyllabusQuery,
+  matchVideosForTopic,
+  pluralize,
+  type FlattenedSyllabusTopic,
+} from '@/lib/syllabus-search';
 
 interface SyllabusExplorerProps {
   examCategory: string;
   isAdmin?: boolean;
 }
 
-export function SyllabusExplorer({ examCategory, isAdmin }: SyllabusExplorerProps) {
-  const { topics, studyMaterials, syllabusMCQs, syllabi, isLoading: isDashboardLoading } = useDashboard();
-  const [selectedTopic, setSelectedTopic] = React.useState<string | null>(null);
-  const [selectedTopicId, setSelectedTopicId] = React.useState<string | null>(null);
-  const [selectedSubTopics, setSelectedSubTopics] = React.useState<string[]>([]);
-  const [initialSubTopic, setInitialSubTopic] = React.useState<string | undefined>(undefined);
+interface SelectedSubjectRef {
+  partIdx: number;
+  sectionIdx: number;
+}
 
-  const blueprintMap = React.useMemo(() => {
-    const map: Record<string, any> = {
-      'MTS': MTS_BLUEPRINT,
-      'POSTMAN': POSTMAN_BLUEPRINT,
-      'PA': PA_BLUEPRINT,
-      'IP': IP_BLUEPRINT,
-      'GROUP B': GROUPB_BLUEPRINT
+const RECENT_SEARCHES_KEY = 'anjalkaran_recent_topic_searches';
+
+export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
+  const {
+    user,
+    studyMaterials,
+    syllabusMCQs,
+    videoClasses,
+    syllabi,
+    isLoading: isDashboardLoading,
+  } = useDashboard();
+
+  // Level 2 state (null = Level 1 Subject Selection)
+  const [selectedSubject, setSelectedSubject] = useState<SelectedSubjectRef | null>(null);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [subjectQuery, setSubjectQuery] = useState('');
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [completedTopicIds, setCompletedTopicIds] = useState<Set<string>>(new Set());
+  const [inProgressTopicIds, setInProgressTopicIds] = useState<Set<string>>(new Set());
+  const [lastOpenedTopic, setLastOpenedTopic] = useState<{
+    topicId: string;
+    topicName: string;
+    subjectName: string;
+  } | null>(null);
+
+  // Level 3 state (Topic Learning Centre bottom sheet)
+  const [activeTopic, setActiveTopic] = useState<{
+    id: string;
+    name: string;
+    subjectName: string;
+    subTopics: string[];
+  } | null>(null);
+
+  // Scroll restoration ref
+  const level1ScrollY = useRef<number>(0);
+
+  // Reset subject selection when examCategory changes
+  useEffect(() => {
+    setSelectedSubject(null);
+    setGlobalQuery('');
+    setSubjectQuery('');
+  }, [examCategory]);
+
+  // Load recent searches & last opened topic
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) || '[]');
+      if (Array.isArray(saved)) setRecentSearches(saved.slice(0, 5));
+
+      const last = JSON.parse(localStorage.getItem('anjalkaran_last_topic') || 'null');
+      if (last && last.examCategory === examCategory && last.topicId && last.topicName) {
+        setLastOpenedTopic({
+          topicId: last.topicId,
+          topicName: last.topicName,
+          subjectName: last.subjectName || '',
+        });
+      } else {
+        setLastOpenedTopic(null);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [examCategory, activeTopic]);
+
+  // Load user's actual topic attempt history for accurate progress indicators
+  useEffect(() => {
+    let active = true;
+    const loadProgress = async () => {
+      if (!user?.uid) return;
+      try {
+        const history = await getExamHistoryForUser(user.uid);
+        if (!active) return;
+        const completed = new Set<string>();
+        const inProgress = new Set<string>();
+        history.forEach((h) => {
+          if (!h.topicId) return;
+          const pct = h.totalQuestions > 0 ? (h.score / h.totalQuestions) * 100 : 0;
+          if (pct >= 70) completed.add(h.topicId);
+          else inProgress.add(h.topicId);
+        });
+        setCompletedTopicIds(completed);
+        setInProgressTopicIds(inProgress);
+      } catch {
+        // Non-blocking
+      }
     };
-    
-    // Override with dynamic syllabi from Firestore with metadata preservation
-    syllabi.forEach(s => {
+    loadProgress();
+    return () => {
+      active = false;
+    };
+  }, [user?.uid]);
+
+  // Build dynamic blueprint from Firestore + defaults
+  const blueprint = useMemo(() => {
+    const map: Record<string, any> = {
+      MTS: MTS_BLUEPRINT,
+      POSTMAN: POSTMAN_BLUEPRINT,
+      PA: PA_BLUEPRINT,
+      IP: IP_BLUEPRINT,
+      'GROUP B': GROUPB_BLUEPRINT,
+    };
+
+    syllabi.forEach((s) => {
       if (s.id && map[s.id]) {
         const base = map[s.id];
         const dynamic = JSON.parse(JSON.stringify(s));
-        
         if (dynamic.parts && base.parts) {
           dynamic.parts.forEach((part: any, pIdx: number) => {
             const basePart = base.parts[pIdx];
@@ -70,8 +156,8 @@ export function SyllabusExplorer({ examCategory, isAdmin }: SyllabusExplorerProp
                 const baseSec = basePart.sections[sIdx];
                 if (baseSec && sec.topics && baseSec.topics) {
                   sec.topics.forEach((topic: any) => {
-                    const baseTopic = baseSec.topics.find((bt: any) => 
-                      (bt.id === topic.id) || (bt.name === topic.name)
+                    const baseTopic = baseSec.topics.find(
+                      (bt: any) => bt.id === topic.id || bt.name === topic.name
                     );
                     if (baseTopic?.subTopics && (!topic.subTopics || topic.subTopics.length === 0)) {
                       topic.subTopics = baseTopic.subTopics;
@@ -87,307 +173,638 @@ export function SyllabusExplorer({ examCategory, isAdmin }: SyllabusExplorerProp
         map[s.id] = s;
       }
     });
-    
-    return map;
-  }, [syllabi]);
 
-  const blueprint = React.useMemo(() => {
-    return blueprintMap[examCategory];
-  }, [examCategory, blueprintMap]);
+    return map[examCategory];
+  }, [examCategory, syllabi]);
+
+  // Pre-compute resource counts per topic
+  const getTopicResources = useMemo(() => {
+    return (topicId: string, topicName: string, subTopics: string[] = []) => {
+      const targetId = topicId?.trim();
+      const targetName = topicName?.trim().toLowerCase();
+
+      const notesCount = studyMaterials.filter((m) => {
+        const mId = m.topicId?.trim();
+        const mName = m.topicName?.trim().toLowerCase();
+        return (targetId && mId === targetId) || (targetName && mName === targetName);
+      }).length;
+
+      const mcqDocs = syllabusMCQs.filter((m) => {
+        const mId = m.topicId?.trim();
+        const mName = m.topicName?.trim().toLowerCase();
+        return (targetId && mId === targetId) || (targetName && mName === targetName);
+      });
+
+      let mcqCount = 0;
+      mcqDocs.forEach((doc) => {
+        try {
+          if (doc.content) {
+            const parsed = JSON.parse(doc.content);
+            if (Array.isArray(parsed)) mcqCount += parsed.length;
+            else if (Array.isArray(parsed.mcqs)) mcqCount += parsed.mcqs.length;
+            else if (Array.isArray(parsed.questions)) mcqCount += parsed.questions.length;
+          }
+        } catch {
+          // Ignore malformed JSON
+        }
+      });
+
+      const videoCount = matchVideosForTopic(videoClasses, topicId, topicName, subTopics).length;
+      return { notesCount, mcqCount, videoCount, hasAny: notesCount > 0 || mcqCount > 0 || videoCount > 0 };
+    };
+  }, [studyMaterials, syllabusMCQs, videoClasses]);
+
+  // Flatten all topics for instant global search (2-tap access!)
+  const allFlattenedTopics = useMemo<FlattenedSyllabusTopic[]>(() => {
+    if (!blueprint?.parts) return [];
+    const list: FlattenedSyllabusTopic[] = [];
+    blueprint.parts.forEach((part: any, partIdx: number) => {
+      (part.sections || []).forEach((section: any, sectionIdx: number) => {
+        const rawTopics = section.topics || section.randomFrom?.topics || [];
+        rawTopics.forEach((t: any, topicIdx: number) => {
+          const isStr = typeof t === 'string';
+          const id = isStr
+            ? `${examCategory}-${partIdx}-${sectionIdx}-${topicIdx}`
+            : t.id || `${examCategory}-${partIdx}-${sectionIdx}-${topicIdx}`;
+          const name = isStr ? t : t.name;
+          const questions = isStr ? 0 : t.questions || 0;
+          const subTopics = isStr ? [] : t.subTopics || [];
+          list.push({
+            id,
+            name,
+            questions,
+            subTopics,
+            partName: part.partName,
+            sectionName: section.sectionName,
+            partIdx,
+            sectionIdx,
+            topicIdx,
+            searchTokens: buildSearchTokens(name, section.sectionName, subTopics),
+          });
+        });
+      });
+    });
+    return list;
+  }, [blueprint, examCategory]);
+
+  const globalSearchResults = useMemo(() => {
+    if (!globalQuery.trim()) return [];
+    return allFlattenedTopics.filter((t) => matchesSyllabusQuery(t, globalQuery));
+  }, [allFlattenedTopics, globalQuery]);
+
+  const saveRecentSearch = (term: string) => {
+    const clean = term.trim();
+    if (!clean) return;
+    const next = [clean, ...recentSearches.filter((r) => r.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+    setRecentSearches(next);
+    try {
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore
+    }
+  };
+
+  const openSubject = (partIdx: number, sectionIdx: number) => {
+    level1ScrollY.current = window.scrollY;
+    setSelectedSubject({ partIdx, sectionIdx });
+    setSubjectQuery('');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const backToSubjects = () => {
+    setSelectedSubject(null);
+    setSubjectQuery('');
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: level1ScrollY.current, behavior: 'instant' as ScrollBehavior });
+    });
+  };
+
+  const openTopicSheet = (topic: { id: string; name: string; subjectName: string; subTopics?: string[] }) => {
+    if (globalQuery.trim()) saveRecentSearch(globalQuery);
+    setActiveTopic({
+      id: topic.id,
+      name: topic.name,
+      subjectName: topic.subjectName,
+      subTopics: topic.subTopics || [],
+    });
+  };
 
   if (isDashboardLoading) {
     return (
-      <div className="flex flex-col items-center justify-center p-24 text-center">
-        <RefreshCw className="h-12 w-12 text-red-500 animate-spin opacity-20" />
-        <p className="mt-4 text-slate-400 font-medium font-inter">Loading detailed syllabus...</p>
+      <div className="space-y-3 py-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-24 rounded-xl bg-white border border-slate-200 animate-pulse" />
+        ))}
       </div>
     );
   }
 
   if (!blueprint) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center">
-        <div className="bg-red-50 p-4 rounded-full mb-4">
-          <HelpCircle className="h-12 w-12 text-red-500" />
-        </div>
-        <h3 className="text-xl font-bold text-slate-900">Syllabus Not Found</h3>
-        <p className="text-slate-500 max-w-md mt-2">
-          We couldn't find the detailed syllabus for the {examCategory} category. Please contact support.
+      <div className="p-6 rounded-xl bg-white border border-slate-200 text-center space-y-2">
+        <BookOpen className="h-8 w-8 text-slate-400 mx-auto" />
+        <h2 className="text-lg font-bold text-[#0F172A]">Syllabus not available</h2>
+        <p className="text-sm text-slate-600">
+          Syllabus configuration for {examCategory} is currently being updated.
         </p>
       </div>
     );
   }
 
+  const totalExamQuestions = (blueprint.parts || []).reduce(
+    (sum: number, p: any) => sum + (p.totalQuestions || 0),
+    0
+  );
+
+  // Resolve current Level 2 subject if selected
+  const activePart = selectedSubject ? blueprint.parts[selectedSubject.partIdx] : null;
+  const activeSection =
+    activePart && selectedSubject ? activePart.sections[selectedSubject.sectionIdx] : null;
+
+  const activeSectionTopics: FlattenedSyllabusTopic[] = useMemo(() => {
+    if (!selectedSubject) return [];
+    return allFlattenedTopics.filter(
+      (t) => t.partIdx === selectedSubject.partIdx && t.sectionIdx === selectedSubject.sectionIdx
+    );
+  }, [allFlattenedTopics, selectedSubject]);
+
+  const filteredSectionTopics = useMemo(() => {
+    if (!subjectQuery.trim()) return activeSectionTopics;
+    return activeSectionTopics.filter((t) => matchesSyllabusQuery(t, subjectQuery));
+  }, [activeSectionTopics, subjectQuery]);
+
+  const alternativeTopicsForSheet: AlternativeTopicSuggestion[] = useMemo(() => {
+    if (!activeTopic) return [];
+    return allFlattenedTopics
+      .filter((t) => t.sectionName === activeTopic.subjectName && t.id !== activeTopic.id)
+      .map((t) => ({
+        id: t.id,
+        name: t.name,
+        hasResources: getTopicResources(t.id, t.name, t.subTopics).hasAny,
+      }))
+      .filter((t) => t.hasResources);
+  }, [activeTopic, allFlattenedTopics, getTopicResources]);
+
+  const getStatusBadge = (topicId: string, hasResources: boolean) => {
+    if (!hasResources) {
+      return {
+        label: 'Preparing',
+        className: 'bg-slate-100 text-slate-600',
+      };
+    }
+    if (completedTopicIds.has(topicId)) {
+      return {
+        label: 'Completed',
+        className: 'bg-emerald-50 text-[#15803D]',
+      };
+    }
+    if (inProgressTopicIds.has(topicId)) {
+      return {
+        label: 'Continue',
+        className: 'bg-blue-50 text-blue-700',
+      };
+    }
+    return {
+      label: 'Start',
+      className: 'bg-[#FCE8E9] text-[#D62927]',
+    };
+  };
+
   return (
-    <div className="space-y-8 pb-12">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-red-900 p-8 text-white shadow-2xl">
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-4">
-            <Badge className="bg-white/20 text-white hover:bg-white/30 border-none backdrop-blur-md">
-              BLUEPRINT
-            </Badge>
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight mb-2 flex items-center gap-3">
-            <GraduationCap className="h-10 w-10" />
-            {blueprint.examName} Syllabus
-          </h1>
-          <p className="text-red-100 text-lg opacity-90 max-w-2xl">
-            Detailed breakdown of sections, topics, and question weighting. Ensure your preparation is aligned with the latest exam pattern.
-          </p>
-          
-          <div className="flex flex-wrap gap-6 mt-8">
-            <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-sm">
-              <Clock className="h-5 w-5 text-red-200" />
-              <span className="font-semibold">{blueprint.totalDurationMinutes} Minutes Duration</span>
+    <div className="space-y-4">
+      {/* ============================================================
+          LEVEL 2 — SELECT TOPIC (When a subject is opened)
+          ============================================================ */}
+      {selectedSubject && activeSection ? (
+        <div className="space-y-4">
+          <button
+            type="button"
+            onClick={backToSubjects}
+            className="inline-flex items-center gap-2 min-h-[44px] px-3 -ml-3 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0F172A]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>All Subjects</span>
+          </button>
+
+          {/* Compact Subject Header */}
+          <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                {activePart?.partName}
+              </p>
+              <h2 className="text-xl font-bold text-[#0F172A] mt-0.5 leading-snug">
+                {activeSection.sectionName}
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                {pluralize(activeSectionTopics.length, 'Topic')} •{' '}
+                {pluralize(
+                  activeSection.topics
+                    ? activeSection.topics.reduce((s: number, t: any) => s + (t.questions || 0), 0)
+                    : activeSection.randomFrom?.questions || 0,
+                  'Examination Question'
+                )}
+              </p>
             </div>
-            <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-sm">
-              <FileText className="h-5 w-5 text-red-200" />
-              <span className="font-semibold">
-                {blueprint.parts.reduce((sum: number, p: any) => sum + p.totalQuestions, 0)} Total MCQs
-              </span>
-            </div>
-          </div>
-        </div>
-        
-        {/* Decorative elements */}
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-64 w-64 rounded-full bg-red-400/20 blur-3xl" />
-      </div>
 
-      <StaggerContainer className="grid gap-6">
-        {blueprint.parts.map((part: any, partIdx: number) => (
-          <StaggerItem key={partIdx}>
-            <Card className="overflow-hidden border-none shadow-xl bg-white/80 backdrop-blur-sm">
-              <CardHeader className="bg-slate-50/50 border-b border-slate-100">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-red-100 flex items-center justify-center text-red-600 shadow-sm shrink-0">
-                        <Layers className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-xl sm:text-2xl text-slate-900 leading-tight">{part.partName}</CardTitle>
-                        <CardDescription className="text-xs sm:text-sm">{part.totalQuestions} Questions in this part</CardDescription>
-                      </div>
-                    </div>
+            {/* Subject progress bar */}
+            {(() => {
+              const done = activeSectionTopics.filter((t) => completedTopicIds.has(t.id)).length;
+              const pct =
+                activeSectionTopics.length > 0
+                  ? Math.round((done / activeSectionTopics.length) * 100)
+                  : 0;
+              return (
+                <div className="space-y-1">
+                  <div className="flex justify-between text-xs font-medium text-slate-600">
+                    <span>Subject Progress</span>
+                    <span>
+                      {done}/{activeSectionTopics.length} completed ({pct}%)
+                    </span>
                   </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="divide-y divide-slate-100">
-                  {part.sections.map((section: any, sectionIdx: number) => (
-                    <div key={sectionIdx} className="p-6 transition-colors hover:bg-slate-50/50">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="flex items-start sm:items-center gap-3">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-xs text-white shrink-0 mt-1 sm:mt-0">
-                          {sectionIdx + 1}
-                        </span>
-                        <div className="flex flex-col gap-2">
-                          <h4 className="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
-                            {section.sectionName}
-                            <span className="ml-2 text-red-600 text-lg sm:text-xl font-extrabold drop-shadow-sm">
-                              ({section.topics 
-                                ? section.topics.reduce((sum: number, t: any) => sum + t.questions, 0)
-                                : section.randomFrom?.questions || 0
-                              } Qs)
-                            </span>
-                          </h4>
-                          
-                          {/* Sub-topics cards */}
-                          {(section.topics || section.randomFrom?.topics) && (
-                            <div className="mt-4 pl-0 sm:pl-11 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                  {(section.topics || section.randomFrom?.topics || []).map((topic: any, tIdx: number) => {
-                                      const topicObj = typeof topic === 'string' 
-                                        ? { id: `${examCategory}-${partIdx}-${sectionIdx}-${tIdx}`, name: topic } 
-                                        : { ...topic, id: topic.id || `${examCategory}-${partIdx}-${sectionIdx}-${tIdx}` };
-                                      
-                                      const targetId = topicObj.id?.trim();
-                                      const targetName = topicObj.name?.trim().toLowerCase();
-
-                                      const topicMCQs = syllabusMCQs.filter(m => {
-                                        const mId = m.topicId?.trim();
-                                        const mName = m.topicName?.trim().toLowerCase();
-                                        return (targetId && mId === targetId) || (targetName && mName === targetName);
-                                      });
-
-                                      const topicMaterials = studyMaterials.filter(m => {
-                                        const mId = m.topicId?.trim();
-                                        const mName = m.topicName?.trim().toLowerCase();
-                                        return (targetId && mId === targetId) || (targetName && mName === targetName);
-                                      });
-
-                                      const mcqCount = topicMCQs.length;
-                                      const materialCount = topicMaterials.length;
-
-                                      return (
-                                          <div 
-                                            key={tIdx} 
-                                            onClick={() => {
-                                                setSelectedTopic(topicObj.name);
-                                                setSelectedTopicId(topicObj.id);
-                                                setSelectedSubTopics(topicObj.subTopics || []);
-                                                setInitialSubTopic(undefined);
-                                            }}
-                                            className="group/topic cursor-pointer relative flex flex-col justify-between p-4 rounded-2xl border border-slate-100 bg-white/50 hover:bg-white hover:shadow-xl hover:border-red-200 transition-all duration-500 transform hover:-translate-y-1"
-                                          >
-                                          <div className="flex flex-col gap-3">
-                                            <div className="flex items-start gap-2.5">
-                                              <div className="h-2 w-2 rounded-full bg-red-500 mt-1.5 shrink-0 shadow-[0_0_8px_rgba(239,68,68,0.5)] group-hover/topic:scale-125 transition-transform" />
-                                              <div className="flex flex-col gap-0.5">
-                                                <span className="text-[15px] font-bold text-slate-900 leading-tight">
-                                                  {topicObj.name}
-                                                </span>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                  {mcqCount > 0 && (
-                                                    <span className="flex items-center gap-1 text-[9px] font-black bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded-md uppercase tracking-tighter shadow-sm border border-blue-100/50">
-                                                      <PlayCircle className="h-2.5 w-2.5" />
-                                                      {mcqCount} Tests
-                                                    </span>
-                                                  )}
-                                                  {materialCount > 0 && (
-                                                    <span className="flex items-center gap-1 text-[9px] font-black bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-md uppercase tracking-tighter shadow-sm border border-emerald-100/50">
-                                                      <FileText className="h-2.5 w-2.5" />
-                                                      {materialCount} Study
-                                                    </span>
-                                                  )}
-                                                  {!mcqCount && !materialCount && (
-                                                    <span className="text-[10px] text-red-500 font-bold opacity-0 group-hover/topic:opacity-100 transition-opacity uppercase">
-                                                      CLICK TO EXPLORE
-                                                    </span>
-                                                  )}
-                                                </div>
-                                              </div>
-                                            </div>
-                                            
-                                            {/* Sub-topics list with classification & grid logic */}
-                                            {topicObj.subTopics && topicObj.subTopics.length > 0 && (
-                                              <div className="mt-3 ml-4 border-l-2 border-red-100/50 pl-4">
-                                                {(() => {
-                                                  const subTopics = topicObj.subTopics;
-                                                  
-                                                  // Heuristic classification for Postal topics
-                                                  const groups: Record<string, string[]> = {
-                                                    "Savings & Schemes": [],
-                                                    "Insurance": [],
-                                                    "Banking & Remittance": [],
-                                                    "General": []
-                                                  };
-
-                                                  const savingsKeywords = ['SB', 'RD', 'TD', 'MIS', 'SCSS', 'PPF', 'SSA', 'NSC', 'KVP', 'MSSC', 'SAVINGS', 'SCHEME', 'CERTIFICATE'];
-                                                  const insuranceKeywords = ['PLI', 'RPLI', 'INSURANCE', 'LIFE'];
-                                                  const bankingKeywords = ['IPPB', 'BANKING', 'REMITTANCE', 'MONEY', 'PAYMENTS', 'MAILS'];
-
-                                                  subTopics.forEach((sub: string) => {
-                                                    const s = sub.toUpperCase();
-                                                    if (savingsKeywords.some(k => s.includes(k))) groups["Savings & Schemes"].push(sub);
-                                                    else if (insuranceKeywords.some(k => s.includes(k))) groups["Insurance"].push(sub);
-                                                    else if (bankingKeywords.some(k => s.includes(k))) groups["Banking & Remittance"].push(sub);
-                                                    else groups["General"].push(sub);
-                                                  });
-
-                                                  const activeGroups = Object.entries(groups).filter(([_, items]) => items.length > 0);
-                                                  const shouldGroup = activeGroups.length > 1 && subTopics.length > 6;
-
-                                                  if (shouldGroup) {
-                                                    const groupStyles: Record<string, { badge: string, dot: string, line: string }> = {
-                                                      "Savings & Schemes": { badge: "text-blue-600 bg-blue-50/50", dot: "bg-blue-400", line: "bg-blue-100/30" },
-                                                      "Insurance": { badge: "text-emerald-600 bg-emerald-50/50", dot: "bg-emerald-400", line: "bg-emerald-100/30" },
-                                                      "Banking & Remittance": { badge: "text-amber-600 bg-amber-50/50", dot: "bg-amber-400", line: "bg-amber-100/30" },
-                                                      "General": { badge: "text-slate-500 bg-slate-50/50", dot: "bg-slate-300", line: "bg-slate-100/30" }
-                                                    };
-
-                                                    return (
-                                                      <div className="space-y-4">
-                                                        {activeGroups.map(([group, items]) => {
-                                                          const style = groupStyles[group] || groupStyles["General"];
-                                                          return (
-                                                            <div key={group} className="space-y-1.5">
-                                                              <div className="flex items-center gap-2">
-                                                                <span className={cn("text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md", style.badge)}>{group}</span>
-                                                                <div className={cn("h-px flex-1", style.line)} />
-                                                              </div>
-                                                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
-                                                                {items.map((sub: string, i: number) => (
-                                                                  <button 
-                                                                    key={i} 
-                                                                    onClick={(e) => {
-                                                                      e.stopPropagation();
-                                                                      setSelectedTopic(topicObj.name);
-                                                                      setSelectedTopicId(topicObj.id);
-                                                                      setSelectedSubTopics(subTopics);
-                                                                      setInitialSubTopic(sub);
-                                                                    }}
-                                                                    className="flex items-start gap-1.5 text-slate-500 group/sub hover:text-red-600 transition-colors text-left"
-                                                                  >
-                                                                    <div className={cn("h-1.5 w-1.5 rounded-full mt-1.5 shrink-0 opacity-60 bg-red-400 group-hover/sub:scale-125 transition-transform", style.dot)} />
-                                                                    <span className="text-[11px] font-medium leading-tight underline-offset-4 group-hover/sub:underline">{sub}</span>
-                                                                  </button>
-                                                                ))}
-                                                              </div>
-                                                            </div>
-                                                          );
-                                                        })}
-                                                      </div>
-                                                    );
-                                                  }
-
-                                                  // Default compact grid for non-groupable long lists
-                                                  return (
-                                                    <div className={cn(
-                                                      "grid gap-x-6 gap-y-1.5",
-                                                      subTopics.length > 4 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
-                                                    )}>
-                                                      {subTopics.map((sub: string, sIdx: number) => (
-                                                        <button 
-                                                          key={sIdx} 
-                                                          onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setSelectedTopic(topicObj.name);
-                                                            setSelectedTopicId(topicObj.id);
-                                                            setSelectedSubTopics(subTopics);
-                                                            setInitialSubTopic(sub);
-                                                          }}
-                                                          className="flex items-start gap-1.5 text-slate-500 group/sub hover:text-red-600 transition-colors text-left"
-                                                        >
-                                                          <ChevronRight className="h-3 w-3 mt-0.5 text-red-300 shrink-0 group-hover/sub:translate-x-1 transition-transform" />
-                                                          <span className="text-[11px] font-medium leading-normal underline-offset-4 group-hover/sub:underline">{sub}</span>
-                                                        </button>
-                                                      ))}
-                                                    </div>
-                                                  );
-                                                })()}
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-                                      );
-                                  })}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#15803D] transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
-                ))}
                 </div>
-              </CardContent>
-            </Card>
-          </StaggerItem>
-        ))}
-      </StaggerContainer>
+              );
+            })()}
+          </div>
 
-      <TopicHubModal 
-        isOpen={!!selectedTopic}
-        onClose={() => {
-            setSelectedTopic(null);
-            setSelectedTopicId(null);
-            setSelectedSubTopics([]);
-            setInitialSubTopic(undefined);
-        }}
-        topicId={selectedTopicId || undefined}
-        topicName={selectedTopic || ''}
-        examCategory={examCategory}
-        subTopics={selectedSubTopics}
-        initialSubTopic={initialSubTopic}
-      />
+          {/* Search within subject */}
+          <div className="relative">
+            <Search
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={subjectQuery}
+              onChange={(e) => setSubjectQuery(e.target.value)}
+              placeholder={`Search within ${activeSection.sectionName}...`}
+              aria-label={`Search topics within ${activeSection.sectionName}`}
+              className="w-full h-12 pl-10 pr-10 rounded-xl border border-slate-200 bg-white text-base text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D62927]/30 focus:border-[#D62927]"
+            />
+            {subjectQuery && (
+              <button
+                type="button"
+                onClick={() => setSubjectQuery('')}
+                aria-label="Clear subject search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Topic Rows */}
+          {filteredSectionTopics.length === 0 ? (
+            <div className="p-6 rounded-xl bg-white border border-slate-200 text-center space-y-2">
+              <p className="text-base font-semibold text-[#0F172A]">No matching topics</p>
+              <p className="text-sm text-slate-600">Try a shorter keyword or clear the search filter.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {filteredSectionTopics.map((topic, idx) => {
+                const res = getTopicResources(topic.id, topic.name, topic.subTopics);
+                const status = getStatusBadge(topic.id, res.hasAny);
+                const num = String(idx + 1).padStart(2, '0');
+
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() =>
+                      openTopicSheet({
+                        id: topic.id,
+                        name: topic.name,
+                        subjectName: activeSection.sectionName,
+                        subTopics: topic.subTopics,
+                      })
+                    }
+                    className="w-full min-h-[64px] p-4 rounded-xl bg-white border border-slate-200 hover:border-[#D62927]/40 text-left flex items-start gap-3 transition-colors"
+                  >
+                    <span className="text-sm font-bold text-slate-400 tabular-nums pt-0.5 shrink-0">
+                      {num}.
+                    </span>
+
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <p className="text-base font-semibold text-[#0F172A] leading-snug break-words">
+                        {topic.name}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                        {res.hasAny ? (
+                          <>
+                            {res.videoCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <Video className="h-3.5 w-3.5 text-[#D62927]" />
+                                {pluralize(res.videoCount, 'Video')}
+                              </span>
+                            )}
+                            {res.notesCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <FileText className="h-3.5 w-3.5 text-[#15803D]" />
+                                {pluralize(res.notesCount, 'Note')}
+                              </span>
+                            )}
+                            {res.mcqCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <PlayCircle className="h-3.5 w-3.5 text-blue-600" />
+                                {pluralize(res.mcqCount, 'MCQ')}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-slate-500">Materials being prepared</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                      <span
+                        className={cn(
+                          'text-xs font-semibold px-2.5 py-1 rounded-md',
+                          status.className
+                        )}
+                      >
+                        {status.label}
+                      </span>
+                      <ChevronRight className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* ============================================================
+           LEVEL 1 — SELECT SUBJECT
+           ============================================================ */
+        <div className="space-y-4">
+          {/* Compact Exam Overview Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm">
+            <span className="font-semibold text-[#0F172A]">{blueprint.examName}</span>
+            <span className="inline-flex items-center gap-2 text-slate-600 font-medium">
+              <span>{pluralize(totalExamQuestions, 'Question')}</span>
+              <span aria-hidden="true">•</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" />
+                {blueprint.totalDurationMinutes} Minutes
+              </span>
+            </span>
+          </div>
+
+          {/* Global Syllabus Search (2-tap direct open) */}
+          <div className="space-y-2">
+            <div className="relative">
+              <Search
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={globalQuery}
+                onChange={(e) => setGlobalQuery(e.target.value)}
+                placeholder="Search topics (e.g. BODMAS, Postage, PLI, POSB, SB, RD)..."
+                aria-label="Search syllabus topics"
+                className="w-full h-12 pl-11 pr-10 rounded-xl border border-slate-200 bg-white text-base text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D62927]/30 focus:border-[#D62927]"
+              />
+              {globalQuery && (
+                <button
+                  type="button"
+                  onClick={() => setGlobalQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Quick suggestion chips / recent searches when search is empty */}
+            {!globalQuery && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(recentSearches.length > 0
+                  ? recentSearches
+                  : ['BODMAS', 'POSB', 'PLI', 'Postage', 'Manual V']
+                ).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setGlobalQuery(chip)}
+                    className="inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-700 hover:border-[#D62927]/40 hover:text-[#D62927]"
+                  >
+                    {recentSearches.length > 0 && <History className="h-3 w-3 text-slate-400" />}
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Search Results View (Opens Level 3 Topic Learning Centre in 1 tap!) */}
+          {globalQuery.trim() ? (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                {pluralize(globalSearchResults.length, 'matching topic')}
+              </p>
+
+              {globalSearchResults.length === 0 ? (
+                <div className="p-6 rounded-xl bg-white border border-slate-200 text-center space-y-2">
+                  <p className="text-base font-semibold text-[#0F172A]">No topics found for "{globalQuery}"</p>
+                  <p className="text-sm text-slate-600">
+                    Try searching for BODMAS, Percentage, Postage, PLI, RPLI, POSB, SB, or RD.
+                  </p>
+                </div>
+              ) : (
+                globalSearchResults.map((topic) => {
+                  const res = getTopicResources(topic.id, topic.name, topic.subTopics);
+                  const status = getStatusBadge(topic.id, res.hasAny);
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() =>
+                        openTopicSheet({
+                          id: topic.id,
+                          name: topic.name,
+                          subjectName: topic.sectionName,
+                          subTopics: topic.subTopics,
+                        })
+                      }
+                      className="w-full min-h-[64px] p-4 rounded-xl bg-white border border-slate-200 hover:border-[#D62927]/40 text-left flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-xs font-semibold text-[#D62927]">{topic.sectionName}</p>
+                        <p className="text-base font-semibold text-[#0F172A] leading-snug break-words">
+                          {topic.name}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={cn('text-xs font-semibold px-2.5 py-1 rounded-md', status.className)}>
+                          {status.label}
+                        </span>
+                        <ChevronRight className="h-5 w-5 text-slate-400" />
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Continue Learning Shortcut */}
+              {lastOpenedTopic && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openTopicSheet({
+                      id: lastOpenedTopic.topicId,
+                      name: lastOpenedTopic.topicName,
+                      subjectName: lastOpenedTopic.subjectName,
+                    })
+                  }
+                  className="w-full p-4 rounded-xl bg-[#0F172A] text-white text-left flex items-center justify-between gap-3 hover:bg-slate-800 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#E8B529] uppercase tracking-wide">
+                      Continue Learning
+                    </p>
+                    <p className="text-base font-bold truncate mt-0.5">{lastOpenedTopic.topicName}</p>
+                    {lastOpenedTopic.subjectName && (
+                      <p className="text-xs text-slate-300 truncate">{lastOpenedTopic.subjectName}</p>
+                    )}
+                  </div>
+                  <span className="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#D62927] text-white text-sm font-semibold">
+                    Resume
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                </button>
+              )}
+
+              {/* Subject Cards Grouped by Exam Part (Collapsed — No Topic Wall!) */}
+              <div className="space-y-5">
+                {(blueprint.parts || []).map((part: any, partIdx: number) => (
+                  <section key={partIdx} className="space-y-2.5">
+                    <div className="flex items-baseline justify-between gap-2 px-0.5">
+                      <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600">
+                        {part.partName}
+                      </h2>
+                      <span className="text-xs font-semibold text-slate-500 shrink-0">
+                        {pluralize(part.totalQuestions || 0, 'Question')}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {(part.sections || []).map((section: any, sectionIdx: number) => {
+                        const secTopics = allFlattenedTopics.filter(
+                          (t) => t.partIdx === partIdx && t.sectionIdx === sectionIdx
+                        );
+                        const weightage = section.topics
+                          ? section.topics.reduce((s: number, t: any) => s + (t.questions || 0), 0)
+                          : section.randomFrom?.questions || 0;
+
+                        const completedCount = secTopics.filter((t) =>
+                          completedTopicIds.has(t.id)
+                        ).length;
+                        const progressPct =
+                          secTopics.length > 0
+                            ? Math.round((completedCount / secTopics.length) * 100)
+                            : 0;
+
+                        let totalNotes = 0;
+                        let totalMcqs = 0;
+                        let totalVideos = 0;
+                        secTopics.forEach((t) => {
+                          const r = getTopicResources(t.id, t.name, t.subTopics);
+                          totalNotes += r.notesCount;
+                          totalMcqs += r.mcqCount;
+                          totalVideos += r.videoCount;
+                        });
+
+                        return (
+                          <button
+                            key={sectionIdx}
+                            type="button"
+                            onClick={() => openSubject(partIdx, sectionIdx)}
+                            className="w-full p-4 rounded-xl bg-white border border-slate-200 hover:border-[#D62927]/50 text-left transition-colors space-y-3"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 space-y-1">
+                                <h3 className="text-lg font-bold text-[#0F172A] leading-snug">
+                                  {section.sectionName}
+                                </h3>
+                                <p className="text-sm text-slate-600">
+                                  {pluralize(secTopics.length, 'Topic')} •{' '}
+                                  <span className="font-semibold text-[#D62927]">
+                                    {pluralize(weightage, 'Question')}
+                                  </span>
+                                </p>
+                              </div>
+                              <div className="h-10 w-10 rounded-lg bg-[#F8FAFC] flex items-center justify-center shrink-0">
+                                <ChevronRight className="h-5 w-5 text-slate-500" aria-hidden="true" />
+                              </div>
+                            </div>
+
+                            {/* Compact Progress + Resource Summary */}
+                            <div className="space-y-2">
+                              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-[#15803D]"
+                                  style={{ width: `${progressPct}%` }}
+                                />
+                              </div>
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                                <div className="flex flex-wrap items-center gap-3">
+                                  {totalVideos > 0 && <span>{pluralize(totalVideos, 'Video')}</span>}
+                                  {totalNotes > 0 && <span>{pluralize(totalNotes, 'Note')}</span>}
+                                  {totalMcqs > 0 && <span>{pluralize(totalMcqs, 'MCQ')}</span>}
+                                  {totalVideos === 0 && totalNotes === 0 && totalMcqs === 0 && (
+                                    <span>Materials being prepared</span>
+                                  )}
+                                </div>
+                                <span className="font-medium text-slate-500">{progressPct}% done</span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ============================================================
+          LEVEL 3 — TOPIC LEARNING CENTRE (Bottom Sheet / Panel)
+          ============================================================ */}
+      {activeTopic && (
+        <TopicHubModal
+          isOpen={Boolean(activeTopic)}
+          onClose={() => setActiveTopic(null)}
+          topicId={activeTopic.id}
+          topicName={activeTopic.name}
+          subjectName={activeTopic.subjectName}
+          examCategory={examCategory}
+          subTopics={activeTopic.subTopics}
+          alternativeTopics={alternativeTopicsForSheet}
+          onSelectAlternative={(alt) => {
+            const found = allFlattenedTopics.find((t) => t.id === alt.id);
+            setActiveTopic({
+              id: alt.id,
+              name: alt.name,
+              subjectName: found?.sectionName || activeTopic.subjectName,
+              subTopics: found?.subTopics || [],
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

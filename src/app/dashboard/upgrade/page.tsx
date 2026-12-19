@@ -59,12 +59,13 @@ export default function UpgradePage() {
 
             const proValidUntil = new Date(result.proValidUntil);
             
+            const resolvedPlanType = paymentDetails.planType;
             let subscribedCategory: 'MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B' = 'MTS';
-            if (planType === 'pa_monthly') {
+            if (resolvedPlanType === 'pa_monthly') {
                 subscribedCategory = 'PA';
-            } else if (planType === 'postman_monthly') {
+            } else if (resolvedPlanType === 'postman_monthly') {
                 subscribedCategory = 'POSTMAN';
-            } else if (planType === 'mts_monthly') {
+            } else if (resolvedPlanType === 'mts_monthly') {
                 subscribedCategory = 'MTS';
             } else if (userData?.examCategory) {
                 subscribedCategory = userData.examCategory as any;
@@ -261,7 +262,11 @@ export default function UpgradePage() {
                                     </div>
                                     <div className="flex items-center text-sm text-slate-600 gap-2">
                                         <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
-                                        <span>Full Exam Performance History</span>
+                                        <span>Full Exam Performance History &amp; Mistake Book</span>
+                                    </div>
+                                    <div className="flex items-center text-sm text-slate-600 gap-2">
+                                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                                        <span>Free Demonstration Video Classes Included (Protected Premium Video Plans Coming Soon)</span>
                                     </div>
                                     <div className="flex items-center text-sm text-slate-600 gap-2">
                                         <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
@@ -272,8 +277,8 @@ export default function UpgradePage() {
                                     </div>
                                 </div>
                                 
-                                <p className="text-xs text-center text-slate-400">
-                                    Your subscription will be valid for 1 month from the time of payment.
+                                <p className="text-xs text-center text-slate-500">
+                                    One-time payment (no auto-renewal). Valid for 1 calendar month from the date of payment.
                                 </p>
                             </CardContent>
                             <CardFooter className="px-8 pb-8 pt-4">
