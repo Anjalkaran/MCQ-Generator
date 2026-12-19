@@ -23,6 +23,7 @@ import {
 import { cn } from '@/lib/utils';
 import { TopicHubModal, type AlternativeTopicSuggestion } from './topic-hub-modal';
 import { useDashboard } from '@/context/dashboard-context';
+import { t } from '@/lib/i18n/translations';
 import { getExamHistoryForUser } from '@/lib/firestore';
 import {
   buildSearchTokens,
@@ -52,8 +53,12 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
     videoClasses,
     lessons,
     syllabi,
+    preferredLanguage,
     isLoading: isDashboardLoading,
   } = useDashboard();
+
+  // Level 1 Part filter (All | Part A | Part B)
+  const [partFilter, setPartFilter] = useState<'all' | 'partA' | 'partB'>('all');
 
   // Level 2 state (null = Level 1 Subject Selection)
   const [selectedSubject, setSelectedSubject] = useState<SelectedSubjectRef | null>(null);
@@ -517,9 +522,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
                               </span>
                             )}
                           </>
-                        ) : (
-                          <span className="text-slate-500">Materials being prepared</span>
-                        )}
+                        ) : null}
                       </div>
                     </div>
 
@@ -530,7 +533,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
                           status.className
                         )}
                       >
-                        {status.label}
+                        {status.label === 'Preparing' ? t(preferredLanguage, 'status.comingSoon') : status.label}
                       </span>
                       <ChevronRight className="h-5 w-5 text-slate-400" aria-hidden="true" />
                     </div>
@@ -569,7 +572,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
                 type="search"
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}
-                placeholder="Search topics (e.g. BODMAS, Postage, PLI, POSB, SB, RD)..."
+                placeholder={t(preferredLanguage, 'learn.searchPlaceholder')}
                 aria-label="Search syllabus topics"
                 className="w-full h-12 pl-11 pr-10 rounded-xl border border-slate-200 bg-white text-base text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#D62927]/30 focus:border-[#D62927]"
               />
@@ -686,9 +689,43 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
                 </button>
               )}
 
+              {/* Compact Part Filter (All | Part A | Part B) */}
+              {(blueprint.parts || []).length > 1 && (
+                <div className="flex items-center gap-2" role="tablist" aria-label="Filter syllabus parts">
+                  {(
+                    [
+                      { id: 'all', label: t(preferredLanguage, 'part.all') },
+                      { id: 'partA', label: t(preferredLanguage, 'part.a') },
+                      { id: 'partB', label: t(preferredLanguage, 'part.b') },
+                    ] as const
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={partFilter === pill.id}
+                      onClick={() => setPartFilter(pill.id)}
+                      className={cn(
+                        'min-h-[38px] px-4 rounded-lg text-xs sm:text-sm font-semibold border transition-colors',
+                        partFilter === pill.id
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      )}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Subject Cards Grouped by Exam Part (Collapsed — No Topic Wall!) */}
               <div className="space-y-5">
-                {(blueprint.parts || []).map((part: any, partIdx: number) => (
+                {(blueprint.parts || [])
+                  .map((part: any, partIdx: number) => ({ part, partIdx }))
+                  .filter(({ partIdx }) =>
+                    partFilter === 'all' ? true : partFilter === 'partA' ? partIdx === 0 : partIdx >= 1
+                  )
+                  .map(({ part, partIdx }) => (
                   <section key={partIdx} className="space-y-2.5">
                     <div className="flex items-baseline justify-between gap-2 px-0.5">
                       <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600">

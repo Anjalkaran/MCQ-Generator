@@ -41,25 +41,49 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { MTS_BLUEPRINT, POSTMAN_BLUEPRINT, PA_BLUEPRINT } from '@/lib/exam-blueprints';
+
+const CATALOG_SUBJECTS_AND_TOPICS = (() => {
+  const subjects = new Set<string>();
+  const topics: { id: string; name: string; subject: string }[] = [];
+  const seenTopicIds = new Set<string>();
+  for (const bp of [MTS_BLUEPRINT, POSTMAN_BLUEPRINT, PA_BLUEPRINT]) {
+    for (const part of bp.parts || []) {
+      for (const sec of part.sections || []) {
+        subjects.add(sec.sectionName);
+        for (const t of sec.topics || []) {
+          if (!seenTopicIds.has(t.id)) {
+            seenTopicIds.add(t.id);
+            topics.push({ id: t.id, name: t.name, subject: sec.sectionName });
+          }
+        }
+      }
+    }
+  }
+  return { subjects: Array.from(subjects), topics };
+})();
 
 const SAMPLE_MANIFEST = {
-  episodeId: 'B-MATH-EP002',
-  title: 'Percentage — Fast Exam Shortcuts',
-  description: 'Step-by-step percentage shortcuts and solved departmental examples.',
+  episodeId: 'A-EP001',
+  title: 'Organisation of the Department of Posts',
+  description:
+    'Complete pilot episode covering Postal Services Board, Circles, Regions, Divisions, and administrative hierarchy of India Post.',
   examCategories: ['MTS', 'POSTMAN', 'PA'],
-  subjectName: 'Basic Arithmetic',
-  chapterName: 'Percentage',
-  topicId: 'MTS-PB-S2-T2',
-  topicName: 'Percentage',
+  subjectName: 'Post Office Guide Part I',
+  chapterName: 'Organisation of the Department',
+  topicId: 'MTS-PA-S1-T1',
+  topicName: 'Organization of the Department',
   accessTier: 'premium',
+  initialStatus: 'DRAFT',
   permittedPlans: ['premium_30d', 'premium_90d', 'premium_180d', 'premium_365d'],
-  officialReference: 'MTS Part B Official Syllabus — Basic Arithmetic',
+  officialReference: 'Post Office Guide Part I — Clauses 1–5; India Post Administrative Manual',
   assets: {
-    EN: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep002-en', durationSeconds: 720, captions: 'CAPTIONS/en.vtt' },
-    TA: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep002-ta', durationSeconds: 760, captions: 'CAPTIONS/ta.vtt' },
-    HI: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep002-hi', durationSeconds: 740, captions: 'CAPTIONS/hi.vtt' },
-    PDF: { revisionNotes: 'PDF/B-MATH-EP002-notes.pdf' },
-    QUESTIONS: { topicId: 'MTS-PB-S2-T2', count: 25 },
+    EN: { provider: 'cloudflare_stream', assetId: 'pending-a-ep001-en', durationSeconds: 900, captions: 'CAPTIONS/en.vtt', thumbnail: 'THUMBNAILS/a-ep001-en.jpg' },
+    TA: { provider: 'cloudflare_stream', assetId: 'pending-a-ep001-ta', durationSeconds: 940, captions: 'CAPTIONS/ta.vtt', thumbnail: 'THUMBNAILS/a-ep001-ta.jpg' },
+    HI: { provider: 'cloudflare_stream', assetId: 'pending-a-ep001-hi', durationSeconds: 920, captions: 'CAPTIONS/hi.vtt', thumbnail: 'THUMBNAILS/a-ep001-hi.jpg' },
+    SHORTS: { count: 9, languages: ['EN', 'TA', 'HI'], thumbnailsCount: 9 },
+    PDF: { revisionNotes: 'PDF/A-EP001-revision-notes.pdf', detailedNotes: 'PDF/A-EP001-detailed-guide.pdf' },
+    QUESTIONS: { topicId: 'MTS-PA-S1-T1', count: 20, type: 'model_questions' },
   },
 };
 
@@ -761,12 +785,43 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Subject</label>
-                <Input value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
+                <label className="text-xs font-semibold text-slate-700">Subject *</label>
+                <select
+                  value={subjectName}
+                  onChange={(e) => setSubjectName(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-[#0F172A]"
+                >
+                  {CATALOG_SUBJECTS_AND_TOPICS.subjects.map((sub) => (
+                    <option key={sub} value={sub}>
+                      {sub}
+                    </option>
+                  ))}
+                  {!CATALOG_SUBJECTS_AND_TOPICS.subjects.includes(subjectName) && (
+                    <option value={subjectName}>{subjectName}</option>
+                  )}
+                </select>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Syllabus Topic ID</label>
-                <Input value={topicId} onChange={(e) => setTopicId(e.target.value)} />
+                <label className="text-xs font-semibold text-slate-700">Syllabus Topic (Auto-maps ID)</label>
+                <select
+                  value={topicId}
+                  onChange={(e) => {
+                    const selected = CATALOG_SUBJECTS_AND_TOPICS.topics.find((t) => t.id === e.target.value);
+                    setTopicId(e.target.value);
+                    if (selected) {
+                      setTopicName(selected.name);
+                      setSubjectName(selected.subject);
+                    }
+                  }}
+                  className="w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-[#0F172A]"
+                >
+                  <option value="">Select a syllabus topic...</option>
+                  {CATALOG_SUBJECTS_AND_TOPICS.topics.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.subject} — {t.name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Examinations</label>

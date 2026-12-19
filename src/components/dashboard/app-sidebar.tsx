@@ -34,7 +34,7 @@ import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
-import { checkIsPro, normalizeDate } from '@/lib/utils';
+import { checkIsPro, normalizeDate, getMembershipSummary, formatReadableDate } from '@/lib/utils';
 import { useDashboard } from '@/context/dashboard-context';
 import {
   Dialog,
@@ -136,8 +136,9 @@ export function AppSidebar() {
     }
   }, [router, toast]);
 
-  const isPro = checkIsPro(userData);
-  const validUntil = normalizeDate(userData?.proValidUntil);
+  const membership = getMembershipSummary(userData as any, userData?.examCategory);
+  const isPro = membership.hasTestSeriesAccess;
+  const validUntil = membership.validUntil;
 
   const uniqueOnlineUsers = useMemo(() => {
     return Array.from(new Map(onlineUsers.map((u) => [u.uid, u])).values());
@@ -158,22 +159,26 @@ export function AppSidebar() {
               <span className="text-slate-500">Examination</span>
               <span className="font-bold text-[#0F172A]">{userData.examCategory || 'MTS'}</span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Membership</span>
               <span
                 className={
-                  isPro
-                    ? 'font-bold text-[#15803D]'
-                    : 'font-semibold text-slate-700'
+                  membership.tier === 'premium'
+                    ? 'font-bold text-amber-800 text-right'
+                    : membership.tier === 'pro'
+                    ? 'font-bold text-[#15803D] text-right'
+                    : membership.tier === 'expired'
+                    ? 'font-bold text-[#D62927] text-right'
+                    : 'font-semibold text-slate-700 text-right'
                 }
               >
-                {isPro ? 'Pro' : 'Free'}
+                {membership.shortLabel}
               </span>
             </div>
-            {isPro && validUntil && (
+            {validUntil && (
               <div className="flex items-center justify-between pt-0.5 text-[11px] text-slate-500">
-                <span>Valid until</span>
-                <span>{validUntil.toLocaleDateString('en-IN')}</span>
+                <span>{membership.isExpired ? 'Expired' : 'Valid until'}</span>
+                <span>{formatReadableDate(validUntil)}</span>
               </div>
             )}
           </div>

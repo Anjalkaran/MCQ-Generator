@@ -29,7 +29,7 @@ import { useDashboard } from '@/context/dashboard-context';
 import { ProfileForm } from '@/components/dashboard/profile-form';
 import { ChangePasswordForm } from '@/components/dashboard/change-password-form';
 import { Button } from '@/components/ui/button';
-import { normalizeDate, checkIsPro } from '@/lib/utils';
+import { normalizeDate, checkIsPro, getMembershipSummary, formatReadableDate } from '@/lib/utils';
 import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import { useToast } from '@/hooks/use-toast';
 
@@ -135,7 +135,37 @@ export default function ProfilePage() {
   }
 
   const proValidUntilDate = normalizeDate(userData.proValidUntil);
-  const isPro = checkIsPro(userData);
+  const membership = getMembershipSummary(userData as any, userData.examCategory);
+  const isPro = membership.hasTestSeriesAccess;
+
+  // Separate active devices (max 2 most recent) vs older/inactive sessions and hide raw technical IDs
+  const currentBrowserDeviceId =
+    typeof window !== 'undefined' ? localStorage.getItem('anjalkaran_device_id') : null;
+  const sortedDevices = [...devices].sort((a, b) => {
+    const tA = normalizeDate(a.lastActiveAt)?.getTime() || 0;
+    const tB = normalizeDate(b.lastActiveAt)?.getTime() || 0;
+    return tB - tA;
+  });
+  const activeDevices = sortedDevices.slice(0, 2);
+  const inactiveDevices = sortedDevices.slice(2);
+
+  const parseFriendlyDevice = (d: DeviceItem, idx: number) => {
+    const raw = (d.deviceLabel || '').trim();
+    const isCurrent = Boolean(currentBrowserDeviceId && (d.deviceId === currentBrowserDeviceId || d.id === currentBrowserDeviceId));
+    let name = raw || `Device ${idx + 1}`;
+    let browser = 'Mobile / Web Browser';
+    if (/chrome/i.test(raw)) browser = 'Google Chrome';
+    else if (/safari/i.test(raw)) browser = 'Safari';
+    else if (/firefox/i.test(raw)) browser = 'Firefox';
+    else if (/edge/i.test(raw)) browser = 'Microsoft Edge';
+    if (/android/i.test(raw)) name = 'Android Smartphone';
+    else if (/iphone|ios/i.test(raw)) name = 'iPhone';
+    else if (/windows/i.test(raw)) name = 'Windows Desktop';
+    else if (/mac/i.test(raw)) name = 'Mac Computer';
+    else if (/^(dev-|stg-|device_)/i.test(name)) name = idx === 0 ? 'Primary Smartphone' : `Registered Device ${idx + 1}`;
+    const lastActive = formatReadableDate(d.lastActiveAt) || 'Recently active';
+    return { name, browser, lastActive, isCurrent };
+  };
 
   return (
     <div className="space-y-5">
@@ -160,12 +190,16 @@ export default function ProfilePage() {
           </div>
           <span
             className={
-              isPro
+              membership.tier === 'premium'
+                ? 'shrink-0 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200'
+                : membership.tier === 'pro'
                 ? 'shrink-0 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-[#15803D]'
+                : membership.tier === 'expired'
+                ? 'shrink-0 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-md bg-red-50 text-[#D62927]'
                 : 'shrink-0 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700'
             }
           >
-            {isPro ? 'Pro' : 'Free'}
+            {membership.label}
           </span>
         </div>
 
@@ -175,9 +209,9 @@ export default function ProfilePage() {
             <span className="font-bold text-[#0F172A]">{userData.examCategory || 'MTS'}</span>
           </div>
           <div>
-            <span className="text-slate-500">Valid Until: </span>
+            <span className="text-slate-500">{membership.isExpired ? 'Expired On: ' : 'Valid Until: '}</span>
             <span className="font-bold text-[#0F172A]">
-              {isPro && proValidUntilDate ? format(proValidUntilDate, 'dd/MM/yyyy') : 'Free Tier'}
+              {proValidUntilDate ? formatReadableDate(proValidUntilDate) : 'Free Account'}
             </span>
           </div>
         </div>
@@ -186,7 +220,7 @@ export default function ProfilePage() {
           <Button asChild className="w-full min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] rounded-xl font-semibold">
             <Link href="/dashboard/upgrade">
               <Crown className="h-4 w-4 mr-2 text-[#E8B529]" />
-              Upgrade Membership
+              {membership.isExpired ? 'Renew to Continue' : 'Upgrade Membership'}
             </Link>
           </Button>
         )}
@@ -319,37 +353,89 @@ export default function ProfilePage() {
 
       {/* Device Management */}
       <section className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
-        <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-          <Smartphone className="h-4 w-4 text-[#D62927]" />
-          Registered Devices (Policy: up to 2 devices)
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
+            <Smartphone className="h-4 w-4 text-[#D62927]" />
+            Registered Devices
+          </h2>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+            Active: {activeDevices.length} of 2
+          </span>
+        </div>
         {devices.length === 0 ? (
           <p className="text-sm text-slate-600">No active premium video devices registered yet.</p>
         ) : (
-          <div className="space-y-2">
-            {devices.map((d) => (
-              <div
-                key={d.id}
-                className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-100 flex items-center justify-between gap-2 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold text-[#0F172A] truncate">
-                    {d.deviceLabel || d.deviceId}
-                  </p>
-                  <p className="text-xs text-slate-500 font-mono truncate">{d.deviceId}</p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleRemoveDevice(d.id)}
-                  className="text-red-600 shrink-0 min-h-[38px]"
-                >
-                  <Trash2 className="h-3.5 w-3.5 mr-1" />
-                  Remove
-                </Button>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-slate-500">Active Devices (Policy: up to 2 devices)</p>
+              {activeDevices.map((d, idx) => {
+                const info = parseFriendlyDevice(d, idx);
+                return (
+                  <div
+                    key={d.id}
+                    className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 flex items-center justify-between gap-2 text-sm"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold text-[#0F172A] truncate">{info.name}</p>
+                        {info.isCurrent && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-[#15803D]">
+                            Current device
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600">
+                        {info.browser} • Last active: {info.lastActive}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleRemoveDevice(d.id)}
+                      className="text-red-600 shrink-0 min-h-[38px]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 mr-1" />
+                      Remove
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {inactiveDevices.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-slate-100">
+                <p className="text-xs font-semibold text-slate-500">
+                  Inactive / Previous Sessions ({inactiveDevices.length}) — not counted toward active limit
+                </p>
+                {inactiveDevices.map((d, idx) => {
+                  const info = parseFriendlyDevice(d, idx + 2);
+                  return (
+                    <div
+                      key={d.id}
+                      className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-700 truncate">{info.name}</p>
+                        <p className="text-slate-500">
+                          {info.browser} • Last active: {info.lastActive}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRemoveDevice(d.id)}
+                        className="text-red-600 shrink-0 min-h-[36px]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 mr-1" />
+                        Remove
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+            )}
           </div>
         )}
       </section>

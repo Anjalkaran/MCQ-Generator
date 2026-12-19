@@ -26,15 +26,25 @@ type LandingLang = 'en' | 'ta' | 'hi';
 const COPY: Record<
   LandingLang,
   {
+    badge: string;
     headline: string;
     subheadline: string;
     primaryCta: string;
     secondaryCta: string;
     login: string;
     register: string;
+    coursesTitle: string;
+    coursesSub: string;
+    demoTitle: string;
+    demoSub: string;
+    createFreeAccount: string;
+    watchYoutube: string;
+    featuresTitle: string;
+    faqTitle: string;
   }
 > = {
   en: {
+    badge: 'ANJALKARAN ACADEMY • DEPARTMENT OF POSTS EXAMS',
     headline: 'Prepare for Your Postal Promotion Examination',
     subheadline:
       'Learn concepts, practise questions and improve your performance with exam-focused classes in Tamil, Hindi and English.',
@@ -42,8 +52,17 @@ const COPY: Record<
     secondaryCta: 'Explore Courses',
     login: 'Login',
     register: 'Register Free',
+    coursesTitle: 'Choose Your Examination',
+    coursesSub: 'Syllabus-mapped topics, video classes, study notes and mock tests.',
+    demoTitle: 'Free Demonstration Class',
+    demoSub: 'Experience how Anjalkaran Academy teaches postal rules simply before you register.',
+    createFreeAccount: 'Create Free Account',
+    watchYoutube: 'Watch on Official YouTube',
+    featuresTitle: 'Built for Working Postal Employees',
+    faqTitle: 'Frequently Asked Questions',
   },
   ta: {
+    badge: 'அஞ்சல்காரன் அகாடமி • அஞ்சல் துறை தேர்வுகள்',
     headline: 'உங்கள் அஞ்சல் துறை பதவி உயர்வு தேர்வுக்கு தயாராகுங்கள்',
     subheadline:
       'தமிழ், இந்தி மற்றும் ஆங்கிலத்தில் பாட வகுப்புகள், குறிப்புகள் மற்றும் மாதிரித் தேர்வுகளுடன் எளிதாகப் படியுங்கள்.',
@@ -51,8 +70,17 @@ const COPY: Record<
     secondaryCta: 'பாடப்பிரிவுகள்',
     login: 'உள்நுழைக',
     register: 'இலவச பதிவு',
+    coursesTitle: 'உங்கள் தேர்வைத் தேர்ந்தெடுக்கவும்',
+    coursesSub: 'பாடத்திட்ட வாரியான காணொளி வகுப்புகள், குறிப்புகள் மற்றும் மாதிரித் தேர்வுகள்.',
+    demoTitle: 'இலவச மாதிரி வகுப்பு',
+    demoSub: 'பதிவு செய்வதற்கு முன் அஞ்சல் துறை விதிகளை எளிதாகக் கற்கும் முறையைப் பாருங்கள்.',
+    createFreeAccount: 'இலவச கணக்கு உருவாக்க',
+    watchYoutube: 'YouTube-இல் பார்க்க',
+    featuresTitle: 'அஞ்சல் துறை ஊழியர்களுக்காக உருவாக்கப்பட்டது',
+    faqTitle: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
   },
   hi: {
+    badge: 'अंजलकरन अकादमी • डाक विभाग परीक्षाएँ',
     headline: 'अपनी डाक विभाग पदोन्नति परीक्षा की तैयारी करें',
     subheadline:
       'तमिल, हिंदी और अंग्रेज़ी में परीक्षा-केंद्रित कक्षाओं, नोट्स और अभ्यास प्रश्नों के साथ तैयारी करें।',
@@ -60,6 +88,14 @@ const COPY: Record<
     secondaryCta: 'कोर्स देखें',
     login: 'लॉगिन',
     register: 'निःशुल्क पंजीकरण',
+    coursesTitle: 'अपनी परीक्षा चुनें',
+    coursesSub: 'पाठ्यक्रम-आधारित विषय, वीडियो कक्षाएँ, नोट्स और मॉक टेस्ट।',
+    demoTitle: 'निःशुल्क डेमो क्लास',
+    demoSub: 'पंजीकरण से पहले देखें कि अंजलकरन अकादमी डाक नियम सरलता से कैसे पढ़ाती है।',
+    createFreeAccount: 'निःशुल्क खाता बनाएँ',
+    watchYoutube: 'YouTube पर देखें',
+    featuresTitle: 'डाक कर्मचारियों के लिए विशेष रूप से निर्मित',
+    faqTitle: 'अक्सर पूछे जाने वाले प्रश्न',
   },
 };
 
@@ -128,8 +164,8 @@ export default function Home() {
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-1.5 sm:gap-2">
           <Link href="/" aria-label="Anjalkaran Academy Home" className="shrink-0">
-            <Logo height={28} width={96} className="sm:hidden" />
-            <Logo height={34} width={126} className="hidden sm:block" />
+            <Logo height={34} width={122} className="sm:hidden" />
+            <Logo height={40} width={148} className="hidden sm:block" />
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
@@ -166,29 +202,29 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-white border-b border-slate-200 py-10 sm:py-14">
-          <div className="max-w-5xl mx-auto px-4 space-y-6 text-center">
-            <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FCE8E9] text-[#D62927] text-xs font-bold uppercase tracking-wide">
-              ANJALKARAN ACADEMY • DEPARTMENT OF POSTS EXAMS
+        {/* Compact Hero Section (brings Examination Selection higher on mobile) */}
+        <section className="bg-white border-b border-slate-200 py-6 sm:py-9">
+          <div className="max-w-5xl mx-auto px-4 space-y-4 text-center">
+            <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FCE8E9] text-[#D62927] text-xs font-bold">
+              {t.badge}
             </p>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] max-w-3xl mx-auto leading-tight">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#0F172A] max-w-3xl mx-auto leading-tight">
               {t.headline}
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
               {t.subheadline}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2 max-w-md sm:max-w-none mx-auto">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-1 max-w-md sm:max-w-none mx-auto">
               <Button
                 size="lg"
                 onClick={() => {
                   setShowDemoVideo(true);
                   document.getElementById('free-demo')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="min-h-[50px] px-7 bg-[#D62927] hover:bg-[#b8201e] text-white text-base font-semibold rounded-xl"
+                className="min-h-[48px] px-6 bg-[#D62927] hover:bg-[#b8201e] text-white text-base font-semibold rounded-xl"
               >
                 <PlayCircle className="h-5 w-5 mr-2" />
                 {t.primaryCta}
@@ -197,7 +233,7 @@ export default function Home() {
                 asChild
                 variant="outline"
                 size="lg"
-                className="min-h-[50px] px-7 border-slate-300 text-[#0F172A] hover:bg-slate-50 text-base font-semibold rounded-xl"
+                className="min-h-[48px] px-6 border-slate-300 text-[#0F172A] hover:bg-slate-50 text-base font-semibold rounded-xl"
               >
                 <Link href="#courses">{t.secondaryCta}</Link>
               </Button>
@@ -206,12 +242,12 @@ export default function Home() {
         </section>
 
         {/* Supported Examinations */}
-        <section id="courses" className="py-10 sm:py-14 scroll-mt-20">
-          <div className="max-w-5xl mx-auto px-4 space-y-6">
+        <section id="courses" className="py-7 sm:py-10 scroll-mt-20">
+          <div className="max-w-5xl mx-auto px-4 space-y-5">
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-[#0F172A]">Supported Examinations</h2>
-              <p className="text-sm sm:text-base text-slate-600">
-                Choose your departmental promotion track with syllabus-mapped topics, notes, and tests.
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">{t.coursesTitle}</h2>
+              <p className="text-sm text-slate-600">
+                {t.coursesSub}
               </p>
             </div>
 
@@ -256,59 +292,74 @@ export default function Home() {
         </section>
 
         {/* Free Demonstration Class */}
-        <section id="free-demo" className="py-10 bg-white border-y border-slate-200 scroll-mt-20">
-          <div className="max-w-5xl mx-auto px-4 space-y-5">
+        <section id="free-demo" className="py-8 bg-white border-y border-slate-200 scroll-mt-20">
+          <div className="max-w-5xl mx-auto px-4 space-y-4">
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-[#0F172A]">Free Demonstration Class</h2>
-              <p className="text-sm sm:text-base text-slate-600">
-                Experience how Anjalkaran Academy teaches postal rules simply before you register.
+              <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">{t.demoTitle}</h2>
+              <p className="text-sm text-slate-600">
+                {t.demoSub}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 flex flex-col md:flex-row items-center justify-between gap-5">
-              <div className="space-y-2 max-w-xl">
+            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-5 grid md:grid-cols-12 gap-5 items-center">
+              {/* Academy Demonstration Thumbnail */}
+              <div className="md:col-span-5">
+                <a
+                  href={OFFICIAL_YOUTUBE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block relative aspect-video w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#1e293b] p-4 flex flex-col justify-between text-white border border-slate-800 group"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#15803D] text-white uppercase">
+                      Free Demo
+                    </span>
+                    <span className="text-[10px] font-bold tracking-wider text-slate-300">
+                      ANJALKARAN ACADEMY
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center">
+                    <div className="h-12 w-12 rounded-full bg-[#D62927] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <PlayCircle className="h-6 w-6" />
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#E8B529]">PO Guide Part I • Tamil &amp; English</p>
+                    <p className="text-sm font-bold leading-snug">Organisation of Department of Posts</p>
+                  </div>
+                </a>
+              </div>
+
+              <div className="md:col-span-7 space-y-2.5">
                 <span className="text-xs font-bold uppercase text-[#15803D] bg-emerald-50 px-2.5 py-1 rounded">
                   Free Demo • PO Guide Part I
                 </span>
                 <h3 className="text-lg font-bold text-[#0F172A]">
-                  Organizational Structure & Post Office Savings Schemes
+                  Organizational Structure &amp; Post Office Savings Schemes
                 </h3>
                 <p className="text-sm text-slate-600">
                   Watch our public YouTube demonstration classes or register for free to access all 6 free starter video classes inside your dashboard.
                 </p>
-                <div className="flex flex-wrap gap-3 pt-2">
+                <div className="flex flex-wrap gap-2.5 pt-1">
                   <Button asChild className="min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] rounded-xl font-semibold">
-                    <Link href="/auth/register">Create Free Account</Link>
+                    <Link href="/auth/register">{t.createFreeAccount}</Link>
                   </Button>
                   <Button asChild variant="outline" className="min-h-[44px] rounded-xl font-semibold">
                     <a href={OFFICIAL_YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
                       <Youtube className="h-4 w-4 mr-2 text-[#D62927]" />
-                      Watch on Official YouTube
+                      {t.watchYoutube}
                     </a>
                   </Button>
                 </div>
               </div>
-              {showDemoVideo && (
-                <div className="w-full md:w-80 p-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-600">
-                  <p className="font-semibold text-[#0F172A] mb-1">6 Free Classes Inside Dashboard</p>
-                  <ul className="list-disc pl-5 space-y-1 text-xs">
-                    <li>Payment of Postage</li>
-                    <li>Types of Post Offices and Business Hours</li>
-                    <li>Organizational Structure of Department of Posts</li>
-                    <li>Post Office Savings Scheme — SSA, TD, KVP, NSC</li>
-                    <li>Post Office Savings Schemes — RD, MIS, SCSS &amp; PPF</li>
-                    <li>Post Office Savings Scheme — SB</li>
-                  </ul>
-                </div>
-              )}
             </div>
           </div>
         </section>
 
         {/* Core Platform Features */}
-        <section className="py-10 sm:py-14">
-          <div className="max-w-5xl mx-auto px-4 space-y-6">
-            <h2 className="text-2xl font-bold text-[#0F172A]">Built for Working Postal Employees</h2>
+        <section className="py-8 sm:py-12">
+          <div className="max-w-5xl mx-auto px-4 space-y-5">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">{t.featuresTitle}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 {

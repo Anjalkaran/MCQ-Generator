@@ -401,7 +401,10 @@ async function seed() {
       topicName: 'BODMAS',
       fileName: 'BODMAS & Simplification — Quick Revision Notes (Staging Fixture)',
       fileType: 'html',
-      content: '<h2>BODMAS Rule</h2><p><strong>B</strong>rackets → <strong>O</strong>rders → <strong>D</strong>ivision → <strong>M</strong>ultiplication → <strong>A</strong>ddition → <strong>S</strong>ubtraction.</p><p>Example: 12 + 6 ÷ 3 × 2 = 12 + 2 × 2 = 16.</p>',
+      examCategories: ['MTS', 'POSTMAN', 'PA'],
+      subjectName: 'Basic Arithmetic',
+      part: 'Part B',
+      content: '<h2>BODMAS Rule (Order of Operations)</h2><p><strong>B</strong>rackets → <strong>O</strong>rders (powers &amp; roots) → <strong>D</strong>ivision &amp; <strong>M</strong>ultiplication (equal precedence, evaluated <strong>left-to-right</strong>) → <strong>A</strong>ddition &amp; <strong>S</strong>ubtraction (equal precedence, evaluated <strong>left-to-right</strong>).</p><p><strong>Equal-Precedence Rule:</strong> Division and Multiplication share the same priority — solve whichever appears first from left to right. Likewise, Addition and Subtraction share the same priority — solve left to right.</p><p><strong>Example 1:</strong> 12 + 6 ÷ 3 × 2 = 12 + 2 × 2 = 12 + 4 = <strong>16</strong>.</p><p><strong>Example 2:</strong> 20 − 8 + 3 = (20 − 8) + 3 = 12 + 3 = <strong>15</strong> (left to right, not 20 − 11).</p>',
       uploadedAt: now,
       isSyntheticStagingFixture: true,
     },
@@ -440,6 +443,45 @@ async function seed() {
     fileName: 'bodmas_staging_mcqs.json',
     content: JSON.stringify(bodmasQuestions),
     uploadedAt: now,
+    isSyntheticStagingFixture: true,
+  });
+
+  // Seed Deterministic Formal Mock Examination for Stage 5 Mode Separation QA
+  await db.collection('generatedQuizzes').doc('stg-formal-mock-mts-1').set({
+    topic: {
+      id: 'MTS-MOCK-1',
+      title: 'MTS Formal Mock Examination (Staging)',
+    },
+    isMockTest: true,
+    timeLimit: 3600,
+    language: 'English',
+    mcqs: [
+      {
+        questionId: 'fm-q1',
+        topic: 'Basic Arithmetic',
+        question: '[Staging Fixture] Evaluate left-to-right using BODMAS: 24 ÷ 6 × 2 + 5',
+        options: ['13', '7', '17', '9'],
+        correctAnswer: '13',
+        solution: 'Division and multiplication have equal precedence (left-to-right): 24 ÷ 6 = 4; 4 × 2 = 8; 8 + 5 = 13.',
+      },
+      {
+        questionId: 'fm-q2',
+        topic: 'Post Office Guide Part I',
+        question: '[Staging Fixture] Which Act replaced the Indian Post Office Act, 1898?',
+        options: ['The Post Office Act, 2023', 'Postal Manual Vol V', 'POSB Act, 2020', 'Mail Services Act, 2022'],
+        correctAnswer: 'The Post Office Act, 2023',
+        solution: 'The Post Office Act, 2023 (Act No. 43 of 2023) took effect on 18 June 2024.',
+      },
+      {
+        questionId: 'fm-q3',
+        topic: 'Postal Manual Volume V',
+        question: '[Staging Fixture] Which manual defines RMS, HRO, and SRO terminology?',
+        options: ['Postal Manual Volume V', 'PO Guide Part II', 'FHB Volume I', 'SB Order'],
+        correctAnswer: 'Postal Manual Volume V',
+        solution: 'Postal Manual Volume V contains key departmental definitions.',
+      },
+    ],
+    createdAt: now,
     isSyntheticStagingFixture: true,
   });
 

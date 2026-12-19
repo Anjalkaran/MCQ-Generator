@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Scale, ArrowRight, FileText, ShieldCheck, Search } from 'lucide-react';
 import { useDashboard } from '@/context/dashboard-context';
 import type { AmendmentRecord } from '@/lib/types-v2';
-import { cn } from '@/lib/utils';
+import { cn, formatReadableDate } from '@/lib/utils';
 
 /**
  * Latest Amendment Centre (Section 29).
@@ -16,10 +16,10 @@ const VERIFIED_REFERENCE_AMENDMENTS: AmendmentRecord[] = [
     id: 'amd-post-office-act-2023',
     title: 'The Post Office Act, 2023 (Replacing Indian Post Office Act, 1898)',
     department: 'Department of Posts, Ministry of Communications',
-    orderNumber: 'Act No. 43 of 2023 (Effective 18 June 2024)',
+    orderNumber: 'Act No. 43 of 2023',
     orderDate: '2023-12-24',
     effectiveDate: '2024-06-18',
-    officialSource: 'Gazette of India / India Post',
+    officialSource: 'Gazette of India / India Post (S.O. 2352(E))',
     previousProvision: 'Governed by the Indian Post Office Act, 1898 (exclusive privilege over letters).',
     revisedProvision:
       'Enacted as The Post Office Act, 2023 effective 18.06.2024; modernises delivery framework, digital addressing, and citizen-centric services.',
@@ -123,7 +123,7 @@ export default function AmendmentsPage() {
                 </div>
                 <h2 className="text-lg font-bold text-[#0F172A] leading-snug">{amd.title}</h2>
                 <p className="text-xs text-slate-500">
-                  {amd.orderNumber} • Effective: {amd.effectiveDate} • Source: {amd.officialSource}
+                  {amd.orderNumber} • Effective: {formatReadableDate(amd.effectiveDate)} • Source: {amd.officialSource}
                 </p>
               </div>
             </div>

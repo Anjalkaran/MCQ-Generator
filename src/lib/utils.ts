@@ -118,6 +118,117 @@ export function checkIsPro(userData: UserData | null, targetCategory?: string): 
   return true;
 }
 
+export function formatReadableDate(date: any): string {
+  const d = normalizeDate(date);
+  if (!d) return '';
+  return d.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export interface MembershipSummary {
+  tier: 'free' | 'pro' | 'premium' | 'expired';
+  label: string;
+  shortLabel: string;
+  hasTestSeriesAccess: boolean;
+  hasVideoAccess: boolean;
+  isExpired: boolean;
+  validUntil: Date | null;
+  validUntilLabel: string;
+}
+
+export function getMembershipSummary(
+  userData: (UserData & { planTier?: string }) | null,
+  targetCategory?: string
+): MembershipSummary {
+  const validUntil = normalizeDate(userData?.proValidUntil);
+  const validUntilLabel = validUntil ? formatReadableDate(validUntil) : '';
+
+  if (!userData) {
+    return {
+      tier: 'free',
+      label: 'Free Account',
+      shortLabel: 'Free Account',
+      hasTestSeriesAccess: false,
+      hasVideoAccess: false,
+      isExpired: false,
+      validUntil: null,
+      validUntilLabel: '',
+    };
+  }
+
+  const isAdmin = userData.email ? ADMIN_EMAILS.includes(userData.email) : false;
+  if (isAdmin) {
+    return {
+      tier: 'premium',
+      label: 'Premium — Video + Test Series',
+      shortLabel: 'Premium',
+      hasTestSeriesAccess: true,
+      hasVideoAccess: true,
+      isExpired: false,
+      validUntil,
+      validUntilLabel: validUntilLabel || 'Admin Access',
+    };
+  }
+
+  const now = new Date();
+  const isExpired = Boolean(validUntil && validUntil <= now);
+  const activePro = checkIsPro(userData, targetCategory);
+
+  if (isExpired && !activePro) {
+    return {
+      tier: 'expired',
+      label: 'Subscription Expired',
+      shortLabel: 'Expired',
+      hasTestSeriesAccess: false,
+      hasVideoAccess: false,
+      isExpired: true,
+      validUntil,
+      validUntilLabel,
+    };
+  }
+
+  if (activePro) {
+    const planTier = (userData.planTier || '').toLowerCase();
+    const isPremium = planTier === 'premium';
+    if (isPremium) {
+      return {
+        tier: 'premium',
+        label: 'Premium — Video + Test Series',
+        shortLabel: 'Premium',
+        hasTestSeriesAccess: true,
+        hasVideoAccess: true,
+        isExpired: false,
+        validUntil,
+        validUntilLabel,
+      };
+    }
+    return {
+      tier: 'pro',
+      label: 'Pro — Test Series',
+      shortLabel: 'Pro',
+      hasTestSeriesAccess: true,
+      hasVideoAccess: false,
+      isExpired: false,
+      validUntil,
+      validUntilLabel,
+    };
+  }
+
+  return {
+    tier: 'free',
+    label: 'Free Account',
+    shortLabel: 'Free Account',
+    hasTestSeriesAccess: false,
+    hasVideoAccess: false,
+    isExpired: false,
+    validUntil: null,
+    validUntilLabel: '',
+  };
+}
+
 export function getAllowedExams(userData: UserData | null): string[] {
   if (!userData) return [];
   

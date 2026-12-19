@@ -6,7 +6,7 @@ import { useDashboard } from "@/context/dashboard-context";
 import PaymentButton from "@/components/quiz/payment-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { normalizeDate, checkIsPro } from "@/lib/utils";
+import { normalizeDate, checkIsPro, getMembershipSummary, formatReadableDate } from "@/lib/utils";
 import { Gem, Loader2, PartyPopper, CheckCircle, Calendar, Star, HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ADMIN_EMAILS } from '@/lib/constants';
@@ -25,6 +25,7 @@ export default function UpgradePage() {
 
     const isAdmin = userData?.email ? ADMIN_EMAILS.includes(userData.email) : false;
     const proValidUntilDate = normalizeDate(userData?.proValidUntil);
+    const membership = getMembershipSummary(userData as any, userData?.examCategory);
     const isPro = checkIsPro(userData);
 
     const handleSuccessfulPayment = async (paymentDetails: {
@@ -122,36 +123,60 @@ export default function UpgradePage() {
     }
 
     if (isPro && !isAdmin) {
+        const isPremiumTier = membership.tier === 'premium';
         return (
-            <div className="space-y-6 max-w-2xl mx-auto pt-6">
-                <Card className="border-green-200 shadow-md">
-                    <CardHeader className="text-center">
-                        <div className="mx-auto bg-green-100 dark:bg-green-900/50 p-4 rounded-full w-fit">
-                            <PartyPopper className="h-8 w-8 text-green-500 animate-bounce" />
+            <div className="space-y-5 max-w-2xl mx-auto pt-4">
+                <Card className="border-emerald-200 shadow-sm bg-white">
+                    <CardHeader className="text-center pb-3">
+                        <div className="mx-auto bg-emerald-50 p-3.5 rounded-full w-fit">
+                            <PartyPopper className="h-7 w-7 text-[#15803D]" />
                         </div>
-                        <CardTitle className="text-2xl pt-4">You Have Pro Access!</CardTitle>
-                        <CardDescription className="max-w-md mx-auto">
-                            All premium features and unlimited exams are enabled for your subscription.
+                        <CardTitle className="text-xl pt-3 text-[#0F172A]">
+                            {membership.label}
+                        </CardTitle>
+                        <CardDescription className="max-w-md mx-auto text-slate-600">
+                            {isPremiumTier
+                                ? 'Your account includes protected Premium Video Classes plus unlimited Mock Tests, Topic MCQs, and Performance History.'
+                                : 'Your account includes unlimited Mock Tests, Topic-wise MCQs, Daily & Weekly Tests, and Performance History. Protected Premium Video Classes require a Premium plan.'}
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="text-center text-slate-600 dark:text-slate-300">
-                        {proValidUntilDate ? (
-                            <p className="flex items-center justify-center gap-2">
-                                <Calendar className="h-4 w-4 text-emerald-500" />
-                                Your subscription is valid until:{' '}
-                                <span className="font-semibold">{proValidUntilDate.toLocaleDateString('en-GB')}</span>
-                            </p>
-                        ) : (
-                            <p className="font-semibold text-emerald-600">Your account has unlimited access.</p>
-                        )}
-                        {userData.subscribedCategory && (
-                            <p className="mt-2 text-xs text-muted-foreground">
-                                Subscribed Category: <span className="font-semibold text-slate-800 dark:text-slate-100">{userData.subscribedCategory}</span>
-                            </p>
-                        )}
+                    <CardContent className="space-y-4 text-sm text-slate-700">
+                        <div className="grid sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
+                            <div>
+                                <p className="text-xs text-slate-500">Subscribed Examination</p>
+                                <p className="font-bold text-[#0F172A]">{userData.subscribedCategory || userData.examCategory || 'MTS'}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500">Valid Until</p>
+                                <p className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                                    <Calendar className="h-3.5 w-3.5 text-[#15803D]" />
+                                    {proValidUntilDate ? formatReadableDate(proValidUntilDate) : 'Active'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <p className="text-xs font-semibold text-slate-500">Included Entitlements</p>
+                            <ul className="space-y-1.5 text-sm">
+                                <li className="flex items-center gap-2 text-[#15803D]">
+                                    <CheckCircle className="h-4 w-4 shrink-0" />
+                                    <span>Unlimited Mock Tests, Daily &amp; Weekly Tests</span>
+                                </li>
+                                <li className="flex items-center gap-2 text-[#15803D]">
+                                    <CheckCircle className="h-4 w-4 shrink-0" />
+                                    <span>Topic-wise MCQs &amp; Full Exam History</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <CheckCircle className={`h-4 w-4 shrink-0 ${isPremiumTier ? 'text-[#15803D]' : 'text-slate-300'}`} />
+                                    <span className={isPremiumTier ? 'text-[#15803D] font-medium' : 'text-slate-500'}>
+                                        Protected Premium Video Classes {isPremiumTier ? '(Included)' : '(Not included in Pro — Test Series)'}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
                     </CardContent>
-                    <CardFooter className="flex justify-center border-t pt-4">
-                        <Button onClick={() => router.push('/dashboard')} variant="default">
+                    <CardFooter className="flex justify-center gap-3 border-t pt-4">
+                        <Button onClick={() => router.push('/dashboard')} className="bg-[#0F172A] hover:bg-slate-800">
                             Back to Dashboard
                         </Button>
                     </CardFooter>
@@ -187,13 +212,23 @@ export default function UpgradePage() {
     return (
         <>
             <Script id="razorpay-checkout-js" src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-            <div className="space-y-6 max-w-4xl mx-auto py-8">
-                <div className="space-y-2 text-center">
-                    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                        Upgrade Your Plan
+            <div className="space-y-5 max-w-4xl mx-auto py-4">
+                {membership.isExpired && (
+                    <div className="p-4 rounded-xl bg-[#FCE8E9] border border-[#D62927]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                        <div>
+                            <p className="font-bold text-[#D62927]">Subscription Expired</p>
+                            <p className="text-slate-700">
+                                Your previous plan ended on {membership.validUntilLabel}. Your exam history and bookmarks are preserved. Renew to Continue.
+                            </p>
+                        </div>
+                    </div>
+                )}
+                <div className="space-y-1.5 text-center">
+                    <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+                        {membership.isExpired ? 'Renew to Continue' : 'Subscription Plans'}
                     </h1>
-                    <p className="text-lg text-slate-500 max-w-md mx-auto">
-                        Unlock unlimited exams, daily tests, and premium study materials for your category.
+                    <p className="text-sm text-slate-600 max-w-lg mx-auto">
+                        Current status: <span className="font-semibold text-[#0F172A]">{membership.label}</span>. Pro includes Test Series &amp; MCQs; Premium (Draft) adds protected Video Classes.
                     </p>
                 </div>
                 

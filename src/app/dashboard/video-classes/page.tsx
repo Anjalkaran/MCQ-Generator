@@ -393,12 +393,17 @@ function VideoClassesContent() {
                     </h2>
                     <p className="text-xs text-slate-600 line-clamp-2">{lesson.description}</p>
                   </div>
-                  <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
-                    {Object.keys(lesson.variants || {}).map((lang) => (
-                      <span key={lang} className="px-2 py-0.5 rounded bg-slate-100">
-                        {lang}
-                      </span>
-                    ))}
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {Object.keys(lesson.variants || {}).map((lang) => (
+                        <span key={lang} className="px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                          {lang}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="shrink-0 text-slate-500">
+                      {Math.max(1, Math.round((Object.values(lesson.variants || {})[0]?.durationSeconds || 600) / 60))} min
+                    </span>
                   </div>
                 </div>
               </button>

@@ -26,7 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useDashboard, type SupportedLanguage } from '@/context/dashboard-context';
 import type { AcademyLesson, VideoNote } from '@/lib/types-v2';
-import { cn, checkIsPro } from '@/lib/utils';
+import { cn, checkIsPro, getMembershipSummary } from '@/lib/utils';
 
 const PLAYBACK_SPEEDS = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const LANGUAGES: { value: SupportedLanguage; label: string }[] = [
@@ -67,8 +67,9 @@ export function VideoClassroomPlayer({
     setHideBottomNav,
   } = useDashboard();
 
+  const membership = getMembershipSummary(userData as any, userData?.examCategory);
   const isPro = checkIsPro(userData, userData?.examCategory);
-  const canAccess = lesson.accessTier === 'free' || isPro;
+  const canAccess = lesson.accessTier === 'free' || membership.hasVideoAccess || isPro;
 
   const availableLanguages = (Object.keys(lesson.variants) as SupportedLanguage[]).filter(
     (l) => Boolean(lesson.variants[l])
@@ -266,14 +267,18 @@ export function VideoClassroomPlayer({
             <div className="h-12 w-12 rounded-full bg-[#E8B529]/20 text-[#E8B529] flex items-center justify-center">
               <Lock className="h-6 w-6" />
             </div>
-            <h3 className="text-lg font-bold">Premium Protected Class</h3>
+            <h3 className="text-lg font-bold">
+              {membership.isExpired ? 'Subscription Expired — Premium Protected Class' : 'Premium Protected Class'}
+            </h3>
             <p className="text-sm text-slate-300 max-w-md">
-              Upgrade to an eligible plan to watch this protected {lesson.subjectName} class in English, Tamil, and Hindi.
+              {membership.isExpired
+                ? `Your previous subscription ended on ${membership.validUntilLabel}. Renew to continue watching protected ${lesson.subjectName} classes.`
+                : `Upgrade to Premium — Video + Test Series to watch this protected ${lesson.subjectName} class in English, Tamil, and Hindi.`}
             </p>
             <Button asChild className="min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] rounded-xl font-semibold">
               <Link href="/dashboard/upgrade">
                 <Crown className="h-4 w-4 mr-2 text-[#E8B529]" />
-                View Plans & Upgrade
+                {membership.isExpired ? 'Renew to Continue' : 'View Plans & Upgrade'}
               </Link>
             </Button>
           </div>
