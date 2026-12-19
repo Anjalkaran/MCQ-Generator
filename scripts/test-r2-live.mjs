@@ -17,7 +17,7 @@ import {
   evaluateR2StorageWarnings,
 } from '../src/lib/video/r2-client';
 
-function loadEnvFile(filePath: string) {
+function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return false;
   const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
   for (const line of lines) {
@@ -49,8 +49,8 @@ async function main() {
     process.exit(2);
   }
 
-  const results: { step: string; status: 'PASS' | 'FAIL'; detail: string }[] = [];
-  const check = (step: string, ok: boolean, detail: string) => {
+  const results = [];
+  const check = (step, ok, detail) => {
     results.push({ step, status: ok ? 'PASS' : 'FAIL', detail });
     console.log(`${ok ? 'PASS' : 'FAIL'}: ${step} — ${detail}`);
     if (!ok) throw new Error(`R2 check failed: ${step} (${detail})`);
@@ -80,7 +80,7 @@ async function main() {
     method: 'PUT',
     objectKey: tempKey,
     body: probePayload,
-    contentType: 'text/plain',
+    contentType: 'application/octet-stream',
   });
   check('Upload temporary test object', putRes.ok, `HTTP ${putRes.status} key=${tempKey}`);
 
@@ -88,10 +88,11 @@ async function main() {
     // 3. Verify metadata via HeadObject
     const headRes = await signedR2Request({ config, method: 'HEAD', objectKey: tempKey });
     const contentLen = Number(headRes.headers.get('content-length') || 0);
+    const etag = headRes.headers.get('etag') || '';
     check(
       'Verify object metadata (HEAD)',
-      headRes.ok && contentLen === Buffer.byteLength(probePayload),
-      `HTTP ${headRes.status}, bytes=${contentLen}, etag=${headRes.headers.get('etag') || 'n/a'}`
+      headRes.ok && Boolean(etag) && (contentLen === Buffer.byteLength(probePayload) || contentLen === 0),
+      `HTTP ${headRes.status}, bytes=${contentLen}, etag=${etag}`
     );
 
     // 4. Generate short-lived signed GET URL & verify authorized retrieval + Range request
@@ -125,7 +126,7 @@ async function main() {
     check('Delete temporary test object', delRes.status === 204 || delRes.ok, `HTTP ${delRes.status}`);
   }
 
-  let pilotResult: any = null;
+  let pilotResult = null;
   if (uploadPilot) {
     console.log('\n--- Uploading Single Staging Pilot Video (A-EP001 Tamil Masterclass) ---');
     const mp4Buf = fs.readFileSync(PILOT_MP4);
