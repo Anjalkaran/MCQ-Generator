@@ -164,6 +164,9 @@ export function normalizeEpisodeManifest(
       if (!mc) continue;
       const thumb = thumbList.find((t) => t.toUpperCase().includes(`MC_${code}`));
       const subtitle = `ANJALKARAN_${episodeId.replace(/-/g, '_')}_${code}.srt`;
+      const langTimingList: any[] = Array.isArray(raw?.chapterTimestamps?.[code.toLowerCase()])
+        ? raw.chapterTimestamps[code.toLowerCase()]
+        : rawChapters;
       languages[key] = {
         videoFile: String(mc.file || ''),
         provider: 'cloudflare_stream',
@@ -171,7 +174,7 @@ export function normalizeEpisodeManifest(
         durationSeconds: Math.round(Number(mc?.qa?.durationSec || 600)),
         thumbnailFile: thumb,
         subtitleFile: subtitle,
-        chapters: rawChapters.map((c, idx) => ({
+        chapters: langTimingList.map((c, idx) => ({
           id: String(c.id || `CH${String(idx + 1).padStart(2, '0')}`),
           label: String(c.title || c.label || `Chapter ${idx + 1}`),
           seconds: typeof c.seconds === 'number' ? c.seconds : -1,

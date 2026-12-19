@@ -1,0 +1,118 @@
+{
+  "stage": "Stage 7 — Dedicated Cloud Staging, Real Video Streaming & Payment Test-Mode Acceptance",
+  "gitCommit": "fa1bd182",
+  "buildId": "7RCy9PHs7svmhGbX7teA-",
+  "environment": "Local Firebase Staging Emulator (Cloud Staging BLOCKED pending owner firebase login --reauth & billing approval)",
+  "generatedAt": "2026-12-19T13:29:13.542Z",
+  "localChecks": [
+    {
+      "name": "A-EP001 Independent Per-Language Chapter Timestamps (EN/HI/TA)",
+      "status": "PASS",
+      "detail": "CH10 starts EN=1767s, HI=1676s, TA=1568s"
+    },
+    {
+      "name": "Concurrent 3-Device Registration Race Enforces Atomic 2-Device Limit",
+      "status": "PASS",
+      "detail": "allowed=2, blocked=1"
+    },
+    {
+      "name": "Server-Side /api/exam/submit Rejects Unauthenticated Submission",
+      "status": "PASS",
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Staging Backup, Delete & Content Version Restore Rehearsal",
+      "status": "PASS",
+      "detail": "pre=2, mid=1, restored=2"
+    },
+    {
+      "name": "A-EP001 Manifest Validation Has ZERO Unmapped Chapter Timestamp Warnings",
+      "status": "PASS",
+      "detail": "0 timestamp warnings"
+    }
+  ],
+  "externalBlockers": [
+    {
+      "item": "Firebase Cloud Staging (anjalkaran-staging)",
+      "status": "BLOCKED",
+      "reason": "Firebase CLI credentials expired (firebase login --reauth required) and owner approval needed before creating billable cloud project."
+    },
+    {
+      "item": "Cloudflare Stream Real Upload & Live Protected Playback",
+      "status": "BLOCKED",
+      "reason": "CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_STREAM_API_TOKEN, CUSTOMER_CODE, SIGNING_KEY_ID, SIGNING_KEY_PEM not provisioned by owner."
+    },
+    {
+      "item": "Razorpay Real Test-Mode Interactive Checkout",
+      "status": "BLOCKED",
+      "reason": "Authorised rzp_test_* key pair & staging webhook secret not provisioned by owner."
+    },
+    {
+      "item": "Production Razorpay Credential Rotation",
+      "status": "PENDING",
+      "reason": "Requires separate explicit owner authorization outside Stage 7 staging scope."
+    },
+    {
+      "item": "A-EP001 Publication Approval",
+      "status": "PENDING",
+      "reason": "Manifest strictly preserves PENDING_FINAL_OWNER_PUBLICATION_APPROVAL (imported as DRAFT only)."
+    }
+  ],
+  "chapterTimestampAudit": {
+    "en": {
+      "chapters": 10,
+      "ch10StartSec": 1767,
+      "durationSec": 1820
+    },
+    "hi": {
+      "chapters": 10,
+      "ch10StartSec": 1676,
+      "durationSec": 1726
+    },
+    "ta": {
+      "chapters": 10,
+      "ch10StartSec": 1568,
+      "durationSec": 1621
+    },
+    "independentPerLanguage": true,
+    "publicationStatusPreserved": true
+  },
+  "backupRestoreRehearsal": {
+    "snapshotCounts": {
+      "users": 12,
+      "payments": 1,
+      "examHistory": 2,
+      "lessons": 2
+    },
+    "deletedDuringRehearsal": "lessons/lesson-b-math-ep001",
+    "midLessonsCount": 1,
+    "restoredLessonsCount": 2,
+    "existingUsersPreserved": 12,
+    "existingPaymentsPreserved": 1,
+    "existingExamHistoryPreserved": 2,
+    "status": "PASS"
+  },
+  "validScreenshots": [
+    {
+      "filename": "01_stage7_a_ep001_timestamps_verified.png",
+      "file": "1366x768/01_stage7_a_ep001_timestamps_verified.png",
+      "label": "01. Stage 7 — A-EP001 Validation Preview (Per-Language Timestamps Resolved, Zero Timestamp Warnings, DRAFT Gate)",
+      "group": "Stage 7 Real Content & Timestamps",
+      "viewport": "1366x768",
+      "role": "Admin",
+      "status": "PASS"
+    },
+    {
+      "filename": "02_stage7_a_ep001_draft_saved.png",
+      "file": "1366x768/02_stage7_a_ep001_draft_saved.png",
+      "label": "02. Stage 7 — A-EP001 Saved as DRAFT with EN/HI/TA Chapter Timestamps & 60-Question Bank",
+      "group": "Stage 7 Real Content & Timestamps",
+      "viewport": "1366x768",
+      "role": "Admin",
+      "status": "PASS"
+    }
+  ],
+  "rejectedScreenshots": [],
+  "validCount": 2,
+  "rejectedCount": 0
+}

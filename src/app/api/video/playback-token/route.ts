@@ -142,37 +142,50 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Server-side 2-device active session limit enforcement
+      // Atomic server-side 2-device active session limit (prevents concurrent race-condition bypasses)
       if (deviceId) {
         const cleanDevId = deviceId.slice(0, 64);
         const devicesCol = db.collection('users').doc(userId).collection('devices');
-        const existingDevicesSnap = await devicesCol.get();
-        const activeDevices = existingDevicesSnap.docs.filter((d) => d.data()?.active !== false);
-        const alreadyRegistered = activeDevices.some((d) => d.id === cleanDevId || d.data()?.deviceId === cleanDevId);
+        const deviceResult = await db.runTransaction(async (tx) => {
+          const existingDevicesSnap = await tx.get(devicesCol);
+          const activeDevices = existingDevicesSnap.docs.filter((d) => d.data()?.active !== false);
+          const alreadyRegistered = activeDevices.some(
+            (d) => d.id === cleanDevId || d.data()?.deviceId === cleanDevId
+          );
 
-        if (!alreadyRegistered && activeDevices.length >= 2) {
+          if (!alreadyRegistered && activeDevices.length >= 2) {
+            return { allowed: false, activeDeviceCount: activeDevices.length };
+          }
+
+          tx.set(
+            devicesCol.doc(cleanDevId),
+            {
+              deviceId: cleanDevId,
+              active: true,
+              lastLessonId: lessonId || assetId,
+              examCategory,
+              lastActiveAt: new Date(),
+            },
+            { merge: true }
+          );
+          return {
+            allowed: true,
+            activeDeviceCount: alreadyRegistered ? activeDevices.length : activeDevices.length + 1,
+          };
+        });
+
+        if (!deviceResult.allowed) {
           return NextResponse.json(
             {
               authorized: false,
               code: 'DEVICE_LIMIT_EXCEEDED',
               maxDevices: 2,
-              activeDeviceCount: activeDevices.length,
+              activeDeviceCount: deviceResult.activeDeviceCount,
               error: 'Active device limit (2 devices) reached. Remove an old device from Profile -> Registered Devices to continue.',
             },
             { status: 403 }
           );
         }
-
-        await devicesCol.doc(cleanDevId).set(
-          {
-            deviceId: cleanDevId,
-            active: true,
-            lastLessonId: lessonId || assetId,
-            examCategory,
-            lastActiveAt: new Date(),
-          },
-          { merge: true }
-        );
       }
     }
 
