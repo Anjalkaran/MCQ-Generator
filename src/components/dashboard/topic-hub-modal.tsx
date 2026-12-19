@@ -25,6 +25,7 @@ import { cn, checkIsPro } from '@/lib/utils';
 import { generateMCQs } from '@/ai/flows/generate-mcqs';
 import { getExamHistoryForUser } from '@/lib/firestore';
 import { matchVideosForTopic, pluralize } from '@/lib/syllabus-search';
+import { t } from '@/lib/i18n/translations';
 import { useToast } from '@/hooks/use-toast';
 
 export interface AlternativeTopicSuggestion {
@@ -373,7 +374,7 @@ export function TopicHubModal({
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-start gap-3">
               <Clock className="h-5 w-5 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-base font-semibold text-[#0F172A]">Materials being prepared</p>
+                <p className="text-base font-semibold text-[#0F172A]">{t(preferredLanguage, 'topic.materialsPreparing')}</p>
                 <p className="text-sm text-slate-600 mt-1">
                   Video classes, notes, and practice MCQs for this topic are currently being reviewed and will appear here automatically.
                 </p>
@@ -419,11 +420,11 @@ export function TopicHubModal({
                     <Video className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-base font-semibold text-[#0F172A]">Watch Video Class</p>
+                    <p className="text-base font-semibold text-[#0F172A]">{t(preferredLanguage, 'topic.watchVideo')}</p>
                     <p className="text-xs text-slate-600">
                       {matchedVideos.length > 0
-                        ? `${pluralize(matchedVideos.length, 'class')} available`
-                        : 'Video being prepared'}
+                        ? `${pluralize(matchedVideos.length, 'class', 'classes')} available`
+                        : t(preferredLanguage, 'topic.videoPreparing')}
                     </p>
                   </div>
                 </div>
@@ -489,11 +490,11 @@ export function TopicHubModal({
                         <FileText className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-base font-semibold text-[#0F172A]">Study Notes</p>
+                        <p className="text-base font-semibold text-[#0F172A]">{t(preferredLanguage, 'topic.studyNotes')}</p>
                         <p className="text-xs text-slate-600">
                           {materials.length > 0
                             ? `${pluralize(materials.length, 'note')} available`
-                            : 'Notes being prepared'}
+                            : t(preferredLanguage, 'topic.notesPreparing')}
                         </p>
                       </div>
                     </div>
@@ -541,13 +542,13 @@ export function TopicHubModal({
                     <PlayCircle className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-base font-semibold text-[#0F172A]">Practice MCQs</p>
+                    <p className="text-base font-semibold text-[#0F172A]">{t(preferredLanguage, 'topic.practiceMcqs')}</p>
                     <p className="text-xs text-slate-600">
                       {totalAvailableMCQs > 0
                         ? `${pluralize(totalAvailableMCQs, 'question')} available${
                             attendedMCQsCount ? ` • ${attendedMCQsCount} practised` : ''
                           }`
-                        : 'Questions being prepared'}
+                        : t(preferredLanguage, 'topic.mcqsPreparing')}
                     </p>
                   </div>
                 </div>
@@ -625,7 +626,7 @@ export function TopicHubModal({
                 className="min-h-[48px] px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-2 text-sm font-medium text-[#0F172A]"
               >
                 <Archive className="h-4 w-4 text-amber-600 shrink-0" />
-                <span>PYQs</span>
+                <span>{t(preferredLanguage, 'topic.pyqs')}</span>
               </Link>
 
               <Link
@@ -634,7 +635,7 @@ export function TopicHubModal({
                 className="min-h-[48px] px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-2 text-sm font-medium text-[#0F172A]"
               >
                 <AlertCircle className="h-4 w-4 text-[#D62927] shrink-0" />
-                <span>My Mistakes</span>
+                <span>{t(preferredLanguage, 'topic.myMistakes')}</span>
               </Link>
 
               <button
@@ -652,7 +653,7 @@ export function TopicHubModal({
                 ) : (
                   <Bookmark className="h-4 w-4 text-slate-600 shrink-0" />
                 )}
-                <span>{isBookmarked ? 'Saved' : 'Bookmark'}</span>
+                <span>{isBookmarked ? t(preferredLanguage, 'topic.saved') : t(preferredLanguage, 'topic.bookmark')}</span>
               </button>
 
               <Link
@@ -661,7 +662,7 @@ export function TopicHubModal({
                 className="min-h-[48px] px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-2 text-sm font-medium text-[#0F172A]"
               >
                 <MessageSquare className="h-4 w-4 text-blue-600 shrink-0" />
-                <span>Ask a Doubt</span>
+                <span>{t(preferredLanguage, 'topic.askDoubt')}</span>
               </Link>
             </div>
           </div>

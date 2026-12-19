@@ -92,7 +92,7 @@ export function MobileBottomNav() {
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex flex-col items-center justify-center gap-1 min-h-[48px] px-1 text-xs font-medium transition-colors',
+                'flex flex-col items-center justify-center gap-1 min-h-[48px] px-0.5 text-[11px] sm:text-xs font-medium transition-colors',
                 isActive
                   ? 'text-[#D62927] font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -100,13 +100,13 @@ export function MobileBottomNav() {
             >
               <span
                 className={cn(
-                  'flex items-center justify-center w-10 h-7 rounded-full transition-colors',
+                  'flex items-center justify-center w-9 h-7 rounded-full transition-colors',
                   isActive ? 'bg-[#FCE8E9]' : 'bg-transparent'
                 )}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="leading-none truncate max-w-full">{t(preferredLanguage, item.key)}</span>
+              <span className="leading-tight whitespace-nowrap">{t(preferredLanguage, item.key)}</span>
             </Link>
           );
         })}

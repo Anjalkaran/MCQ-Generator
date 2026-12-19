@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-19T09:03:55.079Z",
-  "gitCommit": "ad40928d",
-  "validCount": 58,
-  "rejectedCount": 1,
+  "generatedAt": "2026-12-19T12:30:25.060Z",
+  "gitCommit": "1a102f6e",
+  "validCount": 60,
+  "rejectedCount": 0,
   "consoleErrorCount": 1,
   "consoleErrors": [
     "[Student360] Failed to fetch/recover user data: FirebaseError: PERMISSION_DENIED: \nevaluation error at L31:24 for 'create' @ L31, false for 'create' @ L125, Property admin is undefined on object. for 'update' @ L32, false for 'update' @ L125, Property admin is undefined on object. for 'update' @ L32, false for 'update' @ L125"
@@ -260,23 +260,6 @@
       "expectedHeading": "/1 class available/i",
       "overflowPx": 0,
       "capturedAt": "2026-12-19T08:55:14.097Z",
-      "gitCommit": "ad40928d",
-      "status": "PASS",
-      "failureReasons": []
-    },
-    {
-      "filename": "17_video_library.png",
-      "file": "360x800/17_video_library.png",
-      "label": "17. Video Library (Academy Thumbnails)",
-      "group": "Video Classroom",
-      "viewport": "360x800",
-      "language": "English",
-      "role": "MTS Pro",
-      "expectedRoute": "/dashboard/video-classes",
-      "actualRoute": "/dashboard/video-classes",
-      "expectedHeading": "/ANJALKARAN ACADEMY/i",
-      "overflowPx": 0,
-      "capturedAt": "2026-12-19T08:55:15.397Z",
       "gitCommit": "ad40928d",
       "status": "PASS",
       "failureReasons": []
@@ -707,23 +690,6 @@
       "failureReasons": []
     },
     {
-      "filename": "09_tamil_student_dashboard.png",
-      "file": "360x800/09_tamil_student_dashboard.png",
-      "label": "09. Tamil Student Dashboard (Full Tamil UI)",
-      "group": "Multilingual",
-      "viewport": "360x800",
-      "language": "Tamil",
-      "role": "Tamil Student",
-      "expectedRoute": "/dashboard",
-      "actualRoute": "/dashboard",
-      "expectedHeading": "/வணக்கம்/",
-      "overflowPx": 0,
-      "capturedAt": "2026-12-19T09:01:04.544Z",
-      "gitCommit": "ad40928d",
-      "status": "PASS",
-      "failureReasons": []
-    },
-    {
       "filename": "09b_tamil_learn_by_topic.png",
       "file": "360x800/09b_tamil_learn_by_topic.png",
       "label": "09b. Tamil Learn by Topic",
@@ -855,23 +821,6 @@
       "expectedHeading": "/Episode Number/i",
       "overflowPx": 0,
       "capturedAt": "2026-12-19T09:01:22.124Z",
-      "gitCommit": "ad40928d",
-      "status": "PASS",
-      "failureReasons": []
-    },
-    {
-      "filename": "50_add_lesson_step2_languages.png",
-      "file": "1366x768/50_add_lesson_step2_languages.png",
-      "label": "50. Add Lesson — Step 2 Videos & Languages",
-      "group": "Admin Video Wizard",
-      "viewport": "1366x768",
-      "language": "English",
-      "role": "Admin",
-      "expectedRoute": "/dashboard/admin",
-      "actualRoute": "/dashboard/admin",
-      "expectedHeading": "/English Video/i",
-      "overflowPx": 0,
-      "capturedAt": "2026-12-19T09:01:22.828Z",
       "gitCommit": "ad40928d",
       "status": "PASS",
       "failureReasons": []
@@ -1011,27 +960,161 @@
       "gitCommit": "ad40928d",
       "status": "PASS",
       "failureReasons": []
-    }
-  ],
-  "rejectedScreenshots": [
+    },
     {
-      "filename": "59_published_lesson_student_view.png",
-      "file": "1366x768/59_published_lesson_student_view.png",
-      "label": "59. Published Lesson Visible in Student Video Classroom",
-      "group": "Desktop & Admin",
+      "filename": "09_tamil_student_dashboard.png",
+      "file": "360x800/09_tamil_student_dashboard.png",
+      "label": "09. Tamil Student Dashboard (Concise Tamil Nav — Zero Truncation)",
+      "group": "Multilingual",
+      "viewport": "360x800",
+      "language": "Tamil",
+      "role": "Tamil Student",
+      "expectedRoute": "/dashboard",
+      "actualRoute": "/dashboard",
+      "expectedHeading": "வணக்கம்",
+      "overflowPx": 0,
+      "capturedAt": "2026-12-19T12:29:50.885Z",
+      "gitCommit": "1a102f6e",
+      "status": "PASS",
+      "failureReasons": []
+    },
+    {
+      "filename": "09c_tamil_topic_bottom_sheet.png",
+      "file": "360x800/09c_tamil_topic_bottom_sheet.png",
+      "label": "09c. Tamil Topic Bottom Sheet (Localized Actions)",
+      "group": "Multilingual",
+      "viewport": "360x800",
+      "language": "Tamil",
+      "role": "Tamil Student",
+      "expectedRoute": "/dashboard/syllabus",
+      "actualRoute": "/dashboard/syllabus",
+      "expectedHeading": "காணொலி வகுப்பு பார்க்க",
+      "overflowPx": 0,
+      "capturedAt": "2026-12-19T12:29:51.550Z",
+      "gitCommit": "1a102f6e",
+      "status": "PASS",
+      "failureReasons": []
+    },
+    {
+      "filename": "17_video_library.png",
+      "file": "360x800/17_video_library.png",
+      "label": "17. Video Library (FREE Badge Overlap Resolved)",
+      "group": "Video Classroom",
+      "viewport": "360x800",
+      "language": "English",
+      "role": "MTS Pro",
+      "expectedRoute": "/dashboard/video-classes",
+      "actualRoute": "/dashboard/video-classes",
+      "expectedHeading": "ANJALKARAN ACADEMY",
+      "overflowPx": 0,
+      "capturedAt": "2026-12-19T12:29:55.953Z",
+      "gitCommit": "1a102f6e",
+      "status": "PASS",
+      "failureReasons": []
+    },
+    {
+      "filename": "50_add_lesson_step2_languages.png",
+      "file": "1366x768/50_add_lesson_step2_languages.png",
+      "label": "50. Add Lesson — Step 2 (3 Languages + Simulated Upload Notice)",
+      "group": "Admin Video Wizard",
       "viewport": "1366x768",
       "language": "English",
       "role": "Admin",
+      "expectedRoute": "/dashboard/admin",
+      "actualRoute": "/dashboard/admin",
+      "expectedHeading": "Simulated File Selection",
+      "overflowPx": 0,
+      "capturedAt": "2026-12-19T12:29:59.781Z",
+      "gitCommit": "1a102f6e",
+      "status": "PASS",
+      "failureReasons": []
+    },
+    {
+      "filename": "59_published_lesson_student_view.png",
+      "file": "1366x768/59_published_lesson_student_view.png",
+      "label": "59. Newly Published Lesson Visible to Eligible Student (STG41-5975)",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "language": "English",
+      "role": "Premium Student",
       "expectedRoute": "/dashboard/video-classes",
       "actualRoute": "/dashboard/video-classes",
-      "expectedHeading": "/Stage 4 Verified Postal Class/i",
+      "expectedHeading": "Stage 4.1 Published Postal Masterclass",
       "overflowPx": 0,
-      "capturedAt": "2026-12-19T09:03:51.527Z",
-      "gitCommit": "ad40928d",
-      "status": "FAIL",
-      "failureReasons": [
-        "Expected heading/content not visible: /Stage 4 Verified Postal Class/i"
+      "capturedAt": "2026-12-19T12:30:05.160Z",
+      "gitCommit": "1a102f6e",
+      "status": "PASS",
+      "failureReasons": []
+    }
+  ],
+  "rejectedScreenshots": [],
+  "stage41TamilNavMatrix": [
+    {
+      "width": 320,
+      "overflowPx": 0,
+      "anyClipped": false,
+      "labels": [
+        "முகப்பு",
+        "பாடங்கள்",
+        "பயிற்சி",
+        "தேர்வு",
+        "கணக்கு"
+      ]
+    },
+    {
+      "width": 360,
+      "overflowPx": 0,
+      "anyClipped": false,
+      "labels": [
+        "முகப்பு",
+        "பாடங்கள்",
+        "பயிற்சி",
+        "தேர்வு",
+        "கணக்கு"
+      ]
+    },
+    {
+      "width": 375,
+      "overflowPx": 0,
+      "anyClipped": false,
+      "labels": [
+        "முகப்பு",
+        "பாடங்கள்",
+        "பயிற்சி",
+        "தேர்வு",
+        "கணக்கு"
+      ]
+    },
+    {
+      "width": 390,
+      "overflowPx": 0,
+      "anyClipped": false,
+      "labels": [
+        "முகப்பு",
+        "பாடங்கள்",
+        "பயிற்சி",
+        "தேர்வு",
+        "கணக்கு"
+      ]
+    },
+    {
+      "width": 412,
+      "overflowPx": 0,
+      "anyClipped": false,
+      "labels": [
+        "முகப்பு",
+        "பாடங்கள்",
+        "பயிற்சி",
+        "தேர்வு",
+        "கணக்கு"
       ]
     }
+  ],
+  "stage41PublicationLifecycle": [
+    "PASS: Admin created & published STG41-5975 (EN/TA/HI + PDF) to Firestore lessons",
+    "PASS: Eligible Premium student sees STG41-5975 in Video Classroom",
+    "PASS: Free student sees Premium Protected Class lock on STG41-5975",
+    "PASS: Expired subscriber blocked from playing STG41-5975 (Premium Protected Class)",
+    "PASS: Unpublished lesson STG41-5975 disappears from student Video Classroom"
   ]
 }

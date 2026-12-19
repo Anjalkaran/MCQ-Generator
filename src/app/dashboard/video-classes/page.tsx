@@ -107,7 +107,7 @@ const STAGING_PREMIUM_LESSONS: AcademyLesson[] = [
 ];
 
 function VideoClassesContent() {
-  const { videoClasses, userData, isLoading } = useDashboard();
+  const { user, videoClasses, lessons: contextLessons, userData, isLoading } = useDashboard();
   const searchParams = useSearchParams();
   const requestedVideoId = searchParams.get('video');
 
@@ -115,8 +115,10 @@ function VideoClassesContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(requestedVideoId);
   const [publishedLessons, setPublishedLessons] = useState<AcademyLesson[]>([]);
+  const [loadedFromFirestore, setLoadedFromFirestore] = useState(false);
 
   useEffect(() => {
+    if (!user?.uid) return;
     let active = true;
     const loadPublished = async () => {
       try {
@@ -127,15 +129,20 @@ function VideoClassesContent() {
         );
         if (!active) return;
         setPublishedLessons(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })));
+        setLoadedFromFirestore(true);
       } catch {
-        // Non-blocking fallback to staging fixtures
+        // Non-blocking fallback to dashboard context / staging fixtures
       }
     };
     loadPublished();
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.uid]);
+
+  const effectivePublishedLessons = loadedFromFirestore
+    ? publishedLessons
+    : (contextLessons || []).filter((l) => l.status === 'PUBLISHED');
 
   const isPro = checkIsPro(userData, userData?.examCategory);
 
@@ -174,11 +181,11 @@ function VideoClassesContent() {
       };
     });
 
-    const existingIds = new Set(publishedLessons.map((l) => l.episodeId));
+    const existingIds = new Set(effectivePublishedLessons.map((l) => l.episodeId));
     const fallbackStaging = STAGING_PREMIUM_LESSONS.filter((s) => !existingIds.has(s.episodeId));
 
-    return [...existingFree, ...publishedLessons, ...fallbackStaging];
-  }, [videoClasses, publishedLessons]);
+    return [...existingFree, ...effectivePublishedLessons, ...fallbackStaging];
+  }, [videoClasses, effectivePublishedLessons]);
 
   useEffect(() => {
     if (requestedVideoId) {
@@ -320,19 +327,43 @@ function VideoClassesContent() {
               >
                 <div className="relative aspect-video w-full bg-[#0F172A]">
                   {lesson.thumbnailUrl ? (
-                    <Image
-                      src={lesson.thumbnailUrl}
-                      alt={lesson.title}
-                      fill
-                      className="object-cover"
-                    />
+                    <>
+                      <Image
+                        src={lesson.thumbnailUrl}
+                        alt={lesson.title}
+                        fill
+                        className="object-cover"
+                      />
+                      <span
+                        className={cn(
+                          'absolute top-2.5 left-2.5 z-10 text-[11px] font-bold px-2 py-0.5 rounded uppercase',
+                          lesson.accessTier === 'free'
+                            ? 'bg-[#15803D] text-white'
+                            : 'bg-[#E8B529] text-[#0F172A]'
+                        )}
+                      >
+                        {lesson.accessTier === 'free' ? 'Free' : 'Premium'}
+                      </span>
+                    </>
                   ) : (
-                    <div className="absolute inset-0 flex flex-col justify-between p-4 text-left text-white bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#1e293b]">
+                    <div className="absolute inset-0 flex flex-col justify-between p-3.5 text-left text-white bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#1e293b]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold tracking-wider uppercase text-slate-300">
-                          ANJALKARAN ACADEMY
-                        </span>
-                        <span className="text-[10px] font-mono text-[#E8B529]">{lesson.episodeId}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={cn(
+                              'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded uppercase',
+                              lesson.accessTier === 'free'
+                                ? 'bg-[#15803D] text-white'
+                                : 'bg-[#E8B529] text-[#0F172A]'
+                            )}
+                          >
+                            {lesson.accessTier === 'free' ? 'Free' : 'Premium'}
+                          </span>
+                          <span className="text-[10px] font-bold tracking-wider uppercase text-slate-300 truncate">
+                            ANJALKARAN ACADEMY
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-mono text-[#E8B529] shrink-0">{lesson.episodeId}</span>
                       </div>
                       <div className="space-y-0.5 pr-10">
                         <p className="text-[11px] font-semibold text-red-300 truncate">{lesson.subjectName}</p>
@@ -341,7 +372,7 @@ function VideoClassesContent() {
                     </div>
                   )}
 
-                  <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center pointer-events-none">
                     {locked ? (
                       <div className="h-11 w-11 rounded-full bg-black/70 text-[#E8B529] flex items-center justify-center">
                         <Lock className="h-5 w-5" />
@@ -352,17 +383,6 @@ function VideoClassesContent() {
                       </div>
                     )}
                   </div>
-
-                  <span
-                    className={cn(
-                      'absolute top-2.5 left-2.5 text-[11px] font-bold px-2 py-0.5 rounded uppercase',
-                      lesson.accessTier === 'free'
-                        ? 'bg-[#15803D] text-white'
-                        : 'bg-[#E8B529] text-[#0F172A]'
-                    )}
-                  >
-                    {lesson.accessTier === 'free' ? 'Free' : 'Premium'}
-                  </span>
                 </div>
 
                 <div className="p-4 flex-1 flex flex-col justify-between gap-2">

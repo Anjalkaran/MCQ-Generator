@@ -355,8 +355,10 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         updatedAt: new Date().toISOString(),
       };
 
-      await setDoc(doc(db, 'lessons', id), newLesson, { merge: true });
-      const normalized = normalizeLessonRecord(id, newLesson);
+      // Strip undefined keys before Firestore setDoc (Firestore rejects undefined field values)
+      const sanitizedLesson = JSON.parse(JSON.stringify(newLesson));
+      await setDoc(doc(db, 'lessons', id), sanitizedLesson, { merge: true });
+      const normalized = normalizeLessonRecord(id, sanitizedLesson);
       setLessons((prev) => [normalized, ...prev.filter((x) => x.id !== id)]);
       toast({
         title: `Lesson ${publishStatus === 'PUBLISHED' ? 'Published' : 'Saved as ' + publishStatus}`,
@@ -478,8 +480,9 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         updatedAt: new Date().toISOString(),
       };
 
-      await setDoc(doc(db, 'lessons', id), imported);
-      setLessons((prev) => [normalizeLessonRecord(id, imported), ...prev]);
+      const sanitizedImported = JSON.parse(JSON.stringify(imported));
+      await setDoc(doc(db, 'lessons', id), sanitizedImported);
+      setLessons((prev) => [normalizeLessonRecord(id, sanitizedImported), ...prev]);
       setValidationResult(null);
       toast({
         title: 'Episode Imported as DRAFT',
@@ -798,6 +801,12 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
 
           {step === 1 && (
             <div className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
+                <p className="font-bold">Staging Mode — Simulated File Selection (Not Live Upload)</p>
+                <p>
+                  Selecting a local video file below generates a staging asset reference locally without uploading or transcoding video bytes. Live Cloudflare Stream upload &amp; HLS processing activates once streaming credentials are configured.
+                </p>
+              </div>
               {uploadNotice && (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
                   {uploadNotice}
