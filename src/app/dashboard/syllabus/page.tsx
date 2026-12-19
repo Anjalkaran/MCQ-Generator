@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { SyllabusExplorer } from '@/components/dashboard/syllabus-explorer';
 import { useDashboard } from '@/context/dashboard-context';
+import { t } from '@/lib/i18n/translations';
 import { Loader2, Video, FileText, Archive, Scale, Bookmark } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
@@ -16,7 +17,7 @@ const LEARN_SUBLINKS = [
 ];
 
 function SyllabusContent() {
-  const { userData, isAdmin } = useDashboard();
+  const { userData, isAdmin, preferredLanguage } = useDashboard();
   const searchParams = useSearchParams();
   const queryCategory = searchParams.get('category');
   let examCategory = queryCategory || userData?.examCategory || 'MTS';
@@ -40,7 +41,7 @@ function SyllabusContent() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Learn by Topic</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">{t(preferredLanguage, 'learn.title')}</h1>
       </div>
 
       {/* Compact Horizontal Learn Module Shortcuts */}

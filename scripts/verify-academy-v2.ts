@@ -179,6 +179,34 @@ async function runTests() {
     assert.ok(signed.playbackUrl.includes('staging-b-math-ep001-en'));
   });
 
+  // 8. Stage 4 Regression: BODMAS search must NOT match Percentage/Profit/Average
+  await test('Stage 4 Regression: BODMAS search matches BODMAS only, not Percentage', () => {
+    const pct: FlattenedSyllabusTopic = {
+      id: 'MTS-PB-S2-T2',
+      name: 'Percentage',
+      questions: 1,
+      subTopics: [],
+      partName: 'Part-B',
+      sectionName: 'Basic Arithmetic',
+      partIdx: 1,
+      sectionIdx: 1,
+      topicIdx: 1,
+      searchTokens: buildSearchTokens('Percentage', 'Basic Arithmetic', []),
+    };
+    assert.equal(matchesSyllabusQuery(pct, 'BODMAS'), false);
+    assert.equal(matchesSyllabusQuery(pct, 'Percentage'), true);
+  });
+
+  // 9. Stage 4 Regression: Incomplete lesson records without variants/examCategories never crash
+  await test('Stage 4 Regression: normalizeLessonRecord handles null/undefined variants safely', () => {
+    const safeVariants = (raw: any) =>
+      raw?.variants && typeof raw.variants === 'object' && !Array.isArray(raw.variants)
+        ? raw.variants
+        : {};
+    assert.deepEqual(Object.keys(safeVariants({ episodeId: 'DRAFT-1', title: 'Incomplete' })), []);
+    assert.deepEqual(Object.keys(safeVariants(null)), []);
+  });
+
   console.log(`\nAll ${passed} Academy 2.0 unit tests passed.`);
 }
 

@@ -141,33 +141,38 @@ function VideoClassesContent() {
 
   // Convert existing Firestore YouTube videoClasses into unified AcademyLesson format (Free Classes)
   const allLessons = useMemo<AcademyLesson[]>(() => {
-    const existingFree: AcademyLesson[] = (videoClasses || []).map((vc, idx) => ({
-      id: vc.id,
-      episodeId: `FREE-${String(idx + 1).padStart(3, '0')}`,
-      title: vc.title,
-      description: vc.description,
-      examCategories: vc.examCategories || ['MTS', 'POSTMAN', 'PA'],
-      subjectName: 'Free Demonstration Class',
-      accessTier: 'free',
-      thumbnailUrl: vc.youtubeVideoId
-        ? `https://img.youtube.com/vi/${vc.youtubeVideoId}/hqdefault.jpg`
-        : undefined,
-      status: 'PUBLISHED',
-      variants: {
-        English: {
-          language: 'English',
-          provider: 'youtube',
-          providerAssetId: vc.youtubeVideoId,
-          status: 'PUBLISHED',
+    const existingFree: AcademyLesson[] = (videoClasses || []).map((vc, idx) => {
+      const isStagingPlaceholder = !vc.youtubeVideoId || vc.youtubeVideoId.startsWith('stg-');
+      return {
+        id: vc.id,
+        episodeId: `FREE-${String(idx + 1).padStart(3, '0')}`,
+        title: vc.title,
+        description: vc.description,
+        examCategories: vc.examCategories || ['MTS', 'POSTMAN', 'PA'],
+        subjectName: 'Free Demonstration Class',
+        accessTier: 'free',
+        thumbnailUrl: isStagingPlaceholder
+          ? undefined
+          : `https://img.youtube.com/vi/${vc.youtubeVideoId}/hqdefault.jpg`,
+        status: 'PUBLISHED',
+        variants: {
+          English: {
+            language: 'English',
+            provider: isStagingPlaceholder ? 'mock_staging' : 'youtube',
+            providerAssetId: vc.youtubeVideoId || vc.id,
+            durationSeconds: 600,
+            status: 'PUBLISHED',
+          },
+          Tamil: {
+            language: 'Tamil',
+            provider: isStagingPlaceholder ? 'mock_staging' : 'youtube',
+            providerAssetId: vc.youtubeVideoId || vc.id,
+            durationSeconds: 640,
+            status: 'PUBLISHED',
+          },
         },
-        Tamil: {
-          language: 'Tamil',
-          provider: 'youtube',
-          providerAssetId: vc.youtubeVideoId,
-          status: 'PUBLISHED',
-        },
-      },
-    }));
+      };
+    });
 
     const existingIds = new Set(publishedLessons.map((l) => l.episodeId));
     const fallbackStaging = STAGING_PREMIUM_LESSONS.filter((s) => !existingIds.has(s.episodeId));
@@ -322,9 +327,17 @@ function VideoClassesContent() {
                       className="object-cover"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white bg-slate-900">
-                      <Crown className="h-7 w-7 text-[#E8B529] mb-1.5" />
-                      <span className="text-xs font-mono text-slate-300">{lesson.episodeId}</span>
+                    <div className="absolute inset-0 flex flex-col justify-between p-4 text-left text-white bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#1e293b]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold tracking-wider uppercase text-slate-300">
+                          ANJALKARAN ACADEMY
+                        </span>
+                        <span className="text-[10px] font-mono text-[#E8B529]">{lesson.episodeId}</span>
+                      </div>
+                      <div className="space-y-0.5 pr-10">
+                        <p className="text-[11px] font-semibold text-red-300 truncate">{lesson.subjectName}</p>
+                        <p className="text-sm font-bold leading-snug line-clamp-2 text-white">{lesson.title}</p>
+                      </div>
                     </div>
                   )}
 
@@ -361,7 +374,7 @@ function VideoClassesContent() {
                     <p className="text-xs text-slate-600 line-clamp-2">{lesson.description}</p>
                   </div>
                   <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
-                    {Object.keys(lesson.variants).map((lang) => (
+                    {Object.keys(lesson.variants || {}).map((lang) => (
                       <span key={lang} className="px-2 py-0.5 rounded bg-slate-100">
                         {lang}
                       </span>

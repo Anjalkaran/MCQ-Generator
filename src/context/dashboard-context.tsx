@@ -21,7 +21,8 @@ import type {
   SyllabusBlueprint,
 } from '@/lib/types';
 import { ADMIN_EMAILS } from '@/lib/constants';
-import { doc, updateDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+import { doc, updateDoc, serverTimestamp, onSnapshot, collection, getDocs, query, where } from 'firebase/firestore';
+import type { AcademyLesson } from '@/lib/types-v2';
 
 export type SupportedLanguage = 'English' | 'Tamil' | 'Hindi';
 
@@ -31,6 +32,7 @@ interface DashboardContextType {
   categories: Category[];
   topics: Topic[];
   videoClasses: VideoClass[];
+  lessons: AcademyLesson[];
   studyMaterials: StudyMaterial[];
   weeklyTests: WeeklyTest[];
   dailyTests: DailyTest[];
@@ -68,6 +70,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [rawCategories, setRawCategories] = useState<Category[]>([]);
   const [rawTopics, setRawTopics] = useState<Topic[]>([]);
   const [rawVideoClasses, setRawVideoClasses] = useState<VideoClass[]>([]);
+  const [rawLessons, setRawLessons] = useState<AcademyLesson[]>([]);
   const [rawStudyMaterials, setRawStudyMaterials] = useState<StudyMaterial[]>([]);
   const [rawWeeklyTests, setRawWeeklyTests] = useState<WeeklyTest[]>([]);
   const [rawDailyTests, setRawDailyTests] = useState<DailyTest[]>([]);
@@ -175,22 +178,40 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       if (currentUser) {
         setUser(currentUser);
         try {
-          const [data, feedbackStatus] = await Promise.all([
+          const db = getFirebaseDb();
+          const [data, feedbackStatus, lessonsSnap] = await Promise.all([
             getDashboardData(currentUser.uid),
             hasUserSubmittedFeedback(currentUser.uid),
+            db
+              ? getDocs(query(collection(db, 'lessons'), where('status', '==', 'PUBLISHED'))).catch(
+                  () => null
+                )
+              : Promise.resolve(null),
           ]);
 
           if (!data.userData) {
-            await signOut(auth);
-            router.push('/auth/login');
-            setIsLoading(false);
-            return;
+            // Do NOT force signOut on transient offline/network failures — preserve session and provide safe fallback
+            console.warn('Dashboard userData temporarily unavailable; keeping auth session active.');
+            setUserData({
+              uid: currentUser.uid,
+              name: currentUser.displayName || 'Student',
+              email: currentUser.email || '',
+              examCategory: 'MTS',
+              totalExamsTaken: 0,
+              preferredLanguage: preferredLanguage,
+            });
+          } else {
+            setUserData(data.userData);
           }
 
-          setUserData(data.userData);
           setRawCategories(data.categories || []);
           setRawTopics(data.topics || []);
           setRawVideoClasses(data.videoClasses || []);
+          setRawLessons(
+            lessonsSnap
+              ? lessonsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) } as AcademyLesson))
+              : []
+          );
           setRawStudyMaterials(data.studyMaterials || []);
           setRawWeeklyTests(data.weeklyTests || []);
           setRawDailyTests(data.dailyTests || []);
@@ -199,7 +220,6 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
           setNotifications(data.notifications || []);
           setHasGivenFeedback(feedbackStatus);
 
-          const db = getFirebaseDb();
           if (db) {
             unsubscribeUserSnapshot = onSnapshot(doc(db, 'users', currentUser.uid), (snapshot) => {
               if (snapshot.exists()) {
@@ -316,6 +336,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         categories: [],
         topics: [],
         videoClasses: [],
+        lessons: [],
         studyMaterials: [],
         syllabusMCQs: [],
         weeklyTests: [],
@@ -339,6 +360,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       categories: rawCategories.filter(filterFn),
       topics: rawTopics.filter(filterFn),
       videoClasses: rawVideoClasses.filter(filterFn),
+      lessons: rawLessons.filter(filterFn),
       weeklyTests: rawWeeklyTests,
       dailyTests: rawDailyTests,
       syllabusMCQs: rawSyllabusMCQs,
@@ -351,6 +373,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     rawCategories,
     rawTopics,
     rawVideoClasses,
+    rawLessons,
     rawStudyMaterials,
     rawWeeklyTests,
     rawDailyTests,

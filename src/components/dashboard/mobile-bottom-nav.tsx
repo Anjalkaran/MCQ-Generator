@@ -6,16 +6,17 @@ import { usePathname } from 'next/navigation';
 import { Home, BookOpen, CheckSquare, ClipboardList, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDashboard } from '@/context/dashboard-context';
+import { t } from '@/lib/i18n/translations';
 
 const NAV_ITEMS = [
   {
-    label: 'Home',
+    key: 'nav.home',
     href: '/dashboard',
     icon: Home,
     match: (p: string) => p === '/dashboard' || p.startsWith('/dashboard/courses'),
   },
   {
-    label: 'Learn',
+    key: 'nav.learn',
     href: '/dashboard/syllabus',
     icon: BookOpen,
     match: (p: string) =>
@@ -27,7 +28,7 @@ const NAV_ITEMS = [
       p.startsWith('/dashboard/bookmarks'),
   },
   {
-    label: 'Practice',
+    key: 'nav.practice',
     href: '/dashboard/practice',
     icon: CheckSquare,
     match: (p: string) =>
@@ -37,7 +38,7 @@ const NAV_ITEMS = [
       p.startsWith('/dashboard/q-and-a'),
   },
   {
-    label: 'Tests',
+    key: 'nav.tests',
     href: '/dashboard/tests',
     icon: ClipboardList,
     match: (p: string) =>
@@ -49,7 +50,7 @@ const NAV_ITEMS = [
       p.startsWith('/dashboard/history'),
   },
   {
-    label: 'Profile',
+    key: 'nav.profile',
     href: '/dashboard/profile',
     icon: User,
     match: (p: string) =>
@@ -65,7 +66,7 @@ const NAV_ITEMS = [
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { hideBottomNav } = useDashboard();
+  const { hideBottomNav, preferredLanguage } = useDashboard();
 
   // Automatically hide during focused/full-screen experiences
   const autoHidden =
@@ -105,7 +106,7 @@ export function MobileBottomNav() {
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="leading-none truncate max-w-full">{item.label}</span>
+              <span className="leading-none truncate max-w-full">{t(preferredLanguage, item.key)}</span>
             </Link>
           );
         })}

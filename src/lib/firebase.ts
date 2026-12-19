@@ -48,10 +48,13 @@ function initializeFirebase() {
     try {
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
-      db = initializeFirestore(app, {
-        experimentalForceLongPolling: true,
-        experimentalAutoDetectLongPolling: false,
-      });
+      // Do NOT force long-polling against local Firestore emulator (prevents 10s offline stalls).
+      db = USE_EMULATOR
+        ? getFirestore(app)
+        : initializeFirestore(app, {
+            experimentalForceLongPolling: true,
+            experimentalAutoDetectLongPolling: false,
+          });
       storage = getStorage(app);
     } catch (e) {
       console.error('Error initializing Firebase', e);
@@ -65,7 +68,6 @@ function initializeFirebase() {
       connectStorageEmulator(storage, '127.0.0.1', 9199);
       emulatorsConnected = true;
     } catch {
-      // Already connected during HMR
       emulatorsConnected = true;
     }
   }

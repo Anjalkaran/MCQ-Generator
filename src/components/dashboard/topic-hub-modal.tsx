@@ -68,6 +68,7 @@ export function TopicHubModal({
     studyMaterials,
     syllabusMCQs,
     videoClasses,
+    lessons,
     isLoading,
     user,
     userData,
@@ -181,10 +182,13 @@ export function TopicHubModal({
     return filtered;
   }, [syllabusMCQs, topicId, topicName, selectedSubTopic]);
 
-  const matchedVideos = useMemo(
-    () => matchVideosForTopic(videoClasses || [], topicId, topicName, subTopics),
-    [videoClasses, topicId, topicName, subTopics]
-  );
+  const matchedVideos = useMemo(() => {
+    const combined = [
+      ...(lessons || []),
+      ...(videoClasses || []),
+    ];
+    return matchVideosForTopic(combined, topicId, topicName, subTopics);
+  }, [lessons, videoClasses, topicId, topicName, subTopics]);
 
   const totalAvailableMCQs = useMemo(() => {
     let count = 0;

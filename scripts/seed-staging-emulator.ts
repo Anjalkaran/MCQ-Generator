@@ -259,18 +259,139 @@ async function seed() {
     });
   }
 
-  // Seed 6 Free Demonstration YouTube Video Classes
+  // Seed 6 Free Demonstration Classes (Academy-branded staging fixtures — NO unrelated entertainment IDs)
   const freeVideos = [
-    { id: 'vid-free-1', title: 'Payment of Postage', description: 'PO Guide Part I — Payment of postage, stamps and stationery (Staging Fixture)', youtubeVideoId: 'dQw4w9WgXcQ', examCategories: ['MTS', 'POSTMAN', 'PA'] },
-    { id: 'vid-free-2', title: 'Types of Post Offices and Business Hours', description: 'HO, SO, BO, Night Post Office rules (Staging Fixture)', youtubeVideoId: 'dQw4w9WgXcQ', examCategories: ['MTS', 'POSTMAN', 'PA'] },
-    { id: 'vid-free-3', title: 'Organizational Structure of Department of Posts', description: 'Postal Directorate, Circles, Regions, Divisions (Staging Fixture)', youtubeVideoId: 'dQw4w9WgXcQ', examCategories: ['MTS', 'POSTMAN', 'PA'] },
-    { id: 'vid-free-4', title: 'Post Office Savings Scheme — SSA, TD, KVP, NSC', description: 'POSB small savings schemes overview (Staging Fixture)', youtubeVideoId: 'dQw4w9WgXcQ', examCategories: ['MTS', 'POSTMAN', 'PA'] },
-    { id: 'vid-free-5', title: 'Post Office Savings Schemes — RD, MIS, SCSS and PPF', description: 'POSB recurring & senior citizen schemes (Staging Fixture)', youtubeVideoId: 'dQw4w9WgXcQ', examCategories: ['MTS', 'POSTMAN', 'PA'] },
-    { id: 'vid-free-6', title: 'Post Office Savings Scheme — SB', description: 'Post Office Savings Bank account rules (Staging Fixture)', youtubeVideoId: 'dQw4w9WgXcQ', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'vid-free-1', title: 'Payment of Postage', description: 'PO Guide Part I — Payment of postage, stamps and stationery (Staging Fixture)', youtubeVideoId: 'stg-free-postage', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'vid-free-2', title: 'Types of Post Offices and Business Hours', description: 'HO, SO, BO, Night Post Office rules (Staging Fixture)', youtubeVideoId: 'stg-free-po-types', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'vid-free-3', title: 'Organizational Structure of Department of Posts', description: 'Postal Directorate, Circles, Regions, Divisions (Staging Fixture)', youtubeVideoId: 'stg-free-org', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'vid-free-4', title: 'Post Office Savings Scheme — SSA, TD, KVP, NSC', description: 'POSB small savings schemes overview (Staging Fixture)', youtubeVideoId: 'stg-free-posb-1', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'vid-free-5', title: 'Post Office Savings Schemes — RD, MIS, SCSS and PPF', description: 'POSB recurring & senior citizen schemes (Staging Fixture)', youtubeVideoId: 'stg-free-posb-2', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'vid-free-6', title: 'Post Office Savings Scheme — SB', description: 'Post Office Savings Bank account rules (Staging Fixture)', youtubeVideoId: 'stg-free-posb-sb', examCategories: ['MTS', 'POSTMAN', 'PA'] },
   ];
   for (const v of freeVideos) {
     await db.collection('videoClasses').doc(v.id).set({ ...v, uploadedAt: now, isSyntheticStagingFixture: true });
   }
+
+  // Seed Published Academy 2.0 Premium Lesson (B-MATH-EP001 linked to BODMAS) + 1 Incomplete Draft (Regression Fixture)
+  await db.collection('lessons').doc('lesson-b-math-ep001').set({
+    id: 'lesson-b-math-ep001',
+    episodeId: 'B-MATH-EP001',
+    title: 'BODMAS & Simplification — Fast Exam Shortcuts',
+    description: 'Step-by-step arithmetic shortcuts for MTS and Postman Part B questions.',
+    examCategories: ['MTS', 'POSTMAN', 'PA'],
+    subjectName: 'Basic Arithmetic',
+    topicId: 'MTS-PB-S2-T1',
+    topicName: 'BODMAS',
+    accessTier: 'premium',
+    status: 'PUBLISHED',
+    variants: {
+      English: {
+        language: 'English',
+        provider: 'cloudflare_stream',
+        providerAssetId: 'staging-b-math-ep001-en',
+        durationSeconds: 780,
+        status: 'PUBLISHED',
+        chapters: [
+          { id: 'c1', label: '01. BODMAS Rule Order', seconds: 0 },
+          { id: 'c2', label: '02. Bracket Simplification Tricks', seconds: 210 },
+          { id: 'c3', label: '03. Previous-Year MTS Questions', seconds: 480 },
+        ],
+      },
+      Tamil: {
+        language: 'Tamil',
+        provider: 'cloudflare_stream',
+        providerAssetId: 'staging-b-math-ep001-ta',
+        durationSeconds: 820,
+        status: 'PUBLISHED',
+        chapters: [
+          { id: 'c1', label: '01. BODMAS விதிமுறைகள்', seconds: 0 },
+          { id: 'c2', label: '02. அடைப்புக்குறி சுருக்குதல்', seconds: 230 },
+          { id: 'c3', label: '03. முந்தைய ஆண்டு வினாக்கள்', seconds: 510 },
+        ],
+      },
+      Hindi: {
+        language: 'Hindi',
+        provider: 'cloudflare_stream',
+        providerAssetId: 'staging-b-math-ep001-hi',
+        durationSeconds: 800,
+        status: 'PUBLISHED',
+        chapters: [
+          { id: 'c1', label: '01. BODMAS नियम परिचय', seconds: 0 },
+          { id: 'c2', label: '02. कोष्ठक सरलीकरण', seconds: 220 },
+          { id: 'c3', label: '03. पिछले वर्ष के प्रश्न', seconds: 495 },
+        ],
+      },
+    },
+    isSyntheticStagingFixture: true,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+  });
+
+  // Incomplete draft record (missing variants & examCategories) to verify Admin Video Library NEVER crashes
+  await db.collection('lessons').doc('lesson-incomplete-draft').set({
+    episodeId: 'DRAFT-INC-001',
+    title: 'Incomplete Draft Lesson (Staging Regression Fixture)',
+    status: 'DRAFT',
+    isSyntheticStagingFixture: true,
+  });
+
+  // Seed Categories, Topics, Question Bank & Bookmarks so Admin KPIs, Study Materials & Bookmarks are populated
+  const seedCategories = [
+    { id: 'cat-po-guide-1', name: 'Post Office Guide Part I', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'cat-manual-v', name: 'Postal Manual Volume V', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'cat-arith', name: 'Basic Arithmetic', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+  ];
+  for (const c of seedCategories) {
+    await db.collection('categories').doc(c.id).set(c);
+  }
+
+  const seedTopics = [
+    { id: 'MTS-PA-S1-T4', title: 'Payment of postage, stamps and stationery', description: 'PO Guide Part I rules', icon: 'Mail', categoryId: 'cat-po-guide-1', categoryName: 'Post Office Guide Part I', part: 'Part A', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'MTS-PA-S1-T11', title: 'Products and Services: POSB, PLI, RPLI, Mails', description: 'Departmental products', icon: 'Landmark', categoryId: 'cat-po-guide-1', categoryName: 'Post Office Guide Part I', part: 'Part A', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'MTS-PB-S2-T1', title: 'BODMAS', description: 'Order of operations and simplification', icon: 'Calculator', categoryId: 'cat-arith', categoryName: 'Basic Arithmetic', part: 'Part B', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+    { id: 'MTS-PB-S2-T2', title: 'Percentage', description: 'Percentage shortcuts', icon: 'Percent', categoryId: 'cat-arith', categoryName: 'Basic Arithmetic', part: 'Part B', examCategories: ['MTS', 'POSTMAN', 'PA'] },
+  ];
+  for (const t of seedTopics) {
+    await db.collection('topics').doc(t.id).set(t);
+  }
+
+  await db.collection('questionBank').doc('qb-mts-2024-stg').set({
+    examCategory: 'MTS',
+    fileName: 'MTS_2024_Staging_Question_Bank.json',
+    examYear: '2024',
+    content: JSON.stringify([
+      {
+        questionId: 'qb-stg-1',
+        question: '[Staging Fixture] What is the value of 15 + 12 ÷ 3 × 2?',
+        options: ['23', '18', '27', '19'],
+        correctAnswer: '23',
+        explanation: 'By BODMAS: 12 ÷ 3 = 4; 4 × 2 = 8; 15 + 8 = 23.',
+      },
+      {
+        questionId: 'qb-stg-2',
+        question: '[Staging Fixture] Which manual defines RMS, HRO, and SRO terminology?',
+        options: ['Postal Manual Volume V', 'PO Guide Part II', 'FHB Volume I', 'SB Order'],
+        correctAnswer: 'Postal Manual Volume V',
+        explanation: 'Postal Manual Volume V contains key departmental definitions.',
+      },
+    ]),
+    uploadedAt: now,
+    isSyntheticStagingFixture: true,
+  });
+
+  await db.collection('users').doc('stg-mts-pro').collection('bookmarks').doc('stg-bodmas-q1').set({
+    id: 'stg-bodmas-q1',
+    userId: 'stg-mts-pro',
+    topicId: 'MTS-PB-S2-T1',
+    question: {
+      questionId: 'stg-bodmas-q1',
+      question: '[Staging Fixture] Simplify: 6 + 4 × 2 - 1',
+      options: ['13', '19', '14', '12'],
+      correctAnswer: '13',
+      explanation: 'Apply multiplication before addition and subtraction according to BODMAS.',
+    },
+    createdAt: now,
+  });
 
   // Seed Study Materials (BODMAS + Payment of Postage + POSB)
   const materials = [
@@ -297,6 +418,7 @@ async function seed() {
   ];
   for (const m of materials) {
     await db.collection('studyMaterials').doc(m.id).set(m);
+    await db.collection('syllabusMaterials').doc(m.id).set(m);
   }
 
   // Seed Topic MCQs (BODMAS — 10 synthetic questions)

@@ -23,6 +23,7 @@ import { useDashboard } from '@/context/dashboard-context';
 import { Button } from '@/components/ui/button';
 import { checkIsPro, normalizeDate } from '@/lib/utils';
 import { getExamHistoryForUser, getUserPlanner } from '@/lib/firestore';
+import { t } from '@/lib/i18n/translations';
 import type { MCQHistory, UserPlanner } from '@/lib/types';
 
 interface LastOpenedLearning {
@@ -147,12 +148,12 @@ export default function DashboardPage() {
   const validUntil = normalizeDate(userData.proValidUntil);
 
   const quickActions = [
-    { label: 'Video Classes', href: '/dashboard/video-classes', icon: Video, color: 'bg-[#FCE8E9] text-[#D62927]' },
-    { label: 'Learn by Topic', href: '/dashboard/syllabus', icon: BookOpen, color: 'bg-blue-50 text-blue-700' },
-    { label: 'Practice MCQs', href: '/dashboard/practice', icon: CheckSquare, color: 'bg-emerald-50 text-[#15803D]' },
-    { label: 'Mock Test', href: '/dashboard/mock-test', icon: FileCheck, color: 'bg-amber-50 text-amber-700' },
-    { label: 'Study Material', href: '/dashboard/study-material', icon: FileText, color: 'bg-slate-100 text-[#0F172A]' },
-    { label: 'My Mistakes', href: '/dashboard/mistakes', icon: AlertCircle, color: 'bg-rose-50 text-rose-700' },
+    { label: t(preferredLanguage, 'qa.videoClasses'), href: '/dashboard/video-classes', icon: Video, color: 'bg-[#FCE8E9] text-[#D62927]' },
+    { label: t(preferredLanguage, 'qa.learnByTopic'), href: '/dashboard/syllabus', icon: BookOpen, color: 'bg-blue-50 text-blue-700' },
+    { label: t(preferredLanguage, 'qa.practiceMcqs'), href: '/dashboard/practice', icon: CheckSquare, color: 'bg-emerald-50 text-[#15803D]' },
+    { label: t(preferredLanguage, 'qa.mockTest'), href: '/dashboard/mock-test', icon: FileCheck, color: 'bg-amber-50 text-amber-700' },
+    { label: t(preferredLanguage, 'qa.studyMaterial'), href: '/dashboard/study-material', icon: FileText, color: 'bg-slate-100 text-[#0F172A]' },
+    { label: t(preferredLanguage, 'qa.myMistakes'), href: '/dashboard/mistakes', icon: AlertCircle, color: 'bg-rose-50 text-rose-700' },
   ];
 
   return (
@@ -161,27 +162,27 @@ export default function DashboardPage() {
       <section className="space-y-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
-            Hello, {userData.name?.split(' ')[0] || 'Student'}
+            {t(preferredLanguage, 'dash.hello')}, {userData.name?.split(' ')[0] || 'Student'}
           </h1>
           <p className="text-sm text-slate-600">
-            Ready for today&apos;s {examCat} preparation?
+            {t(preferredLanguage, 'dash.readyPrefix')} {examCat} {t(preferredLanguage, 'dash.readySuffix')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <div>
-              <span className="text-slate-500">Examination: </span>
+              <span className="text-slate-500">{t(preferredLanguage, 'dash.examination')}: </span>
               <span className="font-bold text-[#0F172A]">{examCat}</span>
             </div>
             <div>
-              <span className="text-slate-500">Membership: </span>
+              <span className="text-slate-500">{t(preferredLanguage, 'dash.membership')}: </span>
               <span className={isPro ? 'font-bold text-[#15803D]' : 'font-semibold text-slate-700'}>
                 {isPro ? 'Pro' : 'Free'}
               </span>
               {isPro && validUntil && (
                 <span className="text-xs text-slate-500 ml-1.5">
-                  (Valid until {validUntil.toLocaleDateString('en-IN')})
+                  ({t(preferredLanguage, 'dash.validUntil')} {validUntil.toLocaleDateString('en-IN')})
                 </span>
               )}
             </div>
@@ -193,7 +194,7 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] bg-[#E8B529]/25 hover:bg-[#E8B529]/40 px-3 py-1.5 rounded-lg"
             >
               <Crown className="h-3.5 w-3.5 text-[#b48400]" />
-              Upgrade
+              {t(preferredLanguage, 'dash.upgrade')}
             </Link>
           )}
         </div>
@@ -206,7 +207,7 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#E8B529]">
-                  Continue Learning
+                  {t(preferredLanguage, 'dash.continueLearning')}
                 </p>
                 <h2 className="text-lg sm:text-xl font-bold leading-snug break-words">
                   {continueItem.title}
@@ -225,7 +226,7 @@ export default function DashboardPage() {
                     style={{ width: `${Math.min(100, continueItem.progressPct)}%` }}
                   />
                 </div>
-                <p className="text-xs text-slate-300">{continueItem.progressPct}% watched</p>
+                <p className="text-xs text-slate-300">{continueItem.progressPct}%</p>
               </div>
             )}
 
@@ -235,27 +236,27 @@ export default function DashboardPage() {
             >
               <Link href={continueItem.href}>
                 <Play className="h-4 w-4 mr-2 fill-current" />
-                Resume Learning
+                {t(preferredLanguage, 'dash.resumeLearning')}
               </Link>
             </Button>
           </div>
         ) : (
           <div className="p-5 rounded-2xl bg-[#0F172A] text-white space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#E8B529]">
-              Start Your Preparation
+              {t(preferredLanguage, 'dash.startPrep')}
             </p>
             <h2 className="text-lg sm:text-xl font-bold leading-snug">
-              Begin {examCat} Syllabus — Step by Step
+              {examCat} — {t(preferredLanguage, 'qa.learnByTopic')}
             </h2>
             <p className="text-sm text-slate-300">
-              Choose a subject, watch classes, read notes, and practise exam-oriented MCQs.
+              {t(preferredLanguage, 'video.subtitle')}
             </p>
             <Button
               asChild
               className="w-full sm:w-auto min-h-[48px] px-6 bg-[#D62927] hover:bg-[#b8201e] text-white font-semibold rounded-xl"
             >
               <Link href="/dashboard/syllabus">
-                Start Learning
+                {t(preferredLanguage, 'dash.startLearning')}
                 <ChevronRight className="h-4 w-4 ml-1" />
               </Link>
             </Button>
@@ -270,9 +271,9 @@ export default function DashboardPage() {
             <Clock className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#0F172A]">Daily 15-Minute Challenge</h2>
+            <h2 className="text-base font-bold text-[#0F172A]">{t(preferredLanguage, 'dash.dailyChallenge')}</h2>
             <p className="text-sm text-slate-600">
-              5 min concept • 5 min MCQs • 5 min mistake revision
+              {t(preferredLanguage, 'dash.dailyChallengeDesc')}
             </p>
           </div>
         </div>
@@ -282,14 +283,14 @@ export default function DashboardPage() {
           className="min-h-[44px] border-[#D62927] text-[#D62927] hover:bg-[#FCE8E9] font-semibold rounded-xl shrink-0"
         >
           <Link href="/dashboard/daily-challenge">
-            Start 15-Min Session
+            {t(preferredLanguage, 'dash.start15Min')}
           </Link>
         </Button>
       </section>
 
       {/* 3. QUICK ACTIONS (6 Essential Shortcuts) */}
       <section className="space-y-2.5">
-        <h2 className="text-base font-bold text-[#0F172A]">Quick Actions</h2>
+        <h2 className="text-base font-bold text-[#0F172A]">{t(preferredLanguage, 'dash.quickActions')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {quickActions.map((action) => {
             const Icon = action.icon;

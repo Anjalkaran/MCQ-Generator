@@ -50,6 +50,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
     studyMaterials,
     syllabusMCQs,
     videoClasses,
+    lessons,
     syllabi,
     isLoading: isDashboardLoading,
   } = useDashboard();
@@ -209,10 +210,10 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
         }
       });
 
-      const videoCount = matchVideosForTopic(videoClasses, topicId, topicName, subTopics).length;
+      const videoCount = matchVideosForTopic([...(lessons || []), ...(videoClasses || [])], topicId, topicName, subTopics).length;
       return { notesCount, mcqCount, videoCount, hasAny: notesCount > 0 || mcqCount > 0 || videoCount > 0 };
     };
-  }, [studyMaterials, syllabusMCQs, videoClasses]);
+  }, [studyMaterials, syllabusMCQs, videoClasses, lessons]);
 
   // Flatten all topics for instant global search (2-tap access!)
   const allFlattenedTopics = useMemo<FlattenedSyllabusTopic[]>(() => {

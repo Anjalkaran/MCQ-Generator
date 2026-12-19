@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Video,
   Plus,
@@ -16,6 +16,8 @@ import {
   ChevronRight,
   ChevronLeft,
   Loader2,
+  Search,
+  Edit3,
 } from 'lucide-react';
 import {
   collection,
@@ -41,42 +43,89 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 const SAMPLE_MANIFEST = {
-  episodeId: 'B-MATH-EP001',
-  title: 'BODMAS and Simplification — Masterclass',
-  description: 'Complete exam-oriented BODMAS shortcuts and solved departmental examples.',
+  episodeId: 'B-MATH-EP002',
+  title: 'Percentage — Fast Exam Shortcuts',
+  description: 'Step-by-step percentage shortcuts and solved departmental examples.',
   examCategories: ['MTS', 'POSTMAN', 'PA'],
   subjectName: 'Basic Arithmetic',
-  chapterName: 'Simplification',
-  topicId: 'MTS-PB-S2-T1',
-  topicName: 'BODMAS',
+  chapterName: 'Percentage',
+  topicId: 'MTS-PB-S2-T2',
+  topicName: 'Percentage',
   accessTier: 'premium',
   permittedPlans: ['premium_30d', 'premium_90d', 'premium_180d', 'premium_365d'],
   officialReference: 'MTS Part B Official Syllabus — Basic Arithmetic',
   assets: {
-    EN: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep001-en', durationSeconds: 780, captions: 'CAPTIONS/en.vtt' },
-    TA: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep001-ta', durationSeconds: 820, captions: 'CAPTIONS/ta.vtt' },
-    HI: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep001-hi', durationSeconds: 800, captions: 'CAPTIONS/hi.vtt' },
-    PDF: { revisionNotes: 'PDF/B-MATH-EP001-notes.pdf' },
-    QUESTIONS: { topicId: 'MTS-PB-S2-T1', count: 50 },
+    EN: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep002-en', durationSeconds: 720, captions: 'CAPTIONS/en.vtt' },
+    TA: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep002-ta', durationSeconds: 760, captions: 'CAPTIONS/ta.vtt' },
+    HI: { provider: 'cloudflare_stream', assetId: 'cf-b-math-ep002-hi', durationSeconds: 740, captions: 'CAPTIONS/hi.vtt' },
+    PDF: { revisionNotes: 'PDF/B-MATH-EP002-notes.pdf' },
+    QUESTIONS: { topicId: 'MTS-PB-S2-T2', count: 25 },
   },
 };
 
 const WIZARD_STEPS = [
-  '1. Basic Info',
-  '2. Language Assets',
-  '3. Resources',
+  '1. Lesson Info',
+  '2. Videos & Languages',
+  '3. Study Resources',
   '4. Access Control',
-  '5. Publication',
+  '5. Review & Publish',
 ];
+
+/**
+ * Defensive normalizer to guarantee incomplete or partially migrated Firestore
+ * lesson records NEVER crash the Admin Video Library with `Cannot convert undefined or null to object`.
+ */
+export function normalizeLessonRecord(id: string, raw: any): AcademyLesson & { isIncomplete: boolean } {
+  const safeObj = raw && typeof raw === 'object' ? raw : {};
+  const variantsObj =
+    safeObj.variants && typeof safeObj.variants === 'object' && !Array.isArray(safeObj.variants)
+      ? safeObj.variants
+      : {};
+  const examCats = Array.isArray(safeObj.examCategories) && safeObj.examCategories.length > 0
+    ? safeObj.examCategories
+    : [];
+  const languageKeys = Object.keys(variantsObj);
+
+  return {
+    id,
+    episodeId: typeof safeObj.episodeId === 'string' && safeObj.episodeId.trim() ? safeObj.episodeId.trim() : id.toUpperCase(),
+    title: typeof safeObj.title === 'string' && safeObj.title.trim() ? safeObj.title.trim() : 'Untitled Draft Lesson',
+    description: typeof safeObj.description === 'string' ? safeObj.description : '',
+    examCategories: examCats,
+    subjectName: typeof safeObj.subjectName === 'string' && safeObj.subjectName.trim() ? safeObj.subjectName.trim() : 'Unassigned Subject',
+    chapterName: typeof safeObj.chapterName === 'string' ? safeObj.chapterName : undefined,
+    topicId: typeof safeObj.topicId === 'string' ? safeObj.topicId : undefined,
+    topicName: typeof safeObj.topicName === 'string' ? safeObj.topicName : undefined,
+    accessTier: safeObj.accessTier === 'free' ? 'free' : 'premium',
+    permittedPlans: Array.isArray(safeObj.permittedPlans) ? safeObj.permittedPlans : [],
+    thumbnailUrl: typeof safeObj.thumbnailUrl === 'string' ? safeObj.thumbnailUrl : undefined,
+    variants: variantsObj,
+    relatedMaterialIds: Array.isArray(safeObj.relatedMaterialIds) ? safeObj.relatedMaterialIds : [],
+    relatedMcqTopicId: typeof safeObj.relatedMcqTopicId === 'string' ? safeObj.relatedMcqTopicId : undefined,
+    officialReference: typeof safeObj.officialReference === 'string' ? safeObj.officialReference : undefined,
+    status: (safeObj.status as VideoProcessingState) || 'DRAFT',
+    scheduledPublishAt: typeof safeObj.scheduledPublishAt === 'string' ? safeObj.scheduledPublishAt : undefined,
+    createdAt: typeof safeObj.createdAt === 'string' ? safeObj.createdAt : undefined,
+    updatedAt: typeof safeObj.updatedAt === 'string' ? safeObj.updatedAt : undefined,
+    isIncomplete: languageKeys.length === 0 || examCats.length === 0,
+  };
+}
 
 export function VideoClassManagement({ initialVideos }: { initialVideos: VideoClass[] }) {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'library' | 'wizard' | 'bulk'>('library');
-  const [lessons, setLessons] = useState<AcademyLesson[]>([]);
-  const [legacyVideos] = useState<VideoClass[]>(initialVideos || []);
+  const [lessons, setLessons] = useState<(AcademyLesson & { isIncomplete?: boolean })[]>([]);
+  const [legacyVideos] = useState<VideoClass[]>(Array.isArray(initialVideos) ? initialVideos : []);
   const [loadingLessons, setLoadingLessons] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Library search & filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [examFilter, setExamFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
   // 5-Step Wizard State
+  const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
@@ -92,6 +141,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
   const [enAssetId, setEnAssetId] = useState('');
   const [taAssetId, setTaAssetId] = useState('');
   const [hiAssetId, setHiAssetId] = useState('');
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [chaptersText, setChaptersText] = useState('0:00 Introduction\n3:30 Core Rules\n8:00 Exam Shortcuts');
   const [revisionPdfRef, setRevisionPdfRef] = useState('');
   const [officialReference, setOfficialReference] = useState('');
@@ -108,14 +158,16 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
 
   const loadLessons = async () => {
     setLoadingLessons(true);
+    setLoadError(null);
     try {
       const db = getFirebaseDb();
-      if (!db) return;
+      if (!db) throw new Error('Database not initialized.');
       const snap = await getDocs(collection(db, 'lessons'));
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as AcademyLesson));
+      const list = snap.docs.map((d) => normalizeLessonRecord(d.id, d.data()));
       setLessons(list);
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to load lessons:', e);
+      setLoadError(e?.message || 'Unable to load video lessons right now.');
     } finally {
       setLoadingLessons(false);
     }
@@ -124,6 +176,22 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
   useEffect(() => {
     loadLessons();
   }, []);
+
+  const filteredLessons = useMemo(() => {
+    return lessons.filter((l) => {
+      if (examFilter !== 'ALL' && !(l.examCategories || []).includes(examFilter as any)) return false;
+      if (statusFilter !== 'ALL' && l.status !== statusFilter) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        return (
+          (l.episodeId || '').toLowerCase().includes(q) ||
+          (l.title || '').toLowerCase().includes(q) ||
+          (l.subjectName || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [lessons, examFilter, statusFilter, searchQuery]);
 
   const parseChapters = (raw: string) => {
     return raw
@@ -149,6 +217,54 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     );
   };
 
+  const resetWizard = () => {
+    setEditingLessonId(null);
+    setEpisodeId('');
+    setTitle('');
+    setDescription('');
+    setSubjectName('Basic Arithmetic');
+    setChapterName('');
+    setTopicId('MTS-PB-S2-T1');
+    setTopicName('BODMAS');
+    setExamCategories(['MTS', 'POSTMAN']);
+    setEnAssetId('');
+    setTaAssetId('');
+    setHiAssetId('');
+    setUploadNotice(null);
+    setStep(0);
+    setPreviewMode(false);
+  };
+
+  const startEditLesson = (l: AcademyLesson) => {
+    const safeVariants = l.variants && typeof l.variants === 'object' ? l.variants : {};
+    setEditingLessonId(l.id);
+    setEpisodeId(l.episodeId || '');
+    setTitle(l.title || '');
+    setDescription(l.description || '');
+    setSubjectName(l.subjectName || 'Basic Arithmetic');
+    setChapterName(l.chapterName || '');
+    setTopicId(l.topicId || '');
+    setTopicName(l.topicName || '');
+    setExamCategories(Array.isArray(l.examCategories) && l.examCategories.length ? l.examCategories : ['MTS']);
+    setEnAssetId(safeVariants.English?.providerAssetId || '');
+    setTaAssetId(safeVariants.Tamil?.providerAssetId || '');
+    setHiAssetId(safeVariants.Hindi?.providerAssetId || '');
+    setAccessTier(l.accessTier === 'free' ? 'free' : 'premium');
+    setOfficialReference(l.officialReference || '');
+    setStep(0);
+    setActiveTab('wizard');
+  };
+
+  const handleSimulatedFileSelect = (lang: 'EN' | 'TA' | 'HI', fileName?: string) => {
+    if (!fileName) return;
+    const slug = fileName.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 28);
+    const simulatedId = `staging-${slug}-${lang.toLowerCase()}`;
+    if (lang === 'EN') setEnAssetId(simulatedId);
+    if (lang === 'TA') setTaAssetId(simulatedId);
+    if (lang === 'HI') setHiAssetId(simulatedId);
+    setUploadNotice(`Local Staging Upload Simulation: "${fileName}" mapped to ${simulatedId}. (Live Cloudflare Stream binary upload activates once credentials are configured.)`);
+  };
+
   const handleSaveLesson = async (publishStatus: VideoProcessingState) => {
     const cleanEp = episodeId.trim().toUpperCase();
     if (!cleanEp || !title.trim()) {
@@ -160,11 +276,10 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
       return;
     }
 
-    // Duplicate episode ID check
-    if (lessons.some((l) => l.episodeId.toUpperCase() === cleanEp)) {
+    if (!editingLessonId && lessons.some((l) => (l.episodeId || '').toUpperCase() === cleanEp)) {
       toast({
         title: 'Duplicate Episode ID',
-        description: `Episode ${cleanEp} already exists. Use a unique ID or update the existing lesson.`,
+        description: `Episode ${cleanEp} already exists. Use a unique ID or edit the existing lesson.`,
         variant: 'destructive',
       });
       return;
@@ -177,6 +292,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         language: 'English',
         provider,
         providerAssetId: enAssetId.trim(),
+        durationSeconds: 780,
         chapters,
         revisionPdfId: revisionPdfRef.trim() || undefined,
         status: publishStatus,
@@ -187,6 +303,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         language: 'Tamil',
         provider,
         providerAssetId: taAssetId.trim(),
+        durationSeconds: 820,
         chapters,
         revisionPdfId: revisionPdfRef.trim() || undefined,
         status: publishStatus,
@@ -197,6 +314,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         language: 'Hindi',
         provider,
         providerAssetId: hiAssetId.trim(),
+        durationSeconds: 800,
         chapters,
         revisionPdfId: revisionPdfRef.trim() || undefined,
         status: publishStatus,
@@ -206,7 +324,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     if (Object.keys(variants).length === 0) {
       toast({
         title: 'Add at least one video language asset',
-        description: 'Enter an English, Tamil, or Hindi video asset ID in Step 2.',
+        description: 'Select a video file or enter an English, Tamil, or Hindi asset ID in Step 2.',
         variant: 'destructive',
       });
       setStep(1);
@@ -217,7 +335,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     try {
       const db = getFirebaseDb();
       if (!db) throw new Error('Firestore not initialized');
-      const id = `lesson-${cleanEp.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
+      const id = editingLessonId || `lesson-${cleanEp.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
       const newLesson: AcademyLesson = {
         id,
         episodeId: cleanEp,
@@ -237,19 +355,14 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         updatedAt: new Date().toISOString(),
       };
 
-      await setDoc(doc(db, 'lessons', id), newLesson);
-      setLessons((prev) => [newLesson, ...prev]);
+      await setDoc(doc(db, 'lessons', id), newLesson, { merge: true });
+      const normalized = normalizeLessonRecord(id, newLesson);
+      setLessons((prev) => [normalized, ...prev.filter((x) => x.id !== id)]);
       toast({
         title: `Lesson ${publishStatus === 'PUBLISHED' ? 'Published' : 'Saved as ' + publishStatus}`,
         description: `${cleanEp} — ${newLesson.title}`,
       });
-      setEpisodeId('');
-      setTitle('');
-      setDescription('');
-      setEnAssetId('');
-      setTaAssetId('');
-      setHiAssetId('');
-      setStep(0);
+      resetWizard();
       setActiveTab('library');
     } catch (e: any) {
       toast({
@@ -302,9 +415,9 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     }
 
     if (!parsed.episodeId || typeof parsed.episodeId !== 'string') {
-      errors.push('Missing episodeId (e.g. B-MATH-EP001).');
+      errors.push('Missing episodeId (e.g. B-MATH-EP002).');
     } else if (
-      lessons.some((l) => l.episodeId.toUpperCase() === parsed.episodeId.trim().toUpperCase())
+      lessons.some((l) => (l.episodeId || '').toUpperCase() === parsed.episodeId.trim().toUpperCase())
     ) {
       errors.push(`Duplicate episodeId: ${parsed.episodeId} already exists in library.`);
     }
@@ -351,22 +464,22 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         episodeId: ep,
         title: p.title,
         description: p.description || '',
-        examCategories: p.examCategories || ['MTS'],
+        examCategories: Array.isArray(p.examCategories) ? p.examCategories : ['MTS'],
         subjectName: p.subjectName,
         chapterName: p.chapterName,
         topicId: p.topicId,
         topicName: p.topicName,
         accessTier: p.accessTier === 'free' ? 'free' : 'premium',
-        permittedPlans: p.permittedPlans,
+        permittedPlans: Array.isArray(p.permittedPlans) ? p.permittedPlans : [],
         officialReference: p.officialReference,
         variants,
-        status: 'DRAFT', // Never auto-publish imported assets
+        status: 'DRAFT',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
       await setDoc(doc(db, 'lessons', id), imported);
-      setLessons((prev) => [imported, ...prev]);
+      setLessons((prev) => [normalizeLessonRecord(id, imported), ...prev]);
       setValidationResult(null);
       toast({
         title: 'Episode Imported as DRAFT',
@@ -386,7 +499,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         <div>
           <h2 className="text-xl font-bold text-[#0F172A]">Admin Video Management 2.0</h2>
           <p className="text-sm text-slate-600">
-            Create trilingual lessons, manage publication workflow, or bulk-import production manifests.
+            Add video classes, import complete trilingual episodes, and manage publication states.
           </p>
         </div>
 
@@ -398,16 +511,19 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
             className={cn('min-h-[42px]', activeTab === 'library' && 'bg-[#0F172A]')}
           >
             <Video className="h-4 w-4 mr-1.5" />
-            Library ({lessons.length + legacyVideos.length})
+            Manage Existing Classes ({lessons.length + legacyVideos.length})
           </Button>
           <Button
             type="button"
             variant={activeTab === 'wizard' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('wizard')}
+            onClick={() => {
+              resetWizard();
+              setActiveTab('wizard');
+            }}
             className={cn('min-h-[42px]', activeTab === 'wizard' && 'bg-[#D62927] hover:bg-[#b8201e]')}
           >
             <Plus className="h-4 w-4 mr-1.5" />
-            Add New Lesson
+            Add Video Class
           </Button>
           <Button
             type="button"
@@ -416,7 +532,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
             className={cn('min-h-[42px]', activeTab === 'bulk' && 'bg-[#0F172A]')}
           >
             <Upload className="h-4 w-4 mr-1.5" />
-            Bulk Import
+            Import Complete Episode
           </Button>
         </div>
       </div>
@@ -424,103 +540,173 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
       {/* TAB 1: LESSONS LIBRARY */}
       {activeTab === 'library' && (
         <div className="space-y-4">
+          {loadError && (
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center justify-between gap-3">
+              <span>{loadError}</span>
+              <Button size="sm" variant="outline" onClick={loadLessons}>
+                Retry
+              </Button>
+            </div>
+          )}
+
+          {/* Search & Filters */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="relative">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search episode, title, subject..."
+                className="pl-9 h-10 bg-white"
+              />
+            </div>
+            <select
+              aria-label="Filter by examination"
+              value={examFilter}
+              onChange={(e) => setExamFilter(e.target.value)}
+              className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm"
+            >
+              <option value="ALL">All Examinations</option>
+              <option value="MTS">MTS</option>
+              <option value="POSTMAN">Postman / MG</option>
+              <option value="PA">PA / SA</option>
+              <option value="IP">Inspector Posts</option>
+            </select>
+            <select
+              aria-label="Filter by status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="DRAFT">Draft</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          </div>
+
           {loadingLessons ? (
             <div className="p-8 flex justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-[#D62927]" />
             </div>
-          ) : lessons.length === 0 ? (
+          ) : filteredLessons.length === 0 ? (
             <div className="p-6 rounded-xl bg-white border border-slate-200 text-center space-y-2">
-              <p className="font-semibold text-[#0F172A]">No Academy 2.0 structured lessons yet</p>
+              <p className="font-semibold text-[#0F172A]">No matching structured video lessons</p>
               <p className="text-sm text-slate-600">
-                Use &ldquo;Add New Lesson&rdquo; (5-Step Wizard) or &ldquo;Bulk Import&rdquo; to add trilingual lessons.
+                Click &ldquo;Add Video Class&rdquo; or &ldquo;Import Complete Episode&rdquo; to create a trilingual lesson.
               </p>
             </div>
           ) : (
             <div className="space-y-2.5">
-              {lessons.map((l) => (
-                <div
-                  key={l.id}
-                  className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-[#D62927]">{l.episodeId}</span>
-                      <span
-                        className={cn(
-                          'text-[11px] font-bold px-2 py-0.5 rounded uppercase',
-                          l.status === 'PUBLISHED'
-                            ? 'bg-emerald-50 text-[#15803D]'
-                            : l.status === 'ARCHIVED'
-                            ? 'bg-slate-100 text-slate-600'
-                            : 'bg-amber-50 text-amber-700'
-                        )}
-                      >
-                        {l.status}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {l.accessTier === 'free' ? 'Free' : 'Premium'} • {Object.keys(l.variants).join(', ')}
-                      </span>
-                    </div>
-                    <p className="font-bold text-[#0F172A]">{l.title}</p>
-                    <p className="text-xs text-slate-600">
-                      {l.subjectName} • Exams: {l.examCategories.join(', ')}
-                    </p>
-                  </div>
+              {filteredLessons.map((l) => {
+                const safeVariants = l.variants && typeof l.variants === 'object' ? l.variants : {};
+                const langList = Object.keys(safeVariants);
+                const examList = Array.isArray(l.examCategories) ? l.examCategories : [];
 
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    {l.status !== 'PUBLISHED' ? (
-                      <Button
-                        size="sm"
-                        onClick={() => handleStatusChange(l.id, 'PUBLISHED')}
-                        className="min-h-[38px] bg-[#15803D] hover:bg-[#15803D]/90"
-                      >
-                        <Send className="h-3.5 w-3.5 mr-1" />
-                        Publish
-                      </Button>
-                    ) : (
+                return (
+                  <div
+                    key={l.id}
+                    className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-mono font-bold text-[#D62927]">{l.episodeId}</span>
+                        <span
+                          className={cn(
+                            'text-[11px] font-bold px-2 py-0.5 rounded uppercase',
+                            l.status === 'PUBLISHED'
+                              ? 'bg-emerald-50 text-[#15803D]'
+                              : l.status === 'ARCHIVED'
+                              ? 'bg-slate-100 text-slate-600'
+                              : 'bg-amber-50 text-amber-700'
+                          )}
+                        >
+                          {l.status}
+                        </span>
+                        {l.isIncomplete && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-50 text-red-700">
+                            Incomplete Metadata
+                          </span>
+                        )}
+                        <span className="text-xs text-slate-500">
+                          {l.accessTier === 'free' ? 'Free' : 'Premium'} •{' '}
+                          {langList.length > 0 ? langList.join(', ') : 'No languages attached'}
+                        </span>
+                      </div>
+                      <p className="font-bold text-[#0F172A]">{l.title}</p>
+                      <p className="text-xs text-slate-600">
+                        {l.subjectName} • Exams: {examList.length > 0 ? examList.join(', ') : 'None assigned'}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => handleStatusChange(l.id, 'DRAFT')}
+                        onClick={() => startEditLesson(l)}
                         className="min-h-[38px]"
                       >
-                        Unpublish
+                        <Edit3 className="h-3.5 w-3.5 mr-1" />
+                        Edit
                       </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleStatusChange(l.id, 'ARCHIVED')}
-                      className="min-h-[38px]"
-                    >
-                      <Archive className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDeleteLesson(l.id)}
-                      className="min-h-[38px] text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                      {l.status !== 'PUBLISHED' ? (
+                        <Button
+                          size="sm"
+                          disabled={l.isIncomplete}
+                          onClick={() => handleStatusChange(l.id, 'PUBLISHED')}
+                          className="min-h-[38px] bg-[#15803D] hover:bg-[#15803D]/90"
+                        >
+                          <Send className="h-3.5 w-3.5 mr-1" />
+                          Publish
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleStatusChange(l.id, 'DRAFT')}
+                          className="min-h-[38px]"
+                        >
+                          Unpublish
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleStatusChange(l.id, 'ARCHIVED')}
+                        className="min-h-[38px]"
+                        aria-label="Archive lesson"
+                      >
+                        <Archive className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDeleteLesson(l.id)}
+                        className="min-h-[38px] text-red-600 hover:text-red-700"
+                        aria-label="Delete lesson"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
-          {/* Preserved Legacy Free YouTube Classes */}
+          {/* Preserved Legacy Free Demonstration Classes */}
           {legacyVideos.length > 0 && (
             <div className="pt-4 border-t border-slate-200 space-y-2">
               <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wide">
-                Preserved Free YouTube Classes ({legacyVideos.length})
+                Preserved Free Demonstration Classes ({legacyVideos.length})
               </h3>
               <div className="grid sm:grid-cols-2 gap-2.5">
                 {legacyVideos.map((v) => (
                   <div key={v.id} className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm">
                     <p className="font-semibold text-[#0F172A]">{v.title}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      YouTube ID: {v.youtubeVideoId} • Free Demo
+                      Free Demonstration • Exams: {(v.examCategories || []).join(', ') || 'All'}
                     </p>
                   </div>
                 ))}
@@ -530,10 +716,9 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         </div>
       )}
 
-      {/* TAB 2: 5-STEP ADD NEW LESSON WIZARD */}
+      {/* TAB 2: 5-STEP ADD / EDIT LESSON WIZARD */}
       {activeTab === 'wizard' && (
         <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-5">
-          {/* Stepper */}
           <div className="flex flex-wrap gap-1.5 border-b border-slate-100 pb-4">
             {WIZARD_STEPS.map((label, idx) => (
               <button
@@ -557,11 +742,11 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
           {step === 0 && (
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Episode ID *</label>
+                <label className="text-xs font-semibold text-slate-700">Episode Number / ID *</label>
                 <Input
                   value={episodeId}
                   onChange={(e) => setEpisodeId(e.target.value)}
-                  placeholder="e.g. B-MATH-EP002"
+                  placeholder="e.g. B-MATH-EP003"
                 />
               </div>
               <div className="space-y-1.5">
@@ -569,7 +754,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Percentage Shortcuts for MTS"
+                  placeholder="e.g. Profit & Loss Shortcuts for MTS"
                 />
               </div>
               <div className="space-y-1.5">
@@ -577,11 +762,11 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 <Input value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Topic ID (Syllabus Link)</label>
+                <label className="text-xs font-semibold text-slate-700">Syllabus Topic ID</label>
                 <Input value={topicId} onChange={(e) => setTopicId(e.target.value)} />
               </div>
               <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Examination Mapping</label>
+                <label className="text-xs font-semibold text-slate-700">Examinations</label>
                 <div className="flex flex-wrap gap-2">
                   {(['MTS', 'POSTMAN', 'PA', 'IP', 'GROUP B'] as const).map((cat) => (
                     <button
@@ -601,11 +786,11 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 </div>
               </div>
               <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Description</label>
+                <label className="text-xs font-semibold text-slate-700">Lesson Description</label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Concise exam-focused summary of this lesson..."
+                  placeholder="Short, clear exam-focused summary of this class..."
                 />
               </div>
             </div>
@@ -613,47 +798,44 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
 
           {step === 1 && (
             <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Video Provider</label>
-                <select
-                  value={provider}
-                  onChange={(e) => setProvider(e.target.value as VideoProviderType)}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-200 bg-white text-sm"
-                >
-                  <option value="cloudflare_stream">Cloudflare Stream (Protected)</option>
-                  <option value="youtube">YouTube (Free Demo Only)</option>
-                  <option value="mock_staging">Staging Mock Stream</option>
-                </select>
-              </div>
+              {uploadNotice && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  {uploadNotice}
+                </div>
+              )}
+
               <div className="grid sm:grid-cols-3 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700">English Video Asset ID</label>
-                  <Input
-                    value={enAssetId}
-                    onChange={(e) => setEnAssetId(e.target.value)}
-                    placeholder="cf-uid-en or youtube-id"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Tamil Video Asset ID</label>
-                  <Input
-                    value={taAssetId}
-                    onChange={(e) => setTaAssetId(e.target.value)}
-                    placeholder="cf-uid-ta"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Hindi Video Asset ID</label>
-                  <Input
-                    value={hiAssetId}
-                    onChange={(e) => setHiAssetId(e.target.value)}
-                    placeholder="cf-uid-hi"
-                  />
-                </div>
+                {(
+                  [
+                    { code: 'EN' as const, label: 'English Video', val: enAssetId, set: setEnAssetId },
+                    { code: 'TA' as const, label: 'Tamil Video (தமிழ்)', val: taAssetId, set: setTaAssetId },
+                    { code: 'HI' as const, label: 'Hindi Video (हिन्दी)', val: hiAssetId, set: setHiAssetId },
+                  ] as const
+                ).map((item) => (
+                  <div key={item.code} className="p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] space-y-2">
+                    <p className="text-sm font-bold text-[#0F172A]">{item.label}</p>
+                    <label className="block">
+                      <span className="sr-only">Select {item.label} file</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        onChange={(e) => handleSimulatedFileSelect(item.code, e.target.files?.[0]?.name)}
+                        className="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0F172A] file:text-white cursor-pointer"
+                      />
+                    </label>
+                    <Input
+                      value={item.val}
+                      onChange={(e) => item.set(e.target.value)}
+                      placeholder="or paste Stream ID"
+                      className="h-9 text-xs bg-white"
+                    />
+                  </div>
+                ))}
               </div>
+
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">
-                  Chapter Timestamps (one per line, e.g. 0:00 Intro)
+                  Chapter Timestamps (one per line, e.g. 0:00 Introduction)
                 </label>
                 <Textarea value={chaptersText} onChange={(e) => setChaptersText(e.target.value)} rows={4} />
               </div>
@@ -663,7 +845,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
           {step === 2 && (
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Revision PDF Reference / ID</label>
+                <label className="text-xs font-semibold text-slate-700">Revision Notes / PDF ID</label>
                 <Input
                   value={revisionPdfRef}
                   onChange={(e) => setRevisionPdfRef(e.target.value)}
@@ -671,7 +853,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Topic Name (MCQ Mapping)</label>
+                <label className="text-xs font-semibold text-slate-700">Linked Topic Name (for MCQs)</label>
                 <Input value={topicName} onChange={(e) => setTopicName(e.target.value)} />
               </div>
               <div className="sm:col-span-2 space-y-1.5">
@@ -687,30 +869,28 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
 
           {step === 3 && (
             <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-700">Access Tier</label>
-                <div className="flex gap-3">
-                  {(['free', 'premium'] as const).map((tier) => (
-                    <button
-                      key={tier}
-                      type="button"
-                      onClick={() => setAccessTier(tier)}
-                      className={cn(
-                        'flex-1 min-h-[52px] px-4 rounded-xl border text-left',
-                        accessTier === tier
-                          ? 'border-[#D62927] bg-[#FCE8E9]/50'
-                          : 'border-slate-200 bg-white'
-                      )}
-                    >
-                      <p className="text-sm font-bold text-[#0F172A] capitalize">{tier} Class</p>
-                      <p className="text-xs text-slate-600">
-                        {tier === 'free'
-                          ? 'Accessible to all registered students'
-                          : 'Requires backend-verified paid entitlement + signed playback'}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+              <label className="text-xs font-semibold text-slate-700">Student Access Tier</label>
+              <div className="flex gap-3">
+                {(['free', 'premium'] as const).map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => setAccessTier(tier)}
+                    className={cn(
+                      'flex-1 min-h-[56px] px-4 rounded-xl border text-left',
+                      accessTier === tier
+                        ? 'border-[#D62927] bg-[#FCE8E9]/50'
+                        : 'border-slate-200 bg-white'
+                    )}
+                  >
+                    <p className="text-sm font-bold text-[#0F172A] capitalize">{tier} Class</p>
+                    <p className="text-xs text-slate-600">
+                      {tier === 'free'
+                        ? 'Open to all registered students'
+                        : 'Protected signed playback for eligible subscribers'}
+                    </p>
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -719,7 +899,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2 text-sm">
                 <div className="flex items-center justify-between">
-                  <p className="font-bold text-[#0F172A]">Publication Review</p>
+                  <p className="font-bold text-[#0F172A]">Pre-Publication Checklist</p>
                   <Button
                     type="button"
                     size="sm"
@@ -727,14 +907,14 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                     onClick={() => setPreviewMode(!previewMode)}
                   >
                     <Eye className="h-4 w-4 mr-1.5" />
-                    {previewMode ? 'Hide Student Preview' : 'Preview as Student'}
+                    {previewMode ? 'Hide Preview' : 'Preview as Student'}
                   </Button>
                 </div>
-                <p><strong>Episode:</strong> {episodeId || '(not set)'} — {title || '(not set)'}</p>
+                <p><strong>Episode:</strong> {episodeId || '(Missing)'} — {title || '(Missing)'}</p>
                 <p><strong>Exams:</strong> {examCategories.join(', ')} | <strong>Access:</strong> {accessTier.toUpperCase()}</p>
                 <p>
-                  <strong>Languages Ready:</strong>{' '}
-                  {[enAssetId && 'English', taAssetId && 'Tamil', hiAssetId && 'Hindi'].filter(Boolean).join(', ') || 'None'}
+                  <strong>Languages Attached:</strong>{' '}
+                  {[enAssetId && 'English', taAssetId && 'Tamil', hiAssetId && 'Hindi'].filter(Boolean).join(', ') || 'None (Required)'}
                 </p>
               </div>
 
@@ -747,38 +927,21 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Schedule Publish (Optional)</label>
+                <label className="text-xs font-semibold text-slate-700">Schedule Publication (Optional)</label>
                 <Input type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={saving}
-                  onClick={() => handleSaveLesson('DRAFT')}
-                  className="min-h-[44px]"
-                >
+                <Button type="button" variant="outline" disabled={saving} onClick={() => handleSaveLesson('DRAFT')} className="min-h-[44px]">
                   Save Draft
                 </Button>
                 {scheduledAt && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={saving}
-                    onClick={() => handleSaveLesson('SCHEDULED')}
-                    className="min-h-[44px]"
-                  >
+                  <Button type="button" variant="outline" disabled={saving} onClick={() => handleSaveLesson('SCHEDULED')} className="min-h-[44px]">
                     <Clock className="h-4 w-4 mr-1.5" />
                     Schedule
                   </Button>
                 )}
-                <Button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => handleSaveLesson('PUBLISHED')}
-                  className="min-h-[44px] bg-[#15803D] hover:bg-[#15803D]/90 text-white"
-                >
+                <Button type="button" disabled={saving} onClick={() => handleSaveLesson('PUBLISHED')} className="min-h-[44px] bg-[#15803D] hover:bg-[#15803D]/90 text-white">
                   <Send className="h-4 w-4 mr-1.5" />
                   Publish Lesson
                 </Button>
@@ -786,24 +949,13 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
             </div>
           )}
 
-          {/* Wizard Navigation */}
           <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={step === 0}
-              onClick={() => setStep((s) => Math.max(0, s - 1))}
-              className="min-h-[42px]"
-            >
+            <Button type="button" variant="outline" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))} className="min-h-[42px]">
               <ChevronLeft className="h-4 w-4 mr-1" />
               Back
             </Button>
             {step < WIZARD_STEPS.length - 1 && (
-              <Button
-                type="button"
-                onClick={() => setStep((s) => Math.min(WIZARD_STEPS.length - 1, s + 1))}
-                className="min-h-[42px] bg-[#0F172A]"
-              >
+              <Button type="button" onClick={() => setStep((s) => Math.min(WIZARD_STEPS.length - 1, s + 1))} className="min-h-[42px] bg-[#0F172A]">
                 Next Step
                 <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
@@ -812,17 +964,17 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         </div>
       )}
 
-      {/* TAB 3: BULK EPISODE IMPORT (manifest.json) */}
+      {/* TAB 3: BULK EPISODE IMPORT */}
       {activeTab === 'bulk' && (
         <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
                 <FileJson className="h-5 w-5 text-[#D62927]" />
-                Production Bulk Import Manifest
+                Import Complete Episode (`manifest.json`)
               </h3>
               <p className="text-xs text-slate-600">
-                Paste or upload `manifest.json` from Anjalkaran Video Production (`EN/TA/HI/PDF/QUESTIONS`). Assets always import as DRAFT first.
+                Advanced production batch import for EN/TA/HI masterclasses, captions, notes, and MCQ links. Imports as DRAFT first.
               </p>
             </div>
             <Button
@@ -834,7 +986,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 setValidationResult(null);
               }}
             >
-              Load Sample B-MATH-EP001
+              Load Sample B-MATH-EP002
             </Button>
           </div>
 
@@ -844,7 +996,7 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
               setManifestText(e.target.value);
               setValidationResult(null);
             }}
-            rows={14}
+            rows={12}
             className="font-mono text-xs"
           />
 
