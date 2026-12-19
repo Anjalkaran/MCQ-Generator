@@ -12,32 +12,39 @@ export interface R2Config {
 export interface R2StorageWarningStatus {
   totalBytes: number;
   totalGB: number;
+  totalDecimalGB: number;
+  totalBinaryGiB: number;
   warningLevel: 'OK' | 'WARN_7GB' | 'WARN_9GB' | 'CRITICAL_10GB';
   message: string;
   disclaimer: string;
 }
 
-const GB = 1024 * 1024 * 1024;
+const DECIMAL_GB = 1_000_000_000;
+const BINARY_GIB = 1024 * 1024 * 1024;
 
 export function evaluateR2StorageWarnings(totalBytes: number): R2StorageWarningStatus {
-  const totalGB = Number((totalBytes / GB).toFixed(3));
+  const totalDecimalGB = Number((totalBytes / DECIMAL_GB).toFixed(4));
+  const totalBinaryGiB = Number((totalBytes / BINARY_GIB).toFixed(4));
+  const totalGB = Number((totalBytes / DECIMAL_GB).toFixed(3));
   let warningLevel: R2StorageWarningStatus['warningLevel'] = 'OK';
-  let message = `Staging R2 storage usage (${totalGB} GB) is well within the 10 GB Standard Storage free allowance.`;
+  let message = `Staging R2 storage usage (${totalDecimalGB} GB decimal / ${totalBinaryGiB} GiB binary) is well within the 10 GB Standard Storage free allowance.`;
 
-  if (totalBytes >= 10 * GB) {
+  if (totalBytes >= 10 * DECIMAL_GB) {
     warningLevel = 'CRITICAL_10GB';
-    message = `CRITICAL: R2 storage (${totalGB} GB) reached/exceeded 10 GB free tier threshold. Additional Standard Storage incurs $0.015/GB-month.`;
-  } else if (totalBytes >= 9 * GB) {
+    message = `CRITICAL: R2 storage (${totalDecimalGB} GB decimal / ${totalBinaryGiB} GiB binary) reached/exceeded 10 GB free tier threshold. Additional Standard Storage incurs $0.015/GB-month.`;
+  } else if (totalBytes >= 9 * DECIMAL_GB) {
     warningLevel = 'WARN_9GB';
-    message = `WARNING: R2 storage (${totalGB} GB) exceeded 9 GB (90% of 10 GB free allowance). Review unused staging objects.`;
-  } else if (totalBytes >= 7 * GB) {
+    message = `WARNING: R2 storage (${totalDecimalGB} GB decimal / ${totalBinaryGiB} GiB binary) exceeded 9 GB (90% of 10 GB free allowance). Review unused staging objects.`;
+  } else if (totalBytes >= 7 * DECIMAL_GB) {
     warningLevel = 'WARN_7GB';
-    message = `NOTICE: R2 storage (${totalGB} GB) exceeded 7 GB (70% of 10 GB free allowance).`;
+    message = `NOTICE: R2 storage (${totalDecimalGB} GB decimal / ${totalBinaryGiB} GiB binary) exceeded 7 GB (70% of 10 GB free allowance).`;
   }
 
   return {
     totalBytes,
     totalGB,
+    totalDecimalGB,
+    totalBinaryGiB,
     warningLevel,
     message,
     disclaimer:

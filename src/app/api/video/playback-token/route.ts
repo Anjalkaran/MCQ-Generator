@@ -7,6 +7,46 @@ import type { VideoProviderType } from '@/lib/types-v2';
 
 export const runtime = 'nodejs';
 
+// In-memory sliding-window rate limiter per user (max 20 playback token requests / 60s)
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
+const playbackRateBuckets = new Map<string, number[]>();
+
+function checkPlaybackRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const prev = (playbackRateBuckets.get(key) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (prev.length >= RATE_MAX_REQUESTS) {
+    const oldest = prev[0] || now;
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - oldest)) / 1000)) };
+  }
+  prev.push(now);
+  playbackRateBuckets.set(key, prev);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function isSafeObjectKey(key: string): boolean {
+  if (!key || key.length > 512) return false;
+  if (key.startsWith('/') || key.includes('..') || key.includes('\\') || /[\x00-\x1f]/.test(key)) return false;
+  return true;
+}
+
+function extractRegisteredAssetIds(lessonData: Record<string, any>): Set<string> {
+  const allowed = new Set<string>();
+  const variants = lessonData?.variants;
+  if (variants && typeof variants === 'object') {
+    for (const v of Object.values(variants) as Array<Record<string, any>>) {
+      if (v && typeof v === 'object') {
+        if (typeof v.providerAssetId === 'string' && v.providerAssetId.trim()) allowed.add(v.providerAssetId.trim());
+        if (typeof v.assetId === 'string' && v.assetId.trim()) allowed.add(v.assetId.trim());
+      }
+    }
+  }
+  if (typeof lessonData?.providerAssetId === 'string' && lessonData.providerAssetId.trim()) {
+    allowed.add(lessonData.providerAssetId.trim());
+  }
+  return allowed;
+}
+
 /**
  * Protected Video Playback Token API
  * Implements the 11-step protected playback verification flow:
@@ -43,13 +83,74 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!isSafeObjectKey(assetId)) {
+      return NextResponse.json(
+        { authorized: false, code: 'INVALID_ASSET_KEY', error: 'Invalid video asset key.' },
+        { status: 400 }
+      );
+    }
+
+    const rateKey = `${userId}:${req.headers.get('x-forwarded-for') || 'local'}`;
+    const rate = checkPlaybackRateLimit(rateKey);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          authorized: false,
+          code: 'RATE_LIMITED',
+          retryAfterSec: rate.retryAfterSec,
+          error: 'Too many playback requests. Please wait a moment and try again.',
+        },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+      );
+    }
+
+    const db = getFirebaseDb();
+
+    // Server-authoritative lesson lookup (prevents client-side accessTier downgrade & arbitrary R2 key signing)
+    let effectiveAccessTier: 'free' | 'premium' = accessTier;
+    let lessonData: Record<string, any> | null = null;
+    if (lessonId) {
+      const lessonSnap = await db.collection('lessons').doc(lessonId).get();
+      if (lessonSnap.exists) {
+        lessonData = lessonSnap.data() || {};
+        if (lessonData.accessTier === 'premium' || lessonData.accessTier === 'free') {
+          effectiveAccessTier = lessonData.accessTier;
+        }
+      } else if (provider === 'cloudflare_r2') {
+        return NextResponse.json(
+          { authorized: false, code: 'LESSON_NOT_FOUND', error: 'Requested lesson was not found.' },
+          { status: 404 }
+        );
+      }
+    } else if (provider === 'cloudflare_r2') {
+      return NextResponse.json(
+        { authorized: false, code: 'ARBITRARY_OBJECT_KEY_DENIED', error: 'Direct signing of arbitrary R2 object keys without a registered lesson is not permitted.' },
+        { status: 403 }
+      );
+    }
+
+    // Prevent arbitrary R2 object-key signing: assetId MUST match a registered variant on the lesson
+    if (provider === 'cloudflare_r2' && lessonData) {
+      const registeredKeys = extractRegisteredAssetIds(lessonData);
+      if (registeredKeys.size === 0 || !registeredKeys.has(assetId.trim())) {
+        return NextResponse.json(
+          {
+            authorized: false,
+            code: 'ARBITRARY_OBJECT_KEY_DENIED',
+            error: 'Requested video asset is not registered to this lesson.',
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     // Free classes (including existing YouTube classes) are permitted for any signed-in student
-    if (accessTier === 'free') {
-      const adapter = getVideoProvider(provider === 'youtube' ? 'youtube' : 'mock_staging');
+    if (effectiveAccessTier === 'free') {
+      const adapter = getVideoProvider(provider === 'youtube' ? 'youtube' : provider === 'cloudflare_r2' ? 'cloudflare_r2' : 'mock_staging');
       const playback = await adapter.generateSignedPlayback({
         assetId,
         userRef: userId,
-        ttlSeconds: 3600,
+        ttlSeconds: provider === 'cloudflare_r2' ? Number(process.env.R2_SIGNED_URL_TTL_SECONDS || 600) : 3600,
       });
       return NextResponse.json({
         authorized: true,
@@ -59,7 +160,6 @@ export async function POST(req: NextRequest) {
     }
 
     // Premium protected playback: server-side verification against Firestore
-    const db = getFirebaseDb();
     const userSnap = await db.collection('users').doc(userId).get();
 
     if (!userSnap.exists) {
@@ -85,21 +185,15 @@ export async function POST(req: NextRequest) {
     }
 
     // Check lesson publication state (non-admins can NEVER play DRAFT/ARCHIVED lessons)
-    if (!isAdmin && lessonId) {
-      const lessonSnap = await db.collection('lessons').doc(lessonId).get();
-      if (lessonSnap.exists) {
-        const lessonData = lessonSnap.data() || {};
-        if (lessonData.status && lessonData.status !== 'PUBLISHED') {
-          return NextResponse.json(
-            {
-              authorized: false,
-              code: 'LESSON_UNPUBLISHED',
-              error: 'This lesson is not published yet.',
-            },
-            { status: 403 }
-          );
-        }
-      }
+    if (!isAdmin && lessonData && lessonData.status && lessonData.status !== 'PUBLISHED') {
+      return NextResponse.json(
+        {
+          authorized: false,
+          code: 'LESSON_UNPUBLISHED',
+          error: 'This lesson is not published yet.',
+        },
+        { status: 403 }
+      );
     }
 
     if (!isAdmin) {
@@ -148,13 +242,19 @@ export async function POST(req: NextRequest) {
         const devicesCol = db.collection('users').doc(userId).collection('devices');
         const deviceResult = await db.runTransaction(async (tx) => {
           const existingDevicesSnap = await tx.get(devicesCol);
+          const currentDoc = existingDevicesSnap.docs.find(
+            (d) => d.id === cleanDevId || d.data()?.deviceId === cleanDevId
+          );
+          if (currentDoc && currentDoc.data()?.active === false) {
+            return { allowed: false, revoked: true, activeDeviceCount: existingDevicesSnap.docs.filter((d) => d.data()?.active !== false).length };
+          }
           const activeDevices = existingDevicesSnap.docs.filter((d) => d.data()?.active !== false);
           const alreadyRegistered = activeDevices.some(
             (d) => d.id === cleanDevId || d.data()?.deviceId === cleanDevId
           );
 
           if (!alreadyRegistered && activeDevices.length >= 2) {
-            return { allowed: false, activeDeviceCount: activeDevices.length };
+            return { allowed: false, revoked: false, activeDeviceCount: activeDevices.length };
           }
 
           tx.set(
@@ -170,11 +270,22 @@ export async function POST(req: NextRequest) {
           );
           return {
             allowed: true,
+            revoked: false,
             activeDeviceCount: alreadyRegistered ? activeDevices.length : activeDevices.length + 1,
           };
         });
 
         if (!deviceResult.allowed) {
+          if (deviceResult.revoked) {
+            return NextResponse.json(
+              {
+                authorized: false,
+                code: 'DEVICE_REVOKED',
+                error: 'This device session was revoked. Please sign in again to re-authorize.',
+              },
+              { status: 403 }
+            );
+          }
           return NextResponse.json(
             {
               authorized: false,
