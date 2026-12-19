@@ -1,0 +1,54 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+/**
+ * Staging Access Restriction Middleware.
+ * When deployed to private cloud staging (NEXT_PUBLIC_APP_ENV=staging) with
+ * STAGING_BASIC_AUTH_USER and STAGING_BASIC_AUTH_PASS configured, enforces
+ * HTTP Basic Auth and noindex headers on every route.
+ */
+export function middleware(request: NextRequest) {
+  const isStaging = process.env.NEXT_PUBLIC_APP_ENV === 'staging';
+  if (!isStaging) {
+    return NextResponse.next();
+  }
+
+  const expectedUser = process.env.STAGING_BASIC_AUTH_USER;
+  const expectedPass = process.env.STAGING_BASIC_AUTH_PASS;
+
+  // Allow webhook health checks or enforce Basic Auth whenever staging credentials are configured
+  if (expectedUser && expectedPass) {
+    const authHeader = request.headers.get('authorization');
+    if (authHeader && authHeader.startsWith('Basic ')) {
+      try {
+        const decoded = atob(authHeader.slice(6));
+        const sep = decoded.indexOf(':');
+        const user = sep >= 0 ? decoded.slice(0, sep) : '';
+        const pass = sep >= 0 ? decoded.slice(sep + 1) : '';
+        if (user === expectedUser && pass === expectedPass) {
+          const res = NextResponse.next();
+          res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+          return res;
+        }
+      } catch {
+        // Fall through to 401
+      }
+    }
+
+    return new NextResponse('Anjalkaran Academy Staging — Authorized Testers Only', {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': 'Basic realm="Anjalkaran Academy Staging"',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      },
+    });
+  }
+
+  const res = NextResponse.next();
+  res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  return res;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icons/|bird-icon.png).*)'],
+};

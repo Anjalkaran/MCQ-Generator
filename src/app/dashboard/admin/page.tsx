@@ -15,6 +15,7 @@ import { ReportsManagement } from '@/components/admin/reports-management';
 import { ReasoningBankManagement } from '@/components/admin/reasoning-bank-management';
 import { FeedbackManagement } from '@/components/admin/feedback-management';
 import { VideoClassManagement } from '@/components/admin/video-class-management';
+import { SubscriptionManagement } from '@/components/admin/subscription-management';
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
@@ -70,6 +71,7 @@ const adminSections = [
     { value: 'topics', label: 'Topic Management', icon: BookCopy },
     { value: 'study-material', label: 'Study Material', icon: Library },
     { value: 'video-classes', label: 'Video Classes', icon: Video },
+    { value: 'subscriptions', label: 'Subscriptions & Payments', icon: Shield },
     { value: 'syllabi', label: 'Syllabus wise test', icon: GraduationCap },
     { value: 'topic-mcq', label: 'MCQ Bank', icon: FileQuestion },
     { value: 'question-bank', label: 'Question Bank', icon: FileText },
@@ -129,6 +131,7 @@ function AdminContent({ userData, isLoadingAdminData, activeSection, setActiveSe
         case 'topics': return <TopicManagement initialCategories={categories} initialTopics={topics} initialTopicMCQs={topicMCQs} />;
         case 'study-material': return <StudyMaterialManagement initialTopics={topics} initialMaterials={studyMaterials} initialCategories={categories} />;
         case 'video-classes': return <VideoClassManagement initialVideos={videoClasses} />;
+        case 'subscriptions': return <SubscriptionManagement />;
         case 'topic-mcq': return <TopicMCQManagement initialTopics={topics} initialTopicMCQs={topicMCQs} onUpdate={fetchAdminData} />;
         case 'syllabi': return <SyllabusManagement />;
         case 'question-bank': return <QuestionBankManagement initialBankedQuestions={bankedQuestions} />;

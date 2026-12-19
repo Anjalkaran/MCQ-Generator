@@ -5,7 +5,7 @@
  */
 
 export const POSTAL_TOPIC_ALIASES: Record<string, string[]> = {
-  bodmas: ['bodmas', 'simplification', 'brackets', 'arithmetic', 'சுருக்குக', 'सरलीकरण'],
+  bodmas: ['bodmas', 'simplification', 'brackets', 'சுருக்குக', 'सरलीकरण'],
   percentage: ['percentage', 'percent', '%', 'சதவீதம்', 'प्रतिशत'],
   'profit and loss': ['profit', 'loss', 'cost price', 'selling price', 'லாபம்', 'நட்டம்', 'लाभ', 'हानि'],
   'simple interest': ['simple interest', 'si', 'interest', 'தனி வட்டி', 'साधारण ब्याज'],

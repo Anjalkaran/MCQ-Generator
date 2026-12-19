@@ -151,6 +151,46 @@ async function run() {
     );
   });
 
+  // Stage 3 Regression Tests for Stage 2 Fixes (studyPlanner, mcqHistory, syllabusMaterials, Storage)
+  await check('Regression: Pro student can read own studyPlanner/current subcollection', async () => {
+    assert.equal(await fsGet('users/stg-mts-pro/studyPlanner/current', proToken), 200);
+  });
+
+  await check('Regression: Free student DENIED reading Pro student studyPlanner/current', async () => {
+    assert.equal(await fsGet('users/stg-mts-pro/studyPlanner/current', freeToken), 403);
+  });
+
+  await check('Regression: Pro student can read own mcqHistory record', async () => {
+    assert.equal(await fsGet('mcqHistory/hist-stg-1', proToken), 200);
+  });
+
+  await check('Regression: Free student DENIED reading Pro student mcqHistory record', async () => {
+    assert.equal(await fsGet('mcqHistory/hist-stg-1', freeToken), 403);
+  });
+
+  await check('Regression: Student DENIED writing to syllabusMaterials catalog', async () => {
+    assert.equal(
+      await fsPatch('syllabusMaterials/forged-mat', { fileName: { stringValue: 'x' } }, freeToken),
+      403
+    );
+  });
+
+  await check('Regression: Firebase Storage denies unauthenticated upload to study-materials', async () => {
+    const res = await fetch(
+      'http://127.0.0.1:9199/v0/b/demo-anjalkaran-staging.appspot.com/o?uploadType=media&name=study-materials/unauthorized.pdf',
+      { method: 'POST', body: 'test' }
+    );
+    assert.ok(res.status === 401 || res.status === 403, `Expected 401/403, got ${res.status}`);
+  });
+
+  await check('Regression: Firebase Storage denies student upload to premium-materials', async () => {
+    const res = await fetch(
+      'http://127.0.0.1:9199/v0/b/demo-anjalkaran-staging.appspot.com/o?uploadType=media&name=premium-materials/student-attempt.pdf',
+      { method: 'POST', headers: { Authorization: `Bearer ${freeToken}` }, body: 'test' }
+    );
+    assert.ok(res.status === 401 || res.status === 403, `Expected 401/403, got ${res.status}`);
+  });
+
   console.log(`\nSecurity Rules Summary: ${results.filter((r) => r.status === 'PASS').length}/${results.length} PASSED`);
 }
 
