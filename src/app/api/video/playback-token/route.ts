@@ -189,11 +189,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const ttlSeconds =
+      provider === 'cloudflare_r2'
+        ? Number(process.env.R2_SIGNED_URL_TTL_SECONDS || 600)
+        : 1800;
     const adapter = getVideoProvider(provider);
     const playback = await adapter.generateSignedPlayback({
       assetId,
       userRef: userId,
-      ttlSeconds: 1800, // 30-minute short-lived signed access
+      ttlSeconds,
     });
 
     return NextResponse.json({

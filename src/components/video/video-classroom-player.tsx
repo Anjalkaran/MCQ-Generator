@@ -85,7 +85,9 @@ export function VideoClassroomPlayer({
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [playbackInfo, setPlaybackInfo] = useState<{
+    provider?: string;
     playbackUrl: string;
+    expiresAt?: string;
     watermarkLabel: string;
     isStagingMock: boolean;
   } | null>(null);
@@ -94,6 +96,14 @@ export function VideoClassroomPlayer({
   const [newNoteText, setNewNoteText] = useState('');
   const [activeTab, setActiveTab] = useState<'chapters' | 'notes' | 'resources'>('chapters');
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const lastSavedSecRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed;
+    }
+  }, [speed]);
 
   // Hide mobile bottom nav during expanded/fullscreen playback
   useEffect(() => {
@@ -190,7 +200,9 @@ export function VideoClassroomPlayer({
           setPlaybackInfo(null);
         } else {
           setPlaybackInfo({
+            provider: data.provider || variant.provider,
             playbackUrl: data.playbackUrl,
+            expiresAt: data.expiresAt,
             watermarkLabel: data.watermarkLabel,
             isStagingMock: Boolean(data.isStagingMock),
           });
@@ -319,6 +331,57 @@ export function VideoClassroomPlayer({
               {playbackInfo.watermarkLabel}
             </div>
           </div>
+        ) : playbackInfo && playbackInfo.provider === 'cloudflare_r2' ? (
+          <>
+            <video
+              ref={videoRef}
+              src={playbackInfo.playbackUrl}
+              controls
+              controlsList="nodownload"
+              disablePictureInPicture
+              playsInline
+              preload="metadata"
+              crossOrigin="anonymous"
+              className="w-full h-full bg-black object-contain"
+              onLoadedMetadata={(e) => {
+                const vid = e.currentTarget;
+                vid.playbackRate = speed;
+                if (currentTime > 1 && currentTime < (vid.duration || Infinity) - 2) {
+                  vid.currentTime = currentTime;
+                }
+              }}
+              onTimeUpdate={(e) => {
+                const sec = Math.floor(e.currentTarget.currentTime);
+                setCurrentTime(sec);
+                if (Math.abs(sec - lastSavedSecRef.current) >= 10) {
+                  lastSavedSecRef.current = sec;
+                  persistProgress(sec, isCompleted);
+                }
+              }}
+              onPause={(e) => {
+                const sec = Math.floor(e.currentTarget.currentTime);
+                lastSavedSecRef.current = sec;
+                persistProgress(sec, isCompleted);
+              }}
+            >
+              {variant?.captionsUrl && (
+                <track
+                  kind="subtitles"
+                  src={variant.captionsUrl}
+                  label={activeLanguage}
+                  default={captionsOn}
+                />
+              )}
+            </video>
+            {lesson.accessTier === 'premium' && (
+              <div
+                aria-hidden="true"
+                className="absolute top-3 right-3 text-[11px] font-mono text-white/40 bg-black/25 px-1.5 py-0.5 rounded select-none pointer-events-none"
+              >
+                {playbackInfo.watermarkLabel}
+              </div>
+            )}
+          </>
         ) : playbackInfo ? (
           <>
             <iframe
@@ -354,6 +417,7 @@ export function VideoClassroomPlayer({
             onClick={() => {
               const t = Math.max(0, currentTime - 10);
               setCurrentTime(t);
+              if (videoRef.current) videoRef.current.currentTime = t;
               persistProgress(t, isCompleted);
             }}
             className="min-h-[40px] px-2.5 text-xs font-semibold"

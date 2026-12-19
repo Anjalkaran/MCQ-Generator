@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import type { VideoProviderType } from '@/lib/types-v2';
+import { getR2Config, signR2PresignedUrl } from '@/lib/video/r2-client';
 
 export interface SignedPlaybackResult {
   provider: VideoProviderType;
@@ -117,8 +118,45 @@ export const mockStagingProvider: VideoProviderAdapter = {
   },
 };
 
+/**
+ * Cloudflare R2 private-bucket adapter (primary zero-egress protected video delivery).
+ * Uses short-lived AWS SigV4 presigned GET URLs (default 600s) against a private R2 bucket.
+ */
+export const cloudflareR2Provider: VideoProviderAdapter = {
+  name: 'cloudflare_r2',
+  async generateSignedPlayback({ assetId, userRef, ttlSeconds }) {
+    const config = getR2Config();
+    const watermarkLabel = buildOpaqueWatermarkRef(userRef);
+
+    if (!config) {
+      return mockStagingProvider.generateSignedPlayback({
+        assetId,
+        userRef,
+        ttlSeconds: ttlSeconds || 600,
+      });
+    }
+
+    const signed = signR2PresignedUrl({
+      config,
+      method: 'GET',
+      objectKey: assetId,
+      ttlSeconds: ttlSeconds || config.signedUrlTtlSeconds,
+    });
+
+    return {
+      provider: 'cloudflare_r2',
+      playbackUrl: signed.url,
+      expiresAt: signed.expiresAt,
+      watermarkLabel,
+      isStagingMock: false,
+      allowDownload: false,
+    };
+  },
+};
+
 export function getVideoProvider(provider: VideoProviderType): VideoProviderAdapter {
   if (provider === 'youtube') return youtubeProvider;
+  if (provider === 'cloudflare_r2') return cloudflareR2Provider;
   if (provider === 'cloudflare_stream') return cloudflareStreamProvider;
   return mockStagingProvider;
 }

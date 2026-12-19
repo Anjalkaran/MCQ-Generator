@@ -15,7 +15,7 @@ export type VideoProcessingState =
   | 'ARCHIVED';
 
 export type VideoAccessTier = 'free' | 'premium';
-export type VideoProviderType = 'youtube' | 'cloudflare_stream' | 'bunny_stream' | 'mock_staging';
+export type VideoProviderType = 'youtube' | 'cloudflare_r2' | 'cloudflare_stream' | 'bunny_stream' | 'mock_staging';
 export type ContentLanguage = 'English' | 'Tamil' | 'Hindi';
 
 export interface VideoChapterTimestamp {

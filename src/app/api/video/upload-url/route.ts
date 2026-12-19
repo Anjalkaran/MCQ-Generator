@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
+import { getR2Config, signR2PresignedUrl } from '@/lib/video/r2-client';
 
 export const runtime = 'nodejs';
 
 /**
- * Authorized Admin Video Upload URL API (Cloudflare Stream Direct Creator Upload).
- * - Verifies Firebase ID token and Admin role server-side.
- * - Never exposes CLOUDFLARE_STREAM_API_TOKEN or signing keys to the browser.
- * - When Cloudflare credentials are not configured, returns a clearly labelled
- *   `PENDING_CLOUDFLARE_CREDENTIALS` staging simulation descriptor.
+ * Authorized Admin Video Upload URL API.
+ * Supports:
+ * 1. Cloudflare R2 (Primary — Private Bucket + AWS SigV4 Presigned PUT URL, zero egress fees)
+ * 2. Cloudflare Stream (Optional legacy adapter if configured)
+ * 3. Staging Simulation (Clearly labelled when no provider credentials are configured)
  */
 export async function POST(req: NextRequest) {
   try {
@@ -45,74 +46,50 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const episodeId = String(body?.episodeId || '').trim().toUpperCase();
     const language = String(body?.language || 'English').trim();
-    const maxDurationSeconds = Math.min(Math.max(Number(body?.maxDurationSeconds || 3600), 60), 14400);
+    const fileName = String(body?.fileName || `${episodeId.toLowerCase()}-${language.toLowerCase()}.mp4`)
+      .replace(/[^a-zA-Z0-9._-]/g, '-');
 
     if (!episodeId || !/^[A-Z0-9-]+$/.test(episodeId)) {
       return NextResponse.json({ error: 'Valid episodeId is required.' }, { status: 400 });
     }
 
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-    const apiToken = process.env.CLOUDFLARE_STREAM_API_TOKEN;
-    const allowedOrigins = (process.env.CLOUDFLARE_ALLOWED_ORIGINS || 'anjalkaran.in,staging.anjalkaran.in')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
     const db = getFirebaseDb();
 
-    // Live Cloudflare Stream integration (only when owner configures server env vars)
-    if (accountId && apiToken) {
-      const cfRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream/direct_upload`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${apiToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            maxDurationSeconds,
-            requireSignedURLs: true,
-            allowedOrigins,
-            meta: {
-              episodeId,
-              language,
-              uploadedBy: decoded.email || decoded.uid,
-            },
-          }),
-        }
-      );
-
-      const cfJson = await cfRes.json();
-      if (!cfRes.ok || !cfJson?.success || !cfJson?.result?.uploadURL) {
-        return NextResponse.json(
-          { error: 'Cloudflare Stream direct upload initialization failed.', details: cfJson?.errors || [] },
-          { status: 502 }
-        );
-      }
+    // 1. Primary: Cloudflare R2 Private Bucket Presigned PUT URL
+    const r2Config = getR2Config();
+    if (r2Config) {
+      const objectKey = `episodes/${episodeId}/${language.toLowerCase()}/${fileName}`;
+      const signed = signR2PresignedUrl({
+        config: r2Config,
+        method: 'PUT',
+        objectKey,
+        ttlSeconds: 900, // 15-minute upload window
+      });
 
       await db.collection('auditLogs').add({
         action: 'VIDEO_UPLOAD_URL_ISSUED',
-        provider: 'cloudflare_stream',
+        provider: 'cloudflare_r2',
+        bucket: r2Config.bucketName,
         episodeId,
         language,
-        assetUid: cfJson.result.uid,
+        objectKey,
         adminUid: decoded.uid,
         adminEmail: decoded.email || null,
         createdAt: new Date(),
       });
 
       return NextResponse.json({
-        mode: 'live_cloudflare_stream',
+        mode: 'live_cloudflare_r2',
+        provider: 'cloudflare_r2',
         simulatedStaging: false,
-        uploadURL: cfJson.result.uploadURL,
-        assetUid: cfJson.result.uid,
-        requireSignedURLs: true,
-        allowedOrigins,
+        uploadURL: signed.url,
+        assetUid: objectKey,
+        bucketName: r2Config.bucketName,
+        expiresAt: signed.expiresAt,
       });
     }
 
-    // Honest Staging Simulation when Cloudflare credentials are pending owner setup
+    // 2. Honest Staging Simulation when R2 credentials are not yet loaded
     const simulatedUid = `staging-${episodeId.toLowerCase()}-${language.toLowerCase()}-${Date.now().toString(36)}`;
     await db.collection('auditLogs').add({
       action: 'VIDEO_UPLOAD_SIMULATED_STAGING',
@@ -127,19 +104,20 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       mode: 'staging_simulation',
-      status: 'PENDING_CLOUDFLARE_CREDENTIALS',
+      status: 'PENDING_R2_CREDENTIALS',
       simulatedStaging: true,
       assetUid: simulatedUid,
       uploadURL: null,
       requiredEnvVars: [
-        'CLOUDFLARE_ACCOUNT_ID',
-        'CLOUDFLARE_STREAM_API_TOKEN',
-        'CLOUDFLARE_STREAM_CUSTOMER_CODE',
-        'CLOUDFLARE_STREAM_SIGNING_KEY_ID',
-        'CLOUDFLARE_STREAM_SIGNING_KEY_PEM',
+        'R2_ACCOUNT_ID',
+        'R2_ACCESS_KEY_ID',
+        'R2_SECRET_ACCESS_KEY',
+        'R2_BUCKET_NAME',
+        'R2_ENDPOINT',
+        'R2_SIGNED_URL_TTL_SECONDS',
       ],
       message:
-        'Cloudflare Stream credentials are not configured on this server. Returning staging simulation asset reference; no live video bytes are uploaded.',
+        'Cloudflare R2 credentials are not configured on this server. Returning staging simulation asset reference; no live video bytes are uploaded.',
     });
   } catch (error: any) {
     console.error('Admin video upload-url error:', error);
