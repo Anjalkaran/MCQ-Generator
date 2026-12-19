@@ -1,0 +1,209 @@
+{
+  "stage": "Stage 6 — Real Content Integration, Cloud Staging & Pre-Production Acceptance",
+  "gitCommit": "2a7ea00e",
+  "buildId": "8a0tJOF0QZoi5DA8sUD1P",
+  "environment": "Isolated Local Firebase Staging Emulator (demo-anjalkaran-staging)",
+  "generatedAt": "2026-12-19T13:15:43.112Z",
+  "entitlementSecurityChecks": [
+    {
+      "name": "Anonymous visitor rejected by playback-token API",
+      "status": "PASS",
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "Free student denied Premium video",
+      "status": "PASS",
+      "detail": "HTTP 403 SUBSCRIPTION_REQUIRED"
+    },
+    {
+      "name": "Pro — Test Series student denied Premium video",
+      "status": "PASS",
+      "detail": "HTTP 403 PREMIUM_VIDEO_REQUIRED"
+    },
+    {
+      "name": "Expired subscriber denied Premium video",
+      "status": "PASS",
+      "detail": "HTTP 403 SUBSCRIPTION_EXPIRED"
+    },
+    {
+      "name": "Unpublished DRAFT lesson blocked for non-admin",
+      "status": "PASS",
+      "detail": "HTTP 403 LESSON_UNPUBLISHED"
+    },
+    {
+      "name": "Premium student authorized on Device 1 with opaque watermark",
+      "status": "PASS",
+      "detail": "HTTP 200 wm=AA-BDFF-A5E8"
+    },
+    {
+      "name": "Premium student authorized on Device 2 (within 2-device policy)",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Premium student BLOCKED on 3rd active device (server-side 2-device limit)",
+      "status": "PASS",
+      "detail": "HTTP 403 DEVICE_LIMIT_EXCEEDED"
+    },
+    {
+      "name": "Unauthenticated protected PDF proxy request blocked",
+      "status": "PASS",
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Unauthenticated video upload-url API blocked",
+      "status": "PASS",
+      "detail": "HTTP 401"
+    }
+  ],
+  "performanceMetricsMs": [
+    {
+      "screen": "Admin Video Management Load",
+      "durationMs": 2001
+    },
+    {
+      "screen": "A-EP001 Real 142KB Manifest Validation",
+      "durationMs": 95
+    },
+    {
+      "screen": "A-EP001 Firestore DRAFT + 60-Question Bank Import",
+      "durationMs": 84
+    },
+    {
+      "screen": "Student Dashboard Login + Hydration",
+      "durationMs": 3037
+    },
+    {
+      "screen": "Video Library SPA Transition",
+      "durationMs": 94
+    }
+  ],
+  "viewportOverflowMatrix": [
+    {
+      "viewport": "320x568",
+      "language": "Tamil",
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "360x800",
+      "language": "Tamil",
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "375x812",
+      "language": "Tamil",
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "390x844",
+      "language": "Tamil",
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "412x915",
+      "language": "Tamil",
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "768x1024",
+      "language": "Tamil",
+      "overflowPx": 0,
+      "status": "PASS"
+    }
+  ],
+  "bragAep001ImportVerification": [
+    "PASS: Real BRAG Studio A_EP001_WEBSITE_MODULE.json parsed & validated (3 MCs, 9 Shorts, 9 Thumbs, 12 PDFs, 3 Subtitles, 60 Qs / 180 entries, 0 placeholders)",
+    "PASS: A-EP001 imported strictly as DRAFT into Firestore lessons + syllabusMCQs (never auto-published)",
+    "PASS: Repeated import of A-EP001 triggers idempotent update warning without creating duplicates"
+  ],
+  "validScreenshots": [
+    {
+      "filename": "01_admin_a_ep001_validation_preview.png",
+      "file": "1366x768/01_admin_a_ep001_validation_preview.png",
+      "label": "01. Admin Bulk Import — Real BRAG Studio A-EP001 Validation Preview (60 Qs, 12 PDFs, 3 MCs, DRAFT Gate)",
+      "group": "BRAG Studio Real Content Import",
+      "viewport": "1366x768",
+      "role": "Admin",
+      "language": "English",
+      "actualRoute": "/dashboard/admin",
+      "overflowPx": 0,
+      "status": "PASS",
+      "failureReasons": [],
+      "capturedAt": "2026-12-19T13:15:30.890Z",
+      "gitCommit": "2a7ea00e",
+      "buildId": "8a0tJOF0QZoi5DA8sUD1P"
+    },
+    {
+      "filename": "02_admin_a_ep001_imported_as_draft.png",
+      "file": "1366x768/02_admin_a_ep001_imported_as_draft.png",
+      "label": "02. Admin Video Library — A-EP001 Imported Safely as DRAFT (Not Auto-Published)",
+      "group": "BRAG Studio Real Content Import",
+      "viewport": "1366x768",
+      "role": "Admin",
+      "language": "English",
+      "actualRoute": "/dashboard/admin",
+      "overflowPx": 0,
+      "status": "PASS",
+      "failureReasons": [],
+      "capturedAt": "2026-12-19T13:15:31.573Z",
+      "gitCommit": "2a7ea00e",
+      "buildId": "8a0tJOF0QZoi5DA8sUD1P"
+    },
+    {
+      "filename": "03_pro_student_video_strict_lock.png",
+      "file": "360x800/03_pro_student_video_strict_lock.png",
+      "label": "03. Pro — Test Series Student Restricted from Protected Premium Video",
+      "group": "Subscription Entitlement Security",
+      "viewport": "360x800",
+      "role": "Pro — Test Series",
+      "language": "English",
+      "actualRoute": "/dashboard/video-classes",
+      "overflowPx": 0,
+      "status": "PASS",
+      "failureReasons": [],
+      "capturedAt": "2026-12-19T13:15:36.304Z",
+      "gitCommit": "2a7ea00e",
+      "buildId": "8a0tJOF0QZoi5DA8sUD1P"
+    },
+    {
+      "filename": "04_tamil_dashboard_375x812.png",
+      "file": "375x812/04_tamil_dashboard_375x812.png",
+      "label": "04. Tamil Student Dashboard at 375x812 (Zero Overflow, Approved Labels)",
+      "group": "Mobile & Tablet Regression",
+      "viewport": "375x812",
+      "role": "Tamil Student",
+      "language": "Tamil",
+      "actualRoute": "/dashboard",
+      "overflowPx": 0,
+      "status": "PASS",
+      "failureReasons": [],
+      "capturedAt": "2026-12-19T13:15:42.007Z",
+      "gitCommit": "2a7ea00e",
+      "buildId": "8a0tJOF0QZoi5DA8sUD1P"
+    },
+    {
+      "filename": "05_tamil_dashboard_tablet_768x1024.png",
+      "file": "768x1024/05_tamil_dashboard_tablet_768x1024.png",
+      "label": "05. Tamil Student Dashboard on Tablet 768x1024",
+      "group": "Mobile & Tablet Regression",
+      "viewport": "768x1024",
+      "role": "Tamil Student",
+      "language": "Tamil",
+      "actualRoute": "/dashboard",
+      "overflowPx": 0,
+      "status": "PASS",
+      "failureReasons": [],
+      "capturedAt": "2026-12-19T13:15:42.524Z",
+      "gitCommit": "2a7ea00e",
+      "buildId": "8a0tJOF0QZoi5DA8sUD1P"
+    }
+  ],
+  "rejectedScreenshots": [],
+  "validCount": 5,
+  "rejectedCount": 0
+}

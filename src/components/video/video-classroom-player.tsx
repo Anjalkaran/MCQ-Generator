@@ -68,8 +68,7 @@ export function VideoClassroomPlayer({
   } = useDashboard();
 
   const membership = getMembershipSummary(userData as any, userData?.examCategory);
-  const isPro = checkIsPro(userData, userData?.examCategory);
-  const canAccess = lesson.accessTier === 'free' || membership.hasVideoAccess || isPro;
+  const canAccess = lesson.accessTier === 'free' || membership.hasVideoAccess;
 
   const availableLanguages = (Object.keys(lesson.variants) as SupportedLanguage[]).filter(
     (l) => Boolean(lesson.variants[l])

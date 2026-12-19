@@ -72,34 +72,101 @@ export async function POST(req: NextRequest) {
     const userData = userSnap.data() || {};
     const isAdmin = Boolean(userData.email && ADMIN_EMAILS.includes(userData.email));
 
+    // Check account revocation / disabled state
+    if (!isAdmin && (userData.disabled === true || userData.accountStatus === 'revoked')) {
+      return NextResponse.json(
+        {
+          authorized: false,
+          code: 'ACCOUNT_REVOKED',
+          error: 'This account is currently restricted. Please contact Academy support.',
+        },
+        { status: 403 }
+      );
+    }
+
+    // Check lesson publication state (non-admins can NEVER play DRAFT/ARCHIVED lessons)
+    if (!isAdmin && lessonId) {
+      const lessonSnap = await db.collection('lessons').doc(lessonId).get();
+      if (lessonSnap.exists) {
+        const lessonData = lessonSnap.data() || {};
+        if (lessonData.status && lessonData.status !== 'PUBLISHED') {
+          return NextResponse.json(
+            {
+              authorized: false,
+              code: 'LESSON_UNPUBLISHED',
+              error: 'This lesson is not published yet.',
+            },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
     if (!isAdmin) {
-      const hasPaidPlan = Boolean(userData.isPro || userData.planTier === 'premium');
+      const planTier = String(userData.planTier || '').toLowerCase();
+      const hasPremiumVideoPlan = planTier === 'premium';
+      const hasProTestSeriesOnly = Boolean(userData.isPro) && !hasPremiumVideoPlan;
       const expiry = normalizeDate(userData.proValidUntil);
       const isExpired = Boolean(expiry && expiry <= new Date());
 
-      if (!hasPaidPlan || isExpired) {
+      if (isExpired) {
         return NextResponse.json(
           {
             authorized: false,
-            code: isExpired ? 'SUBSCRIPTION_EXPIRED' : 'SUBSCRIPTION_REQUIRED',
-            error: isExpired
-              ? 'Your subscription has expired. Renew to continue premium classes.'
-              : 'Premium subscription is required to watch this protected class.',
+            code: 'SUBSCRIPTION_EXPIRED',
+            error: 'Your subscription has expired. Renew to continue premium classes.',
           },
           { status: 403 }
         );
       }
 
-      // Configurable device policy (soft-tracked in staging; does not lock out legacy users without approval)
-      if (deviceId) {
-        const deviceRef = db
-          .collection('users')
-          .doc(userId)
-          .collection('devices')
-          .doc(deviceId.slice(0, 64));
-        await deviceRef.set(
+      if (hasProTestSeriesOnly) {
+        return NextResponse.json(
           {
-            deviceId: deviceId.slice(0, 64),
+            authorized: false,
+            code: 'PREMIUM_VIDEO_REQUIRED',
+            error: 'Pro — Test Series does not include protected Premium Video Classes. Upgrade to Premium — Video + Test Series.',
+          },
+          { status: 403 }
+        );
+      }
+
+      if (!hasPremiumVideoPlan) {
+        return NextResponse.json(
+          {
+            authorized: false,
+            code: 'SUBSCRIPTION_REQUIRED',
+            error: 'Premium — Video + Test Series subscription is required to watch this protected class.',
+          },
+          { status: 403 }
+        );
+      }
+
+      // Server-side 2-device active session limit enforcement
+      if (deviceId) {
+        const cleanDevId = deviceId.slice(0, 64);
+        const devicesCol = db.collection('users').doc(userId).collection('devices');
+        const existingDevicesSnap = await devicesCol.get();
+        const activeDevices = existingDevicesSnap.docs.filter((d) => d.data()?.active !== false);
+        const alreadyRegistered = activeDevices.some((d) => d.id === cleanDevId || d.data()?.deviceId === cleanDevId);
+
+        if (!alreadyRegistered && activeDevices.length >= 2) {
+          return NextResponse.json(
+            {
+              authorized: false,
+              code: 'DEVICE_LIMIT_EXCEEDED',
+              maxDevices: 2,
+              activeDeviceCount: activeDevices.length,
+              error: 'Active device limit (2 devices) reached. Remove an old device from Profile -> Registered Devices to continue.',
+            },
+            { status: 403 }
+          );
+        }
+
+        await devicesCol.doc(cleanDevId).set(
+          {
+            deviceId: cleanDevId,
+            active: true,
             lastLessonId: lessonId || assetId,
             examCategory,
             lastActiveAt: new Date(),

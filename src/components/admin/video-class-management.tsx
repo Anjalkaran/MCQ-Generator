@@ -42,6 +42,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { MTS_BLUEPRINT, POSTMAN_BLUEPRINT, PA_BLUEPRINT } from '@/lib/exam-blueprints';
+import {
+  validateEpisodeImport,
+  buildFirestoreDraftLesson,
+  type EpisodeValidationReport,
+  type EpisodeUpdateKind,
+} from '@/lib/content-import/episode-schema';
 
 const CATALOG_SUBJECTS_AND_TOPICS = (() => {
   const subjects = new Set<string>();
@@ -172,13 +178,12 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
   const [accessTier, setAccessTier] = useState<VideoAccessTier>('premium');
   const [scheduledAt, setScheduledAt] = useState('');
 
-  // Bulk Manifest Import State
+  // Bulk Manifest Import State (Stage 6 BRAG Studio & Versioned Schema v2.0)
   const [manifestText, setManifestText] = useState(JSON.stringify(SAMPLE_MANIFEST, null, 2));
-  const [validationResult, setValidationResult] = useState<{
-    valid: boolean;
-    errors: string[];
-    parsed?: any;
-  } | null>(null);
+  const [bulkTopicId, setBulkTopicId] = useState('MTS-PA-S1-T1');
+  const [bulkCourseIds, setBulkCourseIds] = useState<('MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B')[]>(['MTS', 'POSTMAN', 'PA']);
+  const [bulkUpdateKind, setBulkUpdateKind] = useState<EpisodeUpdateKind>('initial_import');
+  const [validationReport, setValidationReport] = useState<EpisodeValidationReport | null>(null);
 
   const loadLessons = async () => {
     setLoadingLessons(true);
@@ -430,87 +435,121 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     }
   };
 
+  const handleManifestFileUpload = (file?: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const txt = String(reader.result || '');
+      setManifestText(txt);
+      setValidationReport(null);
+    };
+    reader.readAsText(file);
+  };
+
   const handleValidateManifest = () => {
-    const errors: string[] = [];
     let parsed: any;
     try {
       parsed = JSON.parse(manifestText);
     } catch {
-      setValidationResult({ valid: false, errors: ['Invalid JSON syntax.'] });
+      setValidationReport({
+        isValidForDraftImport: false,
+        isReadyForPublication: false,
+        blockingErrors: [{ code: 'INVALID_JSON', field: 'root', message: 'Invalid JSON syntax. Please check commas and brackets.' }],
+        warnings: [],
+        summary: {
+          episodeId: '',
+          languagesPresent: [],
+          masterclassCount: 0,
+          shortsCount: 0,
+          thumbnailsCount: 0,
+          pdfsCount: 0,
+          subtitlesCount: 0,
+          distinctQuestions: 0,
+          topicMockTestCount: 0,
+          additionalPracticeCount: 0,
+          languageQuestionEntries: 0,
+          placeholderCount: 0,
+          ownerApprovalStatus: 'UNKNOWN',
+        },
+        normalized: null,
+      });
       return;
     }
 
-    if (!parsed.episodeId || typeof parsed.episodeId !== 'string') {
-      errors.push('Missing episodeId (e.g. B-MATH-EP002).');
-    } else if (
-      lessons.some((l) => (l.episodeId || '').toUpperCase() === parsed.episodeId.trim().toUpperCase())
-    ) {
-      errors.push(`Duplicate episodeId: ${parsed.episodeId} already exists in library.`);
-    }
-    if (!parsed.title) errors.push('Missing lesson title.');
-    if (!parsed.subjectName) errors.push('Missing subjectName.');
-    const assets = parsed.assets || {};
-    if (!assets.EN?.assetId && !assets.TA?.assetId && !assets.HI?.assetId) {
-      errors.push('At least one language video asset (EN, TA, or HI) is required.');
-    }
-
-    setValidationResult({ valid: errors.length === 0, errors, parsed });
+    const selectedTopic = CATALOG_SUBJECTS_AND_TOPICS.topics.find((t) => t.id === bulkTopicId);
+    const report = validateEpisodeImport(
+      parsed,
+      lessons.map((l) => l.episodeId || ''),
+      {
+        courseIds: bulkCourseIds,
+        subjectName: selectedTopic?.subject || parsed.subjectName || 'Post Office Guide Part I',
+        topicId: bulkTopicId || parsed.topicId,
+        topicName: selectedTopic?.name || parsed.topicName,
+        updateKind: bulkUpdateKind,
+      }
+    );
+    setValidationReport(report);
   };
 
   const handleConfirmBulkImport = async () => {
-    if (!validationResult?.valid || !validationResult.parsed) return;
-    const p = validationResult.parsed;
+    if (!validationReport?.isValidForDraftImport || !validationReport.normalized) return;
+    const imp = validationReport.normalized;
     setSaving(true);
     try {
       const db = getFirebaseDb();
       if (!db) throw new Error('Firestore not initialized');
-      const ep = String(p.episodeId).trim().toUpperCase();
-      const id = `lesson-${ep.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
-      const variants: AcademyLesson['variants'] = {};
-      const langMap: { key: 'EN' | 'TA' | 'HI'; lang: ContentLanguage }[] = [
-        { key: 'EN', lang: 'English' },
-        { key: 'TA', lang: 'Tamil' },
-        { key: 'HI', lang: 'Hindi' },
-      ];
-      langMap.forEach(({ key, lang }) => {
-        if (p.assets?.[key]?.assetId) {
-          variants[lang] = {
-            language: lang,
-            provider: p.assets[key].provider || 'cloudflare_stream',
-            providerAssetId: p.assets[key].assetId,
-            durationSeconds: p.assets[key].durationSeconds || 600,
-            captionsUrl: p.assets[key].captions,
-            status: 'DRAFT',
-          };
-        }
+
+      const existing = lessons.find((l) => (l.episodeId || '').toUpperCase() === imp.episodeId) || null;
+      const draftDoc = buildFirestoreDraftLesson(imp, existing);
+      await setDoc(doc(db, 'lessons', draftDoc.id), draftDoc);
+
+      // Idempotent Question Bank import (preserves stable QIDs, MODEL_QUESTION provenance, never duplicates)
+      if (imp.questions.length > 0) {
+        const mcqDocId = `mcq-${imp.episodeId.toLowerCase()}`;
+        const formattedMcqs = imp.questions.map((q) => ({
+          questionId: `${imp.episodeId}-${q.qid}`,
+          qid: q.qid,
+          section: q.section,
+          difficulty: q.difficulty,
+          topic: q.topic,
+          classification: q.classification,
+          verificationStatus: q.verificationStatus,
+          question: q.q.en,
+          localizedQuestion: q.q,
+          options: q.opts,
+          correctAnswer: q.ansText || q.ans,
+          correctLetter: q.ans,
+          explanation: q.exp.en,
+          localizedExplanation: q.exp,
+          elimination: q.elim || [],
+          source: q.source,
+        }));
+        await setDoc(
+          doc(db, 'syllabusMCQs', mcqDocId),
+          JSON.parse(
+            JSON.stringify({
+              topicId: imp.topicId,
+              topicName: imp.topicName,
+              episodeId: imp.episodeId,
+              fileName: `${imp.episodeId}_question_bank_v${imp.contentVersion}.json`,
+              content: JSON.stringify(formattedMcqs),
+              totalDistinctQuestions: imp.questions.length,
+              status: 'DRAFT',
+              contentVersion: imp.contentVersion,
+              uploadedAt: new Date().toISOString(),
+            })
+          )
+        );
+      }
+
+      setLessons((prev) => {
+        const filtered = prev.filter((l) => l.id !== draftDoc.id);
+        return [normalizeLessonRecord(draftDoc.id, draftDoc), ...filtered];
       });
-
-      const imported: AcademyLesson = {
-        id,
-        episodeId: ep,
-        title: p.title,
-        description: p.description || '',
-        examCategories: Array.isArray(p.examCategories) ? p.examCategories : ['MTS'],
-        subjectName: p.subjectName,
-        chapterName: p.chapterName,
-        topicId: p.topicId,
-        topicName: p.topicName,
-        accessTier: p.accessTier === 'free' ? 'free' : 'premium',
-        permittedPlans: Array.isArray(p.permittedPlans) ? p.permittedPlans : [],
-        officialReference: p.officialReference,
-        variants,
-        status: 'DRAFT',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      const sanitizedImported = JSON.parse(JSON.stringify(imported));
-      await setDoc(doc(db, 'lessons', id), sanitizedImported);
-      setLessons((prev) => [normalizeLessonRecord(id, sanitizedImported), ...prev]);
-      setValidationResult(null);
+      setValidationReport(null);
       toast({
-        title: 'Episode Imported as DRAFT',
-        description: `${ep} imported safely. Review and publish from the Lessons Library.`,
+        title: existing ? 'Episode Draft Updated (Idempotent)' : 'Episode Imported as DRAFT',
+        description: `${imp.episodeId} (${imp.questions.length} questions, ${imp.pdfsCount} PDFs) saved as DRAFT. Publish only after explicit owner approval.`,
       });
       setActiveTab('library');
     } catch (e: any) {
@@ -1028,47 +1067,121 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
         </div>
       )}
 
-      {/* TAB 3: BULK EPISODE IMPORT */}
+      {/* TAB 3: SIMPLIFIED BRAG STUDIO & VERSIONED BULK EPISODE IMPORT */}
       {activeTab === 'bulk' && (
         <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
                 <FileJson className="h-5 w-5 text-[#D62927]" />
-                Import Complete Episode (`manifest.json`)
+                Import Complete Episode (BRAG Studio / Schema v2.0)
               </h3>
               <p className="text-xs text-slate-600">
-                Advanced production batch import for EN/TA/HI masterclasses, captions, notes, and MCQ links. Imports as DRAFT first.
+                Upload <code>A_EP001_WEBSITE_MODULE.json</code> or a versioned manifest. Imports idempotently as <strong>DRAFT</strong> — never auto-publishes.
               </p>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setManifestText(JSON.stringify(SAMPLE_MANIFEST, null, 2));
-                setValidationResult(null);
-              }}
-            >
-              Load Sample B-MATH-EP002
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-[#0F172A] text-white text-xs font-semibold cursor-pointer hover:bg-slate-800">
+                <Upload className="h-3.5 w-3.5" />
+                Select Manifest JSON
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={(e) => handleManifestFileUpload(e.target.files?.[0])}
+                />
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setManifestText(JSON.stringify(SAMPLE_MANIFEST, null, 2));
+                  setValidationReport(null);
+                }}
+              >
+                Load A-EP001 Pilot Template
+              </Button>
+            </div>
+          </div>
+
+          {/* Human-Readable Course, Topic & Update Kind Selectors (No Manual Firestore IDs) */}
+          <div className="grid sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Applicable Courses</label>
+              <div className="flex flex-wrap gap-1.5">
+                {(['MTS', 'POSTMAN', 'PA', 'IP'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() =>
+                      setBulkCourseIds((prev) =>
+                        prev.includes(cat) ? (prev.length > 1 ? prev.filter((x) => x !== cat) : prev) : [...prev, cat]
+                      )
+                    }
+                    className={cn(
+                      'px-2.5 py-1 rounded text-xs font-semibold border',
+                      bulkCourseIds.includes(cat)
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-white text-slate-700 border-slate-200'
+                    )}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Syllabus Topic (Human-Readable)</label>
+              <select
+                value={bulkTopicId}
+                onChange={(e) => {
+                  setBulkTopicId(e.target.value);
+                  setValidationReport(null);
+                }}
+                className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-[#0F172A]"
+              >
+                {CATALOG_SUBJECTS_AND_TOPICS.topics.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.subject} — {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Content Update Type</label>
+              <select
+                value={bulkUpdateKind}
+                onChange={(e) => setBulkUpdateKind(e.target.value as EpisodeUpdateKind)}
+                className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-[#0F172A]"
+              >
+                <option value="initial_import">Initial Content Import</option>
+                <option value="draft_update">Draft Update</option>
+                <option value="academic_correction">Academic Correction</option>
+                <option value="video_replacement">Replacement Video</option>
+                <option value="material_revision">Revised Study Material</option>
+                <option value="question_bank_update">Updated Question Bank</option>
+              </select>
+            </div>
           </div>
 
           <Textarea
             value={manifestText}
             onChange={(e) => {
               setManifestText(e.target.value);
-              setValidationResult(null);
+              setValidationReport(null);
             }}
-            rows={12}
+            rows={10}
             className="font-mono text-xs"
           />
 
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={handleValidateManifest} className="min-h-[44px]">
-              Validate Manifest
+              Validate &amp; Preview Episode
             </Button>
-            {validationResult?.valid && (
+            {validationReport?.isValidForDraftImport && (
               <Button
                 type="button"
                 disabled={saving}
@@ -1076,36 +1189,82 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
                 className="min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] text-white"
               >
                 <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                Confirm &amp; Import as Draft
+                Confirm Import as DRAFT
               </Button>
             )}
           </div>
 
-          {validationResult && (
-            <div
-              className={cn(
-                'p-4 rounded-xl border text-sm',
-                validationResult.valid
-                  ? 'bg-emerald-50 border-emerald-200 text-[#15803D]'
-                  : 'bg-red-50 border-red-200 text-red-700'
+          {validationReport && (
+            <div className="space-y-3">
+              {/* Episode Asset & Academic Summary Preview */}
+              {validationReport.normalized && (
+                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold text-sm text-[#0F172A]">
+                      {validationReport.summary.episodeId} — {validationReport.normalized.titles.en}
+                    </p>
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">
+                      Import Status: DRAFT ({validationReport.summary.ownerApprovalStatus})
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <p className="text-slate-500">Languages</p>
+                      <p className="font-bold text-[#0F172A]">{validationReport.summary.languagesPresent.join(', ') || 'None'}</p>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <p className="text-slate-500">Videos / Shorts / Thumbs</p>
+                      <p className="font-bold text-[#0F172A]">
+                        {validationReport.summary.masterclassCount} MC • {validationReport.summary.shortsCount} Shorts • {validationReport.summary.thumbnailsCount} Thumbs
+                      </p>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <p className="text-slate-500">PDFs / Subtitles</p>
+                      <p className="font-bold text-[#0F172A]">
+                        {validationReport.summary.pdfsCount} PDFs • {validationReport.summary.subtitlesCount} Subtitles
+                      </p>
+                    </div>
+                    <div className="p-2 rounded bg-white border border-slate-200">
+                      <p className="text-slate-500">Question Bank</p>
+                      <p className="font-bold text-[#0F172A]">
+                        {validationReport.summary.distinctQuestions} Qs ({validationReport.summary.topicMockTestCount} Mock / {validationReport.summary.additionalPracticeCount} Practice)
+                      </p>
+                    </div>
+                  </div>
+                </div>
               )}
-            >
-              {validationResult.valid ? (
-                <p className="font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Manifest valid! Ready to import {validationResult.parsed.episodeId} as DRAFT.
-                </p>
-              ) : (
-                <div className="space-y-1">
-                  <p className="font-semibold flex items-center gap-2">
+
+              {/* Blocking Errors */}
+              {validationReport.blockingErrors.length > 0 && (
+                <div className="p-4 rounded-xl border bg-red-50 border-red-200 text-red-800 text-xs space-y-1">
+                  <p className="font-bold flex items-center gap-1.5">
                     <AlertTriangle className="h-4 w-4" />
-                    Validation failed:
+                    Blocking Validation Errors ({validationReport.blockingErrors.length}) — Import Blocked:
                   </p>
-                  <ul className="list-disc pl-5 text-xs space-y-0.5">
-                    {validationResult.errors.map((err, i) => (
-                      <li key={i}>{err}</li>
+                  <ul className="list-disc pl-5 space-y-0.5">
+                    {validationReport.blockingErrors.map((err, i) => (
+                      <li key={i}><strong>[{err.code}]</strong> {err.message}</li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {/* Non-Blocking Warnings */}
+              {validationReport.warnings.length > 0 && (
+                <div className="p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 text-xs space-y-1">
+                  <p className="font-bold">Academic &amp; Package Warnings ({validationReport.warnings.length}) — Allowed for DRAFT Only:</p>
+                  <ul className="list-disc pl-5 space-y-0.5">
+                    {validationReport.warnings.map((w, i) => (
+                      <li key={i}><strong>[{w.code}]</strong> {w.message}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {validationReport.isValidForDraftImport && (
+                <div className="p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-[#15803D] text-xs font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  Validation passed for DRAFT import. Click &quot;Confirm Import as DRAFT&quot; to write safely without auto-publishing.
                 </div>
               )}
             </div>

@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
+import { ADMIN_EMAILS } from '@/lib/constants';
+import { normalizeDate } from '@/lib/utils';
 
 /**
  * Hardened PDF proxy route for Firebase Storage PDFs.
- * Enforces an explicit HTTPS domain allowlist to prevent SSRF.
+ * Enforces an explicit HTTPS domain allowlist (SSRF protection) AND
+ * server-side entitlement verification for `premium-materials/` paths.
  */
 const ALLOWED_PDF_HOSTS = new Set([
   'firebasestorage.googleapis.com',
@@ -29,6 +33,40 @@ export async function GET(request: Request) {
       { error: 'URL host is not permitted by the PDF proxy.' },
       { status: 403 }
     );
+  }
+
+  // Enforce server-side authorization for protected premium PDF storage paths
+  const isProtectedMaterial = /premium-materials(%2F|\/)/i.test(rawUrl);
+  if (isProtectedMaterial) {
+    const authHeader = request.headers.get('authorization') || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Authentication required to access protected study material.' },
+        { status: 401 }
+      );
+    }
+    try {
+      const decoded = await getFirebaseAuth().verifyIdToken(token);
+      const isAdmin =
+        decoded?.admin === true ||
+        Boolean(decoded?.email && ADMIN_EMAILS.includes(String(decoded.email).toLowerCase()));
+      if (!isAdmin) {
+        const userSnap = await getFirebaseDb().collection('users').doc(decoded.uid).get();
+        const u = userSnap.data() || {};
+        const expiry = normalizeDate(u.proValidUntil);
+        const expired = Boolean(expiry && expiry <= new Date());
+        const entitled = (u.planTier === 'premium' || u.isPro === true) && !expired && u.disabled !== true;
+        if (!entitled) {
+          return NextResponse.json(
+            { error: 'Active eligible subscription required to access this protected PDF.' },
+            { status: 403 }
+          );
+        }
+      }
+    } catch {
+      return NextResponse.json({ error: 'Invalid or expired authorization token.' }, { status: 401 });
+    }
   }
 
   try {
