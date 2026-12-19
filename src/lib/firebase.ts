@@ -31,6 +31,10 @@ const firebaseConfig = USE_EMULATOR
         '1:750766638065:web:f3bdcc38ca89a7e9e53a50',
     };
 
+if (process.env.NEXT_PUBLIC_APP_ENV === 'staging' && firebaseConfig.projectId === 'quizwiz-be479') {
+  throw new Error('ISOLATION_GUARD: Staging build cannot bind to production Firebase project.');
+}
+
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;

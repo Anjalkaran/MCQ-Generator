@@ -32,6 +32,29 @@ export function initializeFirebaseAdmin() {
     return admin;
   }
 
+  const isCloudStaging = process.env.NEXT_PUBLIC_APP_ENV === 'staging';
+
+  if (isCloudStaging) {
+    const stagingProjectId =
+      process.env.FIREBASE_PROJECT_ID ||
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+      process.env.GOOGLE_CLOUD_PROJECT ||
+      'anjalkaran-staging';
+    if (stagingProjectId === 'quizwiz-be479') {
+      throw new Error('ISOLATION_GUARD: Staging environment cannot initialize production Firebase Admin project.');
+    }
+    admin.initializeApp({
+      credential: admin.credential.applicationDefault(),
+      projectId: stagingProjectId,
+      storageBucket:
+        process.env.FIREBASE_STORAGE_BUCKET ||
+        process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ||
+        `${stagingProjectId}.firebasestorage.app`,
+    });
+    isInitialized = true;
+    return admin;
+  }
+
   try {
     let serviceAccount: any = null;
 

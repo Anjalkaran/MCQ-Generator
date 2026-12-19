@@ -13,8 +13,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const expectedUser = process.env.STAGING_BASIC_AUTH_USER;
-  const expectedPass = process.env.STAGING_BASIC_AUTH_PASS;
+  const expectedUser = (process.env.STAGING_BASIC_AUTH_USER || '').trim();
+  const expectedPass = (process.env.STAGING_BASIC_AUTH_PASS || '').trim();
 
   // Allow webhook health checks or enforce Basic Auth whenever staging credentials are configured
   if (expectedUser && expectedPass) {

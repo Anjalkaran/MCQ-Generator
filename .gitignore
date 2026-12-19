@@ -39,6 +39,8 @@ next-env.d.ts
 # sensible credentials
 /src/lib/serviceAccountKey.json
 .staging-credentials.local
+.staging-sdkconfig.local.json
+.staging-cloud-access.local
 
 # Firebase
 .firebase/

@@ -6,6 +6,31 @@
   "storage": {
     "rules": "storage.rules.v2.draft"
   },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "anjalkaran-staging-web",
+          "region": "asia-south1"
+        }
+      }
+    ]
+  },
   "emulators": {
     "auth": {
       "host": "127.0.0.1",
