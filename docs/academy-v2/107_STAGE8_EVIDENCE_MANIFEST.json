@@ -1,0 +1,86 @@
+{
+  "stage": "Stage 8 — Controlled Cloud Staging & Real End-to-End Integration",
+  "testedGitCommit": "f1934f1d",
+  "buildId": "r8oYfpaL7G-O-tGEgjQz9",
+  "environment": "Local Firebase Staging Emulator (Cloud Staging BLOCKED pending owner firebase login --reauth & credentials)",
+  "generatedAt": "2026-12-19T13:42:20.577Z",
+  "formalExamSecurityChecks": [
+    {
+      "name": "Unauthenticated /api/exam/start rejected",
+      "status": "PASS — LOCAL",
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Free student denied Formal Mock Exam start",
+      "status": "PASS — LOCAL",
+      "detail": "HTTP 403 ENTITLEMENT_REQUIRED"
+    },
+    {
+      "name": "Formal Mock Exam /api/exam/start strips all answer keys & solutions",
+      "status": "PASS — LOCAL",
+      "detail": "HTTP 200, qs=3, attemptId=stg-mts-pro_stg-formal-mock-mts-1"
+    },
+    {
+      "name": "Concurrent double-submit race allows exactly 1 & blocks duplicate (409)",
+      "status": "PASS — LOCAL",
+      "detail": "statuses=[200, 409]"
+    },
+    {
+      "name": "Server-side scoring rejects tampered option & computes exact score (2/3)",
+      "status": "PASS — LOCAL",
+      "detail": "score=2/3, tamperedRejected=true"
+    },
+    {
+      "name": "Attempt-limit blocks restarting completed formal exam",
+      "status": "PASS — LOCAL",
+      "detail": "HTTP 409 ATTEMPT_LIMIT_REACHED"
+    }
+  ],
+  "externalLiveIntegrationMatrix": [
+    {
+      "area": "Firebase Cloud Staging (anjalkaran-staging)",
+      "status": "BLOCKED",
+      "reason": "Requires owner firebase login --reauth & billing approval"
+    },
+    {
+      "area": "Cloudflare Stream Pilot Upload & Live Playback",
+      "status": "BLOCKED",
+      "reason": "Requires 5 required (+1 optional) Cloudflare server env vars in staging Secret Manager"
+    },
+    {
+      "area": "Razorpay Real Test-Mode Interactive Checkout",
+      "status": "BLOCKED",
+      "reason": "Requires owner rzp_test_* keys & staging webhook secret"
+    },
+    {
+      "area": "Cloud Staging Full Student Journey & Cloud Performance",
+      "status": "NOT TESTED",
+      "reason": "Blocked until anjalkaran-staging URL is deployed"
+    },
+    {
+      "area": "A-EP001 Academic & Voiceover Public Release",
+      "status": "PENDING OWNER APPROVAL",
+      "reason": "Manifest strictly preserves PENDING_FINAL_OWNER_PUBLICATION_APPROVAL"
+    },
+    {
+      "area": "Production Deployment & Razorpay Live Key Rotation",
+      "status": "PENDING OWNER APPROVAL",
+      "reason": "Explicitly unauthorized in Stage 8"
+    }
+  ],
+  "validScreenshots": [
+    {
+      "filename": "01_stage8_a_ep001_clean_validation.png",
+      "file": "1366x768/01_stage8_a_ep001_clean_validation.png",
+      "label": "01. Stage 8 — A-EP001 Reconciled Validation Preview (0 Timestamp Errors, OWNER_APPROVAL_PENDING Preserved)",
+      "viewport": "1366x768",
+      "role": "Admin",
+      "status": "PASS — LOCAL",
+      "testedGitCommit": "f1934f1d",
+      "buildId": "r8oYfpaL7G-O-tGEgjQz9"
+    }
+  ],
+  "rejectedScreenshots": [],
+  "validCount": 1,
+  "rejectedCount": 0
+}

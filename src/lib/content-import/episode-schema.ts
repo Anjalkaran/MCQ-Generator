@@ -415,8 +415,15 @@ export function validateEpisodeImport(
     if (!q.source) {
       warnings.push({ code: 'MISSING_PROVENANCE', field: `questions.${q.qid}.source`, message: `${q.qid} is missing an academic source reference.` });
     }
-    if (!q.elim || q.elim.length < 4) {
+    if (q.section === 'TOPIC_MOCK_TEST' && (!q.elim || q.elim.length < 4)) {
       missingElimCount++;
+    }
+    if (q.section === 'ADDITIONAL_PRACTICE' && (!q.exp.en || !q.exp.hi || !q.exp.ta)) {
+      warnings.push({
+        code: 'INCOMPLETE_PRACTICE_EXPLANATION',
+        field: `questions.${q.qid}.exp`,
+        message: `${q.qid} is missing full trilingual concept/distractor explanations.`,
+      });
     }
     if (PLACEHOLDER_REGEX.test(JSON.stringify(q))) {
       placeholderCount++;
