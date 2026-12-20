@@ -45,10 +45,12 @@ function MaterialCard({ material, topic }: { material: StudyMaterial, topic?: To
                     )}
                 </div>
                 <CardTitle className="text-sm font-bold leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-primary transition-colors">
-                    {topic?.title || material.fileName}
+                    {(material as any).title || topic?.title || material.fileName}
                 </CardTitle>
-                <CardDescription className="text-[11px] font-medium flex items-center gap-1.5 uppercase tracking-tighter">
-                   {topic?.part || 'General'} • {topic?.examCategories?.join(', ') || 'All Exams'}
+                <CardDescription className="text-[11px] font-medium flex flex-wrap items-center gap-1.5 uppercase tracking-tighter">
+                   <span>{(material as any).part || topic?.part || 'General'}</span>
+                   {(material as any).language && <span>• {(material as any).language}</span>}
+                   {(material as any).materialCategory && <span>• {(material as any).materialCategory}</span>}
                 </CardDescription>
             </CardHeader>
             
@@ -101,6 +103,10 @@ function StudyMaterialContent({ studyMaterials, topics, categories, isLoading, u
         const safeTopics = topics || [];
 
         const filteredByExam = studyMaterials.filter((m: any) => {
+            // Hide unpublished DRAFT or ARCHIVED study materials from students
+            if (!isAdmin && m.status && String(m.status).toUpperCase() !== 'PUBLISHED') {
+                return false;
+            }
             const topic = safeTopics.find((t: any) => t.id === m.topicId);
             if (topic && Array.isArray(topic.examCategories) && topic.examCategories.length > 0) {
                 return topic.examCategories.includes(selectedExam as any);
@@ -126,7 +132,9 @@ function StudyMaterialContent({ studyMaterials, topics, categories, isLoading, u
             if (!lowerFilter) return true;
             return (
                 topic?.title?.toLowerCase().includes(lowerFilter) ||
+                material.title?.toLowerCase().includes(lowerFilter) ||
                 material.topicName?.toLowerCase().includes(lowerFilter) ||
+                material.subjectName?.toLowerCase().includes(lowerFilter) ||
                 material.fileName?.toLowerCase().includes(lowerFilter)
             );
         });

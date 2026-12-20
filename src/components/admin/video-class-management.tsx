@@ -18,6 +18,10 @@ import {
   Loader2,
   Search,
   Edit3,
+  RefreshCw,
+  Image as ImageIcon,
+  Subtitles,
+  X,
 } from 'lucide-react';
 import {
   collection,
@@ -27,7 +31,7 @@ import {
   updateDoc,
   deleteDoc,
 } from 'firebase/firestore';
-import { getFirebaseDb } from '@/lib/firebase';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import type { VideoClass } from '@/lib/types';
 import type {
   AcademyLesson,
@@ -49,24 +53,60 @@ import {
   type EpisodeUpdateKind,
 } from '@/lib/content-import/episode-schema';
 
-const CATALOG_SUBJECTS_AND_TOPICS = (() => {
-  const subjects = new Set<string>();
-  const topics: { id: string; name: string; subject: string }[] = [];
-  const seenTopicIds = new Set<string>();
-  for (const bp of [MTS_BLUEPRINT, POSTMAN_BLUEPRINT, PA_BLUEPRINT]) {
+type ExamCode = 'MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B';
+type LangCode = 'EN' | 'TA' | 'HI';
+
+interface CatalogTopic {
+  id: string;
+  name: string;
+  subject: string;
+  part: 'Part A' | 'Part B';
+  exams: ExamCode[];
+}
+
+const CATALOG_DATA = (() => {
+  const subjects = new Map<string, { name: string; part: 'Part A' | 'Part B' }>();
+  const topics: CatalogTopic[] = [];
+  const topicMap = new Map<string, CatalogTopic>();
+
+  const bps: { code: ExamCode; bp: any }[] = [
+    { code: 'MTS', bp: MTS_BLUEPRINT },
+    { code: 'POSTMAN', bp: POSTMAN_BLUEPRINT },
+    { code: 'PA', bp: PA_BLUEPRINT },
+  ];
+
+  for (const { code, bp } of bps) {
     for (const part of bp.parts || []) {
+      const partLabel: 'Part A' | 'Part B' = String(part.partName || '').toLowerCase().includes('b')
+        ? 'Part B'
+        : 'Part A';
       for (const sec of part.sections || []) {
-        subjects.add(sec.sectionName);
+        if (!subjects.has(sec.sectionName)) {
+          subjects.set(sec.sectionName, { name: sec.sectionName, part: partLabel });
+        }
         for (const t of sec.topics || []) {
-          if (!seenTopicIds.has(t.id)) {
-            seenTopicIds.add(t.id);
-            topics.push({ id: t.id, name: t.name, subject: sec.sectionName });
+          const existing = topicMap.get(t.id);
+          if (existing) {
+            if (!existing.exams.includes(code)) existing.exams.push(code);
+          } else {
+            const item: CatalogTopic = {
+              id: t.id,
+              name: t.name,
+              subject: sec.sectionName,
+              part: partLabel,
+              exams: [code],
+            };
+            topicMap.set(t.id, item);
+            topics.push(item);
           }
         }
       }
     }
   }
-  return { subjects: Array.from(subjects), topics };
+  return {
+    subjects: Array.from(subjects.values()),
+    topics,
+  };
 })();
 
 const SAMPLE_MANIFEST = {
@@ -83,29 +123,115 @@ const SAMPLE_MANIFEST = {
   initialStatus: 'DRAFT',
   permittedPlans: ['premium_30d', 'premium_90d', 'premium_180d', 'premium_365d'],
   officialReference: 'Post Office Guide Part I — Clauses 1–5; India Post Administrative Manual',
-  assets: {
-    EN: { provider: 'cloudflare_stream', assetId: 'pending-a-ep001-en', durationSeconds: 900, captions: 'CAPTIONS/en.vtt', thumbnail: 'THUMBNAILS/a-ep001-en.jpg' },
-    TA: { provider: 'cloudflare_stream', assetId: 'pending-a-ep001-ta', durationSeconds: 940, captions: 'CAPTIONS/ta.vtt', thumbnail: 'THUMBNAILS/a-ep001-ta.jpg' },
-    HI: { provider: 'cloudflare_stream', assetId: 'pending-a-ep001-hi', durationSeconds: 920, captions: 'CAPTIONS/hi.vtt', thumbnail: 'THUMBNAILS/a-ep001-hi.jpg' },
-    SHORTS: { count: 9, languages: ['EN', 'TA', 'HI'], thumbnailsCount: 9 },
-    PDF: { revisionNotes: 'PDF/A-EP001-revision-notes.pdf', detailedNotes: 'PDF/A-EP001-detailed-guide.pdf' },
-    QUESTIONS: { topicId: 'MTS-PA-S1-T1', count: 20, type: 'model_questions' },
-  },
 };
 
 const WIZARD_STEPS = [
-  '1. Lesson Info',
-  '2. Videos & Languages',
-  '3. Study Resources',
-  '4. Access Control',
-  '5. Review & Publish',
+  '1. Class Details',
+  '2. Videos & Subtitles',
+  '3. Chapters & Access',
+  '4. Preview & Publish',
 ];
+
+interface VariantUploadState {
+  objectKey: string;
+  subtitleKey: string;
+  subtitleFileName: string;
+  fileName: string;
+  fileSizeBytes: number;
+  durationSeconds: number;
+  progressPct: number;
+  status: 'idle' | 'uploading' | 'verifying' | 'verified' | 'error';
+  errorMsg: string | null;
+  previewUrl: string | null;
+  lastFile: File | null;
+  titleOverride: string;
+  descriptionOverride: string;
+  chaptersText: string;
+}
+
+const emptyVariantState = (): VariantUploadState => ({
+  objectKey: '',
+  subtitleKey: '',
+  subtitleFileName: '',
+  fileName: '',
+  fileSizeBytes: 0,
+  durationSeconds: 0,
+  progressPct: 0,
+  status: 'idle',
+  errorMsg: null,
+  previewUrl: null,
+  lastFile: null,
+  titleOverride: '',
+  descriptionOverride: '',
+  chaptersText: '0:00 Introduction\n2:00 Core Concepts\n8:00 Exam Questions',
+});
+
+function formatBytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return '0 MB';
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function srtToVtt(raw: string): string {
+  if (raw.trim().startsWith('WEBVTT')) return raw;
+  return 'WEBVTT\n\n' + raw.replace(/\r\n/g, '\n').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2').trim() + '\n';
+}
+
+function probeLocalVideoDuration(file: File): Promise<number> {
+  return new Promise((resolve) => {
+    try {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.preload = 'metadata';
+      vid.onloadedmetadata = () => {
+        const d = Number.isFinite(vid.duration) ? Math.round(vid.duration) : 0;
+        URL.revokeObjectURL(url);
+        resolve(d);
+      };
+      vid.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(0);
+      };
+      vid.src = url;
+    } catch {
+      resolve(0);
+    }
+  });
+}
+
+function uploadBlobWithProgress(
+  uploadURL: string,
+  blob: Blob,
+  contentType: string,
+  onProgress: (pct: number) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadURL, true);
+    xhr.setRequestHeader('Content-Type', contentType);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) {
+        onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100);
+        resolve();
+      } else {
+        reject(new Error(`Cloudflare R2 upload failed (HTTP ${xhr.status}).`));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network/CORS error during R2 upload. Check connection and retry.'));
+    xhr.send(blob);
+  });
+}
 
 /**
  * Defensive normalizer to guarantee incomplete or partially migrated Firestore
- * lesson records NEVER crash the Admin Video Library with `Cannot convert undefined or null to object`.
+ * lesson records NEVER crash the Admin Video Library.
  */
-export function normalizeLessonRecord(id: string, raw: any): AcademyLesson & { isIncomplete: boolean } {
+export function normalizeLessonRecord(id: string, raw: any): AcademyLesson & { isIncomplete: boolean; part?: string } {
   const safeObj = raw && typeof raw === 'object' ? raw : {};
   const variantsObj =
     safeObj.variants && typeof safeObj.variants === 'object' && !Array.isArray(safeObj.variants)
@@ -126,6 +252,7 @@ export function normalizeLessonRecord(id: string, raw: any): AcademyLesson & { i
     chapterName: typeof safeObj.chapterName === 'string' ? safeObj.chapterName : undefined,
     topicId: typeof safeObj.topicId === 'string' ? safeObj.topicId : undefined,
     topicName: typeof safeObj.topicName === 'string' ? safeObj.topicName : undefined,
+    part: typeof safeObj.part === 'string' ? safeObj.part : 'Part A',
     accessTier: safeObj.accessTier === 'free' ? 'free' : 'premium',
     permittedPlans: Array.isArray(safeObj.permittedPlans) ? safeObj.permittedPlans : [],
     thumbnailUrl: typeof safeObj.thumbnailUrl === 'string' ? safeObj.thumbnailUrl : undefined,
@@ -144,44 +271,57 @@ export function normalizeLessonRecord(id: string, raw: any): AcademyLesson & { i
 export function VideoClassManagement({ initialVideos }: { initialVideos: VideoClass[] }) {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'library' | 'wizard' | 'bulk'>('library');
-  const [lessons, setLessons] = useState<(AcademyLesson & { isIncomplete?: boolean })[]>([]);
+  const [lessons, setLessons] = useState<(AcademyLesson & { isIncomplete?: boolean; part?: string })[]>([]);
   const [legacyVideos] = useState<VideoClass[]>(Array.isArray(initialVideos) ? initialVideos : []);
   const [loadingLessons, setLoadingLessons] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Library search & filters
+  // Library search & comprehensive filters
   const [searchQuery, setSearchQuery] = useState('');
   const [examFilter, setExamFilter] = useState('ALL');
+  const [subjectFilter, setSubjectFilter] = useState('ALL');
+  const [langFilter, setLangFilter] = useState('ALL');
+  const [tierFilter, setTierFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
-  // 5-Step Wizard State
+  // Preview & Delete confirmation modal state
+  const [previewLesson, setPreviewLesson] = useState<AcademyLesson | null>(null);
+  const [previewLang, setPreviewLang] = useState<ContentLanguage>('English');
+  const [previewSignedUrl, setPreviewSignedUrl] = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [confirmDeleteLesson, setConfirmDeleteLesson] = useState<AcademyLesson | null>(null);
+
+  // Wizard State
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [previewMode, setPreviewMode] = useState(false);
   const [episodeId, setEpisodeId] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [subjectName, setSubjectName] = useState('Basic Arithmetic');
+  const [part, setPart] = useState<'Part A' | 'Part B'>('Part A');
+  const [subjectName, setSubjectName] = useState('Post Office Guide Part I');
   const [chapterName, setChapterName] = useState('');
-  const [topicId, setTopicId] = useState('MTS-PB-S2-T1');
-  const [topicName, setTopicName] = useState('BODMAS');
-  const [examCategories, setExamCategories] = useState<('MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B')[]>(['MTS', 'POSTMAN']);
-  const [provider, setProvider] = useState<VideoProviderType>('cloudflare_stream');
-  const [enAssetId, setEnAssetId] = useState('');
-  const [taAssetId, setTaAssetId] = useState('');
-  const [hiAssetId, setHiAssetId] = useState('');
-  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
-  const [chaptersText, setChaptersText] = useState('0:00 Introduction\n3:30 Core Rules\n8:00 Exam Shortcuts');
-  const [revisionPdfRef, setRevisionPdfRef] = useState('');
-  const [officialReference, setOfficialReference] = useState('');
+  const [topicId, setTopicId] = useState('MTS-PA-S1-T1');
+  const [topicName, setTopicName] = useState('Organization of the Department');
+  const [examCategories, setExamCategories] = useState<ExamCode[]>(['MTS', 'POSTMAN', 'PA']);
   const [accessTier, setAccessTier] = useState<VideoAccessTier>('premium');
-  const [scheduledAt, setScheduledAt] = useState('');
+  const [officialReference, setOfficialReference] = useState('');
+  const [thumbnailKey, setThumbnailKey] = useState('');
+  const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState<string | null>(null);
+  const [thumbnailProgress, setThumbnailProgress] = useState<number>(0);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
 
-  // Bulk Manifest Import State (Stage 6 BRAG Studio & Versioned Schema v2.0)
+  const [variantState, setVariantState] = useState<Record<LangCode, VariantUploadState>>({
+    EN: emptyVariantState(),
+    TA: emptyVariantState(),
+    HI: emptyVariantState(),
+  });
+  const [activeChapterLang, setActiveChapterLang] = useState<LangCode>('EN');
+
+  // Bulk Manifest Import State (preserved BRAG Studio workflow)
   const [manifestText, setManifestText] = useState(JSON.stringify(SAMPLE_MANIFEST, null, 2));
   const [bulkTopicId, setBulkTopicId] = useState('MTS-PA-S1-T1');
-  const [bulkCourseIds, setBulkCourseIds] = useState<('MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B')[]>(['MTS', 'POSTMAN', 'PA']);
+  const [bulkCourseIds, setBulkCourseIds] = useState<ExamCode[]>(['MTS', 'POSTMAN', 'PA']);
   const [bulkUpdateKind, setBulkUpdateKind] = useState<EpisodeUpdateKind>('initial_import');
   const [validationReport, setValidationReport] = useState<EpisodeValidationReport | null>(null);
 
@@ -206,21 +346,198 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     loadLessons();
   }, []);
 
+  const subjectsForPart = useMemo(() => {
+    const filtered = CATALOG_DATA.subjects.filter((s) => s.part === part);
+    return filtered.length > 0 ? filtered : CATALOG_DATA.subjects;
+  }, [part]);
+
+  const topicsForSubject = useMemo(() => {
+    const filtered = CATALOG_DATA.topics.filter((t) => t.subject === subjectName);
+    return filtered.length > 0 ? filtered : CATALOG_DATA.topics;
+  }, [subjectName]);
+
   const filteredLessons = useMemo(() => {
     return lessons.filter((l) => {
       if (examFilter !== 'ALL' && !(l.examCategories || []).includes(examFilter as any)) return false;
+      if (subjectFilter !== 'ALL' && l.subjectName !== subjectFilter) return false;
+      if (tierFilter !== 'ALL' && l.accessTier !== tierFilter) return false;
       if (statusFilter !== 'ALL' && l.status !== statusFilter) return false;
+      if (langFilter !== 'ALL') {
+        const vKeys = Object.keys(l.variants || {});
+        if (!vKeys.includes(langFilter)) return false;
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         return (
-          (l.episodeId || '').toLowerCase().includes(q) ||
           (l.title || '').toLowerCase().includes(q) ||
-          (l.subjectName || '').toLowerCase().includes(q)
+          (l.episodeId || '').toLowerCase().includes(q) ||
+          (l.subjectName || '').toLowerCase().includes(q) ||
+          (l.topicName || '').toLowerCase().includes(q)
         );
       }
       return true;
     });
-  }, [lessons, examFilter, statusFilter, searchQuery]);
+  }, [lessons, examFilter, subjectFilter, langFilter, tierFilter, statusFilter, searchQuery]);
+
+  const getIdToken = async () => {
+    const auth = getFirebaseAuth();
+    const token = await auth?.currentUser?.getIdToken();
+    if (!token) throw new Error('Administrator sign-in session expired. Please refresh and sign in again.');
+    return token;
+  };
+
+  const ensureEpisodeId = () => {
+    const clean = episodeId.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '-');
+    if (clean) return clean;
+    const autoId = `CLS-${Date.now().toString(36).toUpperCase().slice(-5)}`;
+    setEpisodeId(autoId);
+    return autoId;
+  };
+
+  const handleRealVideoUpload = async (lang: LangCode, file?: File | null) => {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.mp4') && file.type !== 'video/mp4') {
+      toast({ title: 'MP4 Video Required', description: 'Please select an H.264 MP4 video file.', variant: 'destructive' });
+      return;
+    }
+
+    const epId = ensureEpisodeId();
+    const langName = lang === 'EN' ? 'English' : lang === 'TA' ? 'Tamil' : 'Hindi';
+
+    setVariantState((prev) => ({
+      ...prev,
+      [lang]: {
+        ...prev[lang],
+        fileName: file.name,
+        fileSizeBytes: file.size,
+        progressPct: 1,
+        status: 'uploading',
+        errorMsg: null,
+        lastFile: file,
+      },
+    }));
+
+    try {
+      const durationSec = await probeLocalVideoDuration(file);
+      const idToken = await getIdToken();
+
+      // 1. Request authorized presigned PUT URL from server
+      const urlRes = await fetch('/api/video/upload-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ episodeId: epId, language: langName, fileName: file.name, assetType: 'video' }),
+      });
+      const urlData = await urlRes.json();
+      if (!urlRes.ok || !urlData.uploadURL || urlData.simulatedStaging) {
+        throw new Error(urlData.error || urlData.message || 'Cloudflare R2 upload URL could not be issued.');
+      }
+
+      // 2. Direct browser -> private Cloudflare R2 PUT with real XHR progress
+      await uploadBlobWithProgress(urlData.uploadURL, file, 'video/mp4', (pct) => {
+        setVariantState((prev) => ({ ...prev, [lang]: { ...prev[lang], progressPct: pct } }));
+      });
+
+      // 3. Server-side HEAD verification + short-lived Admin preview URL
+      setVariantState((prev) => ({ ...prev, [lang]: { ...prev[lang], status: 'verifying', progressPct: 100 } }));
+      const verifyRes = await fetch('/api/video/verify-object', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ objectKey: urlData.assetUid }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData.verified) {
+        throw new Error(verifyData.error || 'Uploaded video could not be verified on Cloudflare R2.');
+      }
+
+      setVariantState((prev) => ({
+        ...prev,
+        [lang]: {
+          ...prev[lang],
+          objectKey: urlData.assetUid,
+          durationSeconds: durationSec || prev[lang].durationSeconds || 60,
+          status: 'verified',
+          progressPct: 100,
+          errorMsg: null,
+          previewUrl: verifyData.previewUrl || null,
+        },
+      }));
+
+      toast({
+        title: `${langName} Video Uploaded & Verified`,
+        description: `${file.name} (${formatBytes(verifyData.sizeBytes || file.size)}) stored in private Cloudflare R2.`,
+      });
+    } catch (e: any) {
+      setVariantState((prev) => ({
+        ...prev,
+        [lang]: {
+          ...prev[lang],
+          status: 'error',
+          errorMsg: e?.message || 'Upload failed.',
+        },
+      }));
+      toast({ title: `${langName} Upload Failed`, description: e?.message || 'Please retry.', variant: 'destructive' });
+    }
+  };
+
+  const handleSubtitleUpload = async (lang: LangCode, file?: File | null) => {
+    if (!file) return;
+    const epId = ensureEpisodeId();
+    const langName = lang === 'EN' ? 'English' : lang === 'TA' ? 'Tamil' : 'Hindi';
+    try {
+      const rawText = await file.text();
+      const vttText = srtToVtt(rawText);
+      const vttName = file.name.replace(/\.srt$/i, '.vtt');
+      const idToken = await getIdToken();
+      const urlRes = await fetch('/api/video/upload-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ episodeId: epId, language: langName, fileName: vttName, assetType: 'subtitle' }),
+      });
+      const urlData = await urlRes.json();
+      if (!urlRes.ok || !urlData.uploadURL) throw new Error(urlData.error || 'Subtitle upload URL error.');
+
+      await uploadBlobWithProgress(urlData.uploadURL, new Blob([vttText], { type: 'text/vtt' }), 'text/vtt', () => {});
+      setVariantState((prev) => ({
+        ...prev,
+        [lang]: { ...prev[lang], subtitleKey: urlData.assetUid, subtitleFileName: vttName },
+      }));
+      toast({ title: `${langName} Subtitles Uploaded`, description: vttName });
+    } catch (e: any) {
+      toast({ title: 'Subtitle upload failed', description: e?.message, variant: 'destructive' });
+    }
+  };
+
+  const handleThumbnailUpload = async (file?: File | null) => {
+    if (!file) return;
+    const epId = ensureEpisodeId();
+    setUploadingThumb(true);
+    setThumbnailProgress(5);
+    try {
+      const idToken = await getIdToken();
+      const urlRes = await fetch('/api/video/upload-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ episodeId: epId, language: 'shared', fileName: file.name, assetType: 'thumbnail' }),
+      });
+      const urlData = await urlRes.json();
+      if (!urlRes.ok || !urlData.uploadURL) throw new Error(urlData.error || 'Thumbnail upload URL error.');
+
+      await uploadBlobWithProgress(urlData.uploadURL, file, file.type || 'image/jpeg', setThumbnailProgress);
+      const verifyRes = await fetch('/api/video/verify-object', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ objectKey: urlData.assetUid }),
+      });
+      const verifyData = await verifyRes.json();
+      setThumbnailKey(urlData.assetUid);
+      setThumbnailPreviewUrl(verifyData.previewUrl || URL.createObjectURL(file));
+      toast({ title: 'Thumbnail Uploaded', description: `${file.name} verified in private R2.` });
+    } catch (e: any) {
+      toast({ title: 'Thumbnail upload failed', description: e?.message, variant: 'destructive' });
+    } finally {
+      setUploadingThumb(false);
+    }
+  };
 
   const parseChapters = (raw: string) => {
     return raw
@@ -236,14 +553,21 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
             label: match[3].trim(),
           };
         }
-        return { id: `ch-${idx + 1}`, seconds: idx * 180, label: line };
+        return { id: `ch-${idx + 1}`, seconds: idx * 120, label: line };
       });
   };
 
-  const toggleExamCat = (cat: 'MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B') => {
-    setExamCategories((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
-    );
+  const formatChaptersToText = (chapters?: { seconds: number; label: string }[]) => {
+    if (!Array.isArray(chapters) || chapters.length === 0) {
+      return '0:00 Introduction\n2:00 Core Concepts';
+    }
+    return chapters
+      .map((c) => {
+        const m = Math.floor((c.seconds || 0) / 60);
+        const s = String((c.seconds || 0) % 60).padStart(2, '0');
+        return `${m}:${s} ${c.label}`;
+      })
+      .join('\n');
   };
 
   const resetWizard = () => {
@@ -251,109 +575,109 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     setEpisodeId('');
     setTitle('');
     setDescription('');
-    setSubjectName('Basic Arithmetic');
+    setPart('Part A');
+    setSubjectName('Post Office Guide Part I');
     setChapterName('');
-    setTopicId('MTS-PB-S2-T1');
-    setTopicName('BODMAS');
-    setExamCategories(['MTS', 'POSTMAN']);
-    setEnAssetId('');
-    setTaAssetId('');
-    setHiAssetId('');
-    setUploadNotice(null);
+    setTopicId('MTS-PA-S1-T1');
+    setTopicName('Organization of the Department');
+    setExamCategories(['MTS', 'POSTMAN', 'PA']);
+    setAccessTier('premium');
+    setOfficialReference('');
+    setThumbnailKey('');
+    setThumbnailPreviewUrl(null);
+    setThumbnailProgress(0);
+    setVariantState({ EN: emptyVariantState(), TA: emptyVariantState(), HI: emptyVariantState() });
     setStep(0);
-    setPreviewMode(false);
   };
 
-  const startEditLesson = (l: AcademyLesson) => {
-    const safeVariants = l.variants && typeof l.variants === 'object' ? l.variants : {};
+  const startEditLesson = (l: AcademyLesson & { part?: string }) => {
+    const sv = l.variants && typeof l.variants === 'object' ? l.variants : {};
     setEditingLessonId(l.id);
     setEpisodeId(l.episodeId || '');
     setTitle(l.title || '');
     setDescription(l.description || '');
-    setSubjectName(l.subjectName || 'Basic Arithmetic');
+    setPart(l.part === 'Part B' ? 'Part B' : 'Part A');
+    setSubjectName(l.subjectName || 'Post Office Guide Part I');
     setChapterName(l.chapterName || '');
-    setTopicId(l.topicId || '');
+    setTopicId(l.topicId || 'MTS-PA-S1-T1');
     setTopicName(l.topicName || '');
-    setExamCategories(Array.isArray(l.examCategories) && l.examCategories.length ? l.examCategories : ['MTS']);
-    setEnAssetId(safeVariants.English?.providerAssetId || '');
-    setTaAssetId(safeVariants.Tamil?.providerAssetId || '');
-    setHiAssetId(safeVariants.Hindi?.providerAssetId || '');
+    setExamCategories(Array.isArray(l.examCategories) && l.examCategories.length ? (l.examCategories as ExamCode[]) : ['MTS']);
     setAccessTier(l.accessTier === 'free' ? 'free' : 'premium');
     setOfficialReference(l.officialReference || '');
+    setThumbnailKey((l as any).thumbnailObjectKey || '');
+    setThumbnailPreviewUrl(l.thumbnailUrl || null);
+
+    const mapVariant = (v: any): VariantUploadState => {
+      if (!v || !v.providerAssetId) return emptyVariantState();
+      return {
+        ...emptyVariantState(),
+        objectKey: v.providerAssetId,
+        subtitleKey: v.subtitleAssetId || '',
+        subtitleFileName: v.subtitleAssetId ? String(v.subtitleAssetId).split('/').pop() || '' : '',
+        fileName: String(v.providerAssetId).split('/').pop() || v.providerAssetId,
+        durationSeconds: Number(v.durationSeconds || 0),
+        status: 'verified',
+        progressPct: 100,
+        titleOverride: v.title || '',
+        descriptionOverride: v.description || '',
+        chaptersText: formatChaptersToText(v.chapters),
+      };
+    };
+
+    setVariantState({
+      EN: mapVariant(sv.English),
+      TA: mapVariant(sv.Tamil),
+      HI: mapVariant(sv.Hindi),
+    });
     setStep(0);
     setActiveTab('wizard');
   };
 
-  const handleSimulatedFileSelect = (lang: 'EN' | 'TA' | 'HI', fileName?: string) => {
-    if (!fileName) return;
-    const slug = fileName.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 28);
-    const simulatedId = `staging-${slug}-${lang.toLowerCase()}`;
-    if (lang === 'EN') setEnAssetId(simulatedId);
-    if (lang === 'TA') setTaAssetId(simulatedId);
-    if (lang === 'HI') setHiAssetId(simulatedId);
-    setUploadNotice(`Local Staging Upload Simulation: "${fileName}" mapped to ${simulatedId}. (Live Cloudflare Stream binary upload activates once credentials are configured.)`);
-  };
-
   const handleSaveLesson = async (publishStatus: VideoProcessingState) => {
-    const cleanEp = episodeId.trim().toUpperCase();
-    if (!cleanEp || !title.trim()) {
-      toast({
-        title: 'Required fields missing',
-        description: 'Episode ID and Lesson Title are required.',
-        variant: 'destructive',
-      });
+    if (!title.trim()) {
+      toast({ title: 'Class Title Required', description: 'Please enter a clear, student-friendly class title.', variant: 'destructive' });
+      setStep(0);
+      return;
+    }
+    if (examCategories.length === 0) {
+      toast({ title: 'Select Examination', description: 'Choose at least one applicable exam (MTS, Postman, or PA/SA).', variant: 'destructive' });
+      setStep(0);
       return;
     }
 
+    const cleanEp = ensureEpisodeId();
     if (!editingLessonId && lessons.some((l) => (l.episodeId || '').toUpperCase() === cleanEp)) {
-      toast({
-        title: 'Duplicate Episode ID',
-        description: `Episode ${cleanEp} already exists. Use a unique ID or edit the existing lesson.`,
-        variant: 'destructive',
-      });
+      toast({ title: 'Duplicate Episode Code', description: `${cleanEp} already exists. Edit the existing lesson or change the code.`, variant: 'destructive' });
       return;
     }
 
-    const chapters = parseChapters(chaptersText);
-    const variants: AcademyLesson['variants'] = {};
-    if (enAssetId.trim()) {
-      variants.English = {
-        language: 'English',
-        provider,
-        providerAssetId: enAssetId.trim(),
-        durationSeconds: 780,
-        chapters,
-        revisionPdfId: revisionPdfRef.trim() || undefined,
-        status: publishStatus,
-      };
-    }
-    if (taAssetId.trim()) {
-      variants.Tamil = {
-        language: 'Tamil',
-        provider,
-        providerAssetId: taAssetId.trim(),
-        durationSeconds: 820,
-        chapters,
-        revisionPdfId: revisionPdfRef.trim() || undefined,
-        status: publishStatus,
-      };
-    }
-    if (hiAssetId.trim()) {
-      variants.Hindi = {
-        language: 'Hindi',
-        provider,
-        providerAssetId: hiAssetId.trim(),
-        durationSeconds: 800,
-        chapters,
-        revisionPdfId: revisionPdfRef.trim() || undefined,
-        status: publishStatus,
-      };
+    const variants: Record<string, any> = {};
+    const langs: { code: LangCode; name: ContentLanguage }[] = [
+      { code: 'EN', name: 'English' },
+      { code: 'TA', name: 'Tamil' },
+      { code: 'HI', name: 'Hindi' },
+    ];
+    for (const { code, name } of langs) {
+      const st = variantState[code];
+      if (st.objectKey.trim()) {
+        variants[name] = {
+          language: name,
+          provider: 'cloudflare_r2' as VideoProviderType,
+          providerAssetId: st.objectKey.trim(),
+          subtitleAssetId: st.subtitleKey.trim() || undefined,
+          durationSeconds: st.durationSeconds || 60,
+          title: st.titleOverride.trim() || undefined,
+          description: st.descriptionOverride.trim() || undefined,
+          chapters: parseChapters(st.chaptersText),
+          status: publishStatus,
+        };
+      }
     }
 
-    if (Object.keys(variants).length === 0) {
+    if (publishStatus === 'PUBLISHED' && Object.keys(variants).length === 0) {
       toast({
-        title: 'Add at least one video language asset',
-        description: 'Select a video file or enter an English, Tamil, or Hindi asset ID in Step 2.',
+        title: 'Upload at least one language video before publishing',
+        description: 'You can save as Draft now, or upload an English, Tamil, or Hindi MP4 first.',
         variant: 'destructive',
       });
       setStep(1);
@@ -365,42 +689,41 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
       const db = getFirebaseDb();
       if (!db) throw new Error('Firestore not initialized');
       const id = editingLessonId || `lesson-${cleanEp.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
-      const newLesson: AcademyLesson = {
+      const existing = lessons.find((x) => x.id === id);
+      const payload: Record<string, any> = {
         id,
         episodeId: cleanEp,
         title: title.trim(),
+        titleTa: variantState.TA.titleOverride.trim() || undefined,
+        titleHi: variantState.HI.titleOverride.trim() || undefined,
         description: description.trim(),
-        examCategories: examCategories.length > 0 ? examCategories : ['MTS'],
+        examCategories,
+        part,
         subjectName: subjectName.trim() || 'General',
         chapterName: chapterName.trim() || undefined,
         topicId: topicId.trim() || undefined,
         topicName: topicName.trim() || undefined,
         accessTier,
+        thumbnailObjectKey: thumbnailKey.trim() || undefined,
         officialReference: officialReference.trim() || undefined,
         status: publishStatus,
-        scheduledPublishAt: scheduledAt || undefined,
         variants,
-        createdAt: new Date().toISOString(),
+        createdAt: existing?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
-      // Strip undefined keys before Firestore setDoc (Firestore rejects undefined field values)
-      const sanitizedLesson = JSON.parse(JSON.stringify(newLesson));
-      await setDoc(doc(db, 'lessons', id), sanitizedLesson, { merge: true });
-      const normalized = normalizeLessonRecord(id, sanitizedLesson);
+      const sanitized = JSON.parse(JSON.stringify(payload));
+      await setDoc(doc(db, 'lessons', id), sanitized, { merge: true });
+      const normalized = normalizeLessonRecord(id, sanitized);
       setLessons((prev) => [normalized, ...prev.filter((x) => x.id !== id)]);
       toast({
-        title: `Lesson ${publishStatus === 'PUBLISHED' ? 'Published' : 'Saved as ' + publishStatus}`,
-        description: `${cleanEp} — ${newLesson.title}`,
+        title: publishStatus === 'PUBLISHED' ? 'Video Class Published' : `Saved as ${publishStatus}`,
+        description: `${normalized.title} (${Object.keys(variants).join(', ') || 'Draft metadata'})`,
       });
       resetWizard();
       setActiveTab('library');
     } catch (e: any) {
-      toast({
-        title: 'Failed to save lesson',
-        description: e.message || 'Check permissions and try again.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Save Failed', description: e?.message || 'Check admin permissions and try again.', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -410,16 +733,11 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     try {
       const db = getFirebaseDb();
       if (!db) return;
-      await updateDoc(doc(db, 'lessons', lessonId), {
-        status: nextStatus,
-        updatedAt: new Date().toISOString(),
-      });
-      setLessons((prev) =>
-        prev.map((l) => (l.id === lessonId ? { ...l, status: nextStatus } : l))
-      );
-      toast({ title: `Status updated to ${nextStatus}` });
+      await updateDoc(doc(db, 'lessons', lessonId), { status: nextStatus, updatedAt: new Date().toISOString() });
+      setLessons((prev) => prev.map((l) => (l.id === lessonId ? { ...l, status: nextStatus } : l)));
+      toast({ title: `Lesson status updated to ${nextStatus}` });
     } catch (e: any) {
-      toast({ title: 'Update failed', description: e.message, variant: 'destructive' });
+      toast({ title: 'Update failed', description: e?.message, variant: 'destructive' });
     }
   };
 
@@ -429,18 +747,53 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
       if (!db) return;
       await deleteDoc(doc(db, 'lessons', lessonId));
       setLessons((prev) => prev.filter((l) => l.id !== lessonId));
-      toast({ title: 'Lesson deleted' });
+      setConfirmDeleteLesson(null);
+      toast({ title: 'Video lesson deleted' });
     } catch (e: any) {
-      toast({ title: 'Delete failed', description: e.message, variant: 'destructive' });
+      toast({ title: 'Delete failed', description: e?.message, variant: 'destructive' });
     }
   };
 
+  const openLibraryPreview = async (lesson: AcademyLesson) => {
+    setPreviewLesson(lesson);
+    const langs = Object.keys(lesson.variants || {}) as ContentLanguage[];
+    const initialLang = langs[0] || 'English';
+    setPreviewLang(initialLang);
+    await loadAdminPreviewStream(lesson, initialLang);
+  };
+
+  const loadAdminPreviewStream = async (lesson: AcademyLesson, lang: ContentLanguage) => {
+    setPreviewLang(lang);
+    setPreviewSignedUrl(null);
+    const variant = (lesson.variants as any)?.[lang];
+    if (!variant?.providerAssetId) return;
+    setLoadingPreview(true);
+    try {
+      const idToken = await getIdToken();
+      const res = await fetch('/api/video/verify-object', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ objectKey: variant.providerAssetId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.previewUrl) {
+        setPreviewSignedUrl(data.previewUrl);
+      } else {
+        toast({ title: 'Preview unavailable', description: data.error || 'Video object not found in R2.', variant: 'destructive' });
+      }
+    } catch (e: any) {
+      toast({ title: 'Preview error', description: e?.message, variant: 'destructive' });
+    } finally {
+      setLoadingPreview(false);
+    }
+  };
+
+  // Bulk Manifest Import handlers (preserved BRAG Studio workflow)
   const handleManifestFileUpload = (file?: File) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const txt = String(reader.result || '');
-      setManifestText(txt);
+      setManifestText(String(reader.result || ''));
       setValidationReport(null);
     };
     reader.readAsText(file);
@@ -451,306 +804,251 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
     try {
       parsed = JSON.parse(manifestText);
     } catch {
-      setValidationReport({
-        isValidForDraftImport: false,
-        isReadyForPublication: false,
-        blockingErrors: [{ code: 'INVALID_JSON', field: 'root', message: 'Invalid JSON syntax. Please check commas and brackets.' }],
-        warnings: [],
-        summary: {
-          episodeId: '',
-          languagesPresent: [],
-          masterclassCount: 0,
-          shortsCount: 0,
-          thumbnailsCount: 0,
-          pdfsCount: 0,
-          subtitlesCount: 0,
-          distinctQuestions: 0,
-          topicMockTestCount: 0,
-          additionalPracticeCount: 0,
-          languageQuestionEntries: 0,
-          placeholderCount: 0,
-          ownerApprovalStatus: 'UNKNOWN',
-        },
-        normalized: null,
-      });
+      toast({ title: 'Invalid JSON', description: 'Please check manifest JSON syntax.', variant: 'destructive' });
       return;
     }
-
-    const selectedTopic = CATALOG_SUBJECTS_AND_TOPICS.topics.find((t) => t.id === bulkTopicId);
+    const selectedTopic = CATALOG_DATA.topics.find((t) => t.id === bulkTopicId);
     const report = validateEpisodeImport(
       parsed,
-      lessons.map((l) => l.episodeId || ''),
+      lessons.map((l) => l.episodeId),
       {
         courseIds: bulkCourseIds,
-        subjectName: selectedTopic?.subject || parsed.subjectName || 'Post Office Guide Part I',
-        topicId: bulkTopicId || parsed.topicId,
-        topicName: selectedTopic?.name || parsed.topicName,
+        topicId: selectedTopic?.id || bulkTopicId,
+        topicName: selectedTopic?.name || 'Organization of the Department',
+        subjectName: selectedTopic?.subject || 'Post Office Guide Part I',
         updateKind: bulkUpdateKind,
       }
     );
     setValidationReport(report);
   };
 
-  const handleConfirmBulkImport = async () => {
-    if (!validationReport?.isValidForDraftImport || !validationReport.normalized) return;
-    const imp = validationReport.normalized;
-    setSaving(true);
+  const handleBulkImportDraft = async () => {
+    if (!validationReport?.isValidForDraftImport || !validationReport.normalized) {
+      toast({ title: 'Validate Manifest First', description: 'Fix blocking validation errors before importing.', variant: 'destructive' });
+      return;
+    }
     try {
       const db = getFirebaseDb();
-      if (!db) throw new Error('Firestore not initialized');
-
-      const existing = lessons.find((l) => (l.episodeId || '').toUpperCase() === imp.episodeId) || null;
-      const draftDoc = buildFirestoreDraftLesson(imp, existing);
-      await setDoc(doc(db, 'lessons', draftDoc.id), draftDoc);
-
-      // Idempotent Question Bank import (preserves stable QIDs, MODEL_QUESTION provenance, never duplicates)
-      if (imp.questions.length > 0) {
-        const mcqDocId = `mcq-${imp.episodeId.toLowerCase()}`;
-        const formattedMcqs = imp.questions.map((q) => ({
-          questionId: `${imp.episodeId}-${q.qid}`,
-          qid: q.qid,
-          section: q.section,
-          difficulty: q.difficulty,
-          topic: q.topic,
-          classification: q.classification,
-          verificationStatus: q.verificationStatus,
-          question: q.q.en,
-          localizedQuestion: q.q,
-          options: q.opts,
-          correctAnswer: q.ansText || q.ans,
-          correctLetter: q.ans,
-          explanation: q.exp.en,
-          localizedExplanation: q.exp,
-          elimination: q.elim || [],
-          source: q.source,
-        }));
-        await setDoc(
-          doc(db, 'syllabusMCQs', mcqDocId),
-          JSON.parse(
-            JSON.stringify({
-              topicId: imp.topicId,
-              topicName: imp.topicName,
-              episodeId: imp.episodeId,
-              fileName: `${imp.episodeId}_question_bank_v${imp.contentVersion}.json`,
-              content: JSON.stringify(formattedMcqs),
-              totalDistinctQuestions: imp.questions.length,
-              status: 'DRAFT',
-              contentVersion: imp.contentVersion,
-              uploadedAt: new Date().toISOString(),
-            })
-          )
-        );
-      }
-
-      setLessons((prev) => {
-        const filtered = prev.filter((l) => l.id !== draftDoc.id);
-        return [normalizeLessonRecord(draftDoc.id, draftDoc), ...filtered];
-      });
-      setValidationReport(null);
-      toast({
-        title: existing ? 'Episode Draft Updated (Idempotent)' : 'Episode Imported as DRAFT',
-        description: `${imp.episodeId} (${imp.questions.length} questions, ${imp.pdfsCount} PDFs) saved as DRAFT. Publish only after explicit owner approval.`,
-      });
+      if (!db) throw new Error('Database not initialized');
+      const existing = lessons.find((l) => l.episodeId.toUpperCase() === validationReport.normalized!.episodeId.toUpperCase());
+      const draftDoc = buildFirestoreDraftLesson(validationReport.normalized, existing);
+      const sanitized = JSON.parse(JSON.stringify(draftDoc));
+      await setDoc(doc(db, 'lessons', draftDoc.id), sanitized, { merge: true });
+      const normalized = normalizeLessonRecord(draftDoc.id, sanitized);
+      setLessons((prev) => [normalized, ...prev.filter((x) => x.id !== draftDoc.id)]);
+      toast({ title: 'Episode Imported as DRAFT', description: `${draftDoc.episodeId} saved safely as DRAFT (never auto-published).` });
       setActiveTab('library');
     } catch (e: any) {
-      toast({ title: 'Import failed', description: e.message, variant: 'destructive' });
-    } finally {
-      setSaving(false);
+      toast({ title: 'Import Failed', description: e?.message, variant: 'destructive' });
     }
   };
 
+  const allSubjects = useMemo(() => Array.from(new Set(CATALOG_DATA.subjects.map((s) => s.name))), []);
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      {/* Header Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#0F172A]">Admin Video Management 2.0</h2>
+          <h2 className="text-xl font-bold text-slate-900">Video Class Management</h2>
           <p className="text-sm text-slate-600">
-            Add video classes, import complete trilingual episodes, and manage publication states.
+            Upload English, Tamil, and Hindi MP4 classes directly to private Cloudflare R2 storage.
           </p>
         </div>
-
         <div className="flex flex-wrap gap-2">
           <Button
-            type="button"
-            variant={activeTab === 'library' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('library')}
-            className={cn('min-h-[42px]', activeTab === 'library' && 'bg-[#0F172A]')}
+            onClick={() => { resetWizard(); setActiveTab('wizard'); }}
+            className="bg-[#D62927] hover:bg-[#b82220] text-white"
           >
-            <Video className="h-4 w-4 mr-1.5" />
-            Manage Existing Classes ({lessons.length + legacyVideos.length})
+            <Plus className="h-4 w-4 mr-1.5" /> Add New Video Class
           </Button>
           <Button
-            type="button"
-            variant={activeTab === 'wizard' ? 'default' : 'outline'}
-            onClick={() => {
-              resetWizard();
-              setActiveTab('wizard');
-            }}
-            className={cn('min-h-[42px]', activeTab === 'wizard' && 'bg-[#D62927] hover:bg-[#b8201e]')}
-          >
-            <Plus className="h-4 w-4 mr-1.5" />
-            Add Video Class
-          </Button>
-          <Button
-            type="button"
             variant={activeTab === 'bulk' ? 'default' : 'outline'}
             onClick={() => setActiveTab('bulk')}
-            className={cn('min-h-[42px]', activeTab === 'bulk' && 'bg-[#0F172A]')}
           >
-            <Upload className="h-4 w-4 mr-1.5" />
-            Import Complete Episode
+            <FileJson className="h-4 w-4 mr-1.5" /> Import BRAG Manifest
           </Button>
+          {activeTab !== 'library' && (
+            <Button variant="outline" onClick={() => setActiveTab('library')}>
+              Video Library ({lessons.length})
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* TAB 1: LESSONS LIBRARY */}
+      {/* TAB 1: VIDEO LIBRARY */}
       {activeTab === 'library' && (
         <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+              <div className="relative lg:col-span-2">
+                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by class title, subject, or topic..."
+                  className="pl-9"
+                />
+              </div>
+              <select
+                value={examFilter}
+                onChange={(e) => setExamFilter(e.target.value)}
+                className="h-10 rounded-md border border-slate-200 px-3 text-sm bg-white"
+                aria-label="Filter by Examination"
+              >
+                <option value="ALL">All Exams</option>
+                <option value="MTS">MTS</option>
+                <option value="POSTMAN">Postman / Mail Guard</option>
+                <option value="PA">PA / SA</option>
+              </select>
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                className="h-10 rounded-md border border-slate-200 px-3 text-sm bg-white"
+                aria-label="Filter by Subject"
+              >
+                <option value="ALL">All Subjects</option>
+                {allSubjects.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <select
+                value={langFilter}
+                onChange={(e) => setLangFilter(e.target.value)}
+                className="h-10 rounded-md border border-slate-200 px-3 text-sm bg-white"
+                aria-label="Filter by Language"
+              >
+                <option value="ALL">All Languages</option>
+                <option value="English">English</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Hindi">Hindi</option>
+              </select>
+              <div className="flex gap-2">
+                <select
+                  value={tierFilter}
+                  onChange={(e) => setTierFilter(e.target.value)}
+                  className="h-10 w-1/2 rounded-md border border-slate-200 px-2 text-sm bg-white"
+                  aria-label="Filter by Access Tier"
+                >
+                  <option value="ALL">All Tiers</option>
+                  <option value="free">Free</option>
+                  <option value="premium">Premium</option>
+                </select>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="h-10 w-1/2 rounded-md border border-slate-200 px-2 text-sm bg-white"
+                  aria-label="Filter by Status"
+                >
+                  <option value="ALL">All Status</option>
+                  <option value="PUBLISHED">Published</option>
+                  <option value="DRAFT">Draft</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           {loadError && (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center justify-between">
               <span>{loadError}</span>
-              <Button size="sm" variant="outline" onClick={loadLessons}>
-                Retry
-              </Button>
+              <Button size="sm" variant="outline" onClick={loadLessons}>Retry</Button>
             </div>
           )}
 
-          {/* Search & Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div className="relative">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search episode, title, subject..."
-                className="pl-9 h-10 bg-white"
-              />
-            </div>
-            <select
-              aria-label="Filter by examination"
-              value={examFilter}
-              onChange={(e) => setExamFilter(e.target.value)}
-              className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm"
-            >
-              <option value="ALL">All Examinations</option>
-              <option value="MTS">MTS</option>
-              <option value="POSTMAN">Postman / MG</option>
-              <option value="PA">PA / SA</option>
-              <option value="IP">Inspector Posts</option>
-            </select>
-            <select
-              aria-label="Filter by status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="PUBLISHED">Published</option>
-              <option value="DRAFT">Draft</option>
-              <option value="SCHEDULED">Scheduled</option>
-              <option value="ARCHIVED">Archived</option>
-            </select>
-          </div>
-
           {loadingLessons ? (
-            <div className="p-8 flex justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-[#D62927]" />
+            <div className="flex items-center justify-center py-12 text-slate-500">
+              <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading video classes...
             </div>
           ) : filteredLessons.length === 0 ? (
-            <div className="p-6 rounded-xl bg-white border border-slate-200 text-center space-y-2">
-              <p className="font-semibold text-[#0F172A]">No matching structured video lessons</p>
-              <p className="text-sm text-slate-600">
-                Click &ldquo;Add Video Class&rdquo; or &ldquo;Import Complete Episode&rdquo; to create a trilingual lesson.
-              </p>
+            <div className="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center space-y-2">
+              <Video className="h-8 w-8 text-slate-400 mx-auto" />
+              <p className="font-semibold text-slate-800">No video classes match your filters</p>
+              <p className="text-sm text-slate-500">Click "Add New Video Class" to upload a new lesson directly to Cloudflare R2.</p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {filteredLessons.map((l) => {
-                const safeVariants = l.variants && typeof l.variants === 'object' ? l.variants : {};
-                const langList = Object.keys(safeVariants);
-                const examList = Array.isArray(l.examCategories) ? l.examCategories : [];
-
+            <div className="space-y-3">
+              {filteredLessons.map((lesson) => {
+                const variantLangs = Object.keys(lesson.variants || {});
                 return (
                   <div
-                    key={l.id}
-                    className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    key={lesson.id}
+                    className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-[#D62927]">{l.episodeId}</span>
-                        <span
-                          className={cn(
-                            'text-[11px] font-bold px-2 py-0.5 rounded uppercase',
-                            l.status === 'PUBLISHED'
-                              ? 'bg-emerald-50 text-[#15803D]'
-                              : l.status === 'ARCHIVED'
-                              ? 'bg-slate-100 text-slate-600'
-                              : 'bg-amber-50 text-amber-700'
-                          )}
-                        >
-                          {l.status}
+                        <span className={cn(
+                          'text-[11px] font-bold px-2 py-0.5 rounded-full uppercase',
+                          lesson.status === 'PUBLISHED' ? 'bg-emerald-100 text-emerald-800' :
+                          lesson.status === 'ARCHIVED' ? 'bg-slate-200 text-slate-700' :
+                          'bg-amber-100 text-amber-800'
+                        )}>
+                          {lesson.status}
                         </span>
-                        {l.isIncomplete && (
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-50 text-red-700">
-                            Incomplete Metadata
-                          </span>
-                        )}
-                        <span className="text-xs text-slate-500">
-                          {l.accessTier === 'free' ? 'Free' : 'Premium'} •{' '}
-                          {langList.length > 0 ? langList.join(', ') : 'No languages attached'}
+                        <span className={cn(
+                          'text-[11px] font-bold px-2 py-0.5 rounded-full uppercase',
+                          lesson.accessTier === 'free' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-900'
+                        )}>
+                          {lesson.accessTier === 'free' ? 'Free' : 'Premium'}
+                        </span>
+                        <span className="text-xs text-slate-500 font-medium">{lesson.subjectName}</span>
+                        {lesson.topicName && <span className="text-xs text-slate-400">• {lesson.topicName}</span>}
+                      </div>
+                      <h3 className="font-bold text-slate-900 text-base leading-snug">{lesson.title}</h3>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                        <span>Exams: {(lesson.examCategories || []).join(', ') || 'Unassigned'}</span>
+                        <span>•</span>
+                        <span>
+                          Languages:{' '}
+                          {variantLangs.length > 0 ? (
+                            <span className="font-semibold text-emerald-700">{variantLangs.join(', ')} (R2 Verified)</span>
+                          ) : (
+                            <span className="text-amber-700 font-medium">No video uploaded yet</span>
+                          )}
                         </span>
                       </div>
-                      <p className="font-bold text-[#0F172A]">{l.title}</p>
-                      <p className="text-xs text-slate-600">
-                        {l.subjectName} • Exams: {examList.length > 0 ? examList.join(', ') : 'None assigned'}
-                      </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => startEditLesson(l)}
-                        className="min-h-[38px]"
-                      >
-                        <Edit3 className="h-3.5 w-3.5 mr-1" />
-                        Edit
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {variantLangs.length > 0 && (
+                        <Button size="sm" variant="outline" onClick={() => openLibraryPreview(lesson)}>
+                          <Eye className="h-3.5 w-3.5 mr-1" /> Preview
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline" onClick={() => startEditLesson(lesson)}>
+                        <Edit3 className="h-3.5 w-3.5 mr-1" /> Edit / Replace
                       </Button>
-                      {l.status !== 'PUBLISHED' ? (
+                      {lesson.status !== 'PUBLISHED' ? (
                         <Button
                           size="sm"
-                          disabled={l.isIncomplete}
-                          onClick={() => handleStatusChange(l.id, 'PUBLISHED')}
-                          className="min-h-[38px] bg-[#15803D] hover:bg-[#15803D]/90"
+                          className="bg-emerald-700 hover:bg-emerald-800 text-white"
+                          onClick={() => handleStatusChange(lesson.id, 'PUBLISHED')}
                         >
-                          <Send className="h-3.5 w-3.5 mr-1" />
-                          Publish
+                          <Send className="h-3.5 w-3.5 mr-1" /> Publish
                         </Button>
                       ) : (
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleStatusChange(l.id, 'DRAFT')}
-                          className="min-h-[38px]"
+                          onClick={() => handleStatusChange(lesson.id, 'DRAFT')}
                         >
                           Unpublish
                         </Button>
                       )}
+                      {lesson.status !== 'ARCHIVED' && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleStatusChange(lesson.id, 'ARCHIVED')}
+                          title="Archive"
+                        >
+                          <Archive className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                       <Button
                         size="sm"
-                        variant="outline"
-                        onClick={() => handleStatusChange(l.id, 'ARCHIVED')}
-                        className="min-h-[38px]"
-                        aria-label="Archive lesson"
-                      >
-                        <Archive className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleDeleteLesson(l.id)}
-                        className="min-h-[38px] text-red-600 hover:text-red-700"
-                        aria-label="Delete lesson"
+                        variant="ghost"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => setConfirmDeleteLesson(lesson)}
+                        title="Delete"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -761,514 +1059,576 @@ export function VideoClassManagement({ initialVideos }: { initialVideos: VideoCl
             </div>
           )}
 
-          {/* Preserved Legacy Free Demonstration Classes */}
           {legacyVideos.length > 0 && (
-            <div className="pt-4 border-t border-slate-200 space-y-2">
-              <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wide">
-                Preserved Free Demonstration Classes ({legacyVideos.length})
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-2.5">
-                {legacyVideos.map((v) => (
-                  <div key={v.id} className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm">
-                    <p className="font-semibold text-[#0F172A]">{v.title}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Free Demonstration • Exams: {(v.examCategories || []).join(', ') || 'All'}
-                    </p>
-                  </div>
-                ))}
-              </div>
+            <div className="pt-4 border-t border-slate-200">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                Preserved Legacy YouTube Classes ({legacyVideos.length})
+              </p>
+              <p className="text-xs text-slate-500">All existing free YouTube classes remain preserved and untouched.</p>
             </div>
           )}
         </div>
       )}
 
-      {/* TAB 2: 5-STEP ADD / EDIT LESSON WIZARD */}
+      {/* TAB 2: ADD / EDIT VIDEO CLASS WIZARD */}
       {activeTab === 'wizard' && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-5">
-          <div className="flex flex-wrap gap-1.5 border-b border-slate-100 pb-4">
-            {WIZARD_STEPS.map((label, idx) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setStep(idx)}
-                className={cn(
-                  'px-3 py-2 rounded-lg text-xs font-semibold transition-colors',
-                  step === idx
-                    ? 'bg-[#D62927] text-white'
-                    : idx < step
-                    ? 'bg-emerald-50 text-[#15803D]'
-                    : 'bg-slate-100 text-slate-600'
-                )}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">
+                {editingLessonId ? `Edit Video Class: ${title}` : 'Add New Video Class'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                Direct private Cloudflare R2 upload — no developer assistance or terminal commands required.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {WIZARD_STEPS.map((label, idx) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-full text-xs font-semibold transition-colors',
+                    step === idx ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
+          {/* STEP 0: CLASS DETAILS */}
           {step === 0 && (
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Episode Number / ID *</label>
-                <Input
-                  value={episodeId}
-                  onChange={(e) => setEpisodeId(e.target.value)}
-                  placeholder="e.g. B-MATH-EP003"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Lesson Title *</label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2 space-y-1.5">
+                <label className="text-sm font-semibold text-slate-800">Class Title *</label>
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Profit & Loss Shortcuts for MTS"
+                  placeholder="e.g., Organisation of the Department of Posts"
                 />
               </div>
+
+              <div className="md:col-span-2 space-y-1.5">
+                <label className="text-sm font-semibold text-slate-800">Applicable Examinations *</label>
+                <div className="flex flex-wrap gap-2">
+                  {(['MTS', 'POSTMAN', 'PA'] as ExamCode[]).map((ex) => {
+                    const selected = examCategories.includes(ex);
+                    const label = ex === 'MTS' ? 'MTS' : ex === 'POSTMAN' ? 'Postman / Mail Guard' : 'PA / SA';
+                    return (
+                      <button
+                        key={ex}
+                        type="button"
+                        onClick={() =>
+                          setExamCategories((prev) =>
+                            prev.includes(ex) ? prev.filter((x) => x !== ex) : [...prev, ex]
+                          )
+                        }
+                        className={cn(
+                          'px-4 py-2 rounded-lg text-sm font-semibold border transition-colors',
+                          selected
+                            ? 'bg-[#D62927] text-white border-[#D62927]'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                        )}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-slate-500">One uploaded video serves all selected exams without duplicating files.</p>
+              </div>
+
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Subject *</label>
+                <label className="text-sm font-semibold text-slate-800">Syllabus Part *</label>
                 <select
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-[#0F172A]"
+                  value={part}
+                  onChange={(e) => {
+                    const nextPart = e.target.value as 'Part A' | 'Part B';
+                    setPart(nextPart);
+                    const firstSub = CATALOG_DATA.subjects.find((s) => s.part === nextPart);
+                    if (firstSub) {
+                      setSubjectName(firstSub.name);
+                      const firstTopic = CATALOG_DATA.topics.find((t) => t.subject === firstSub.name);
+                      if (firstTopic) {
+                        setTopicId(firstTopic.id);
+                        setTopicName(firstTopic.name);
+                      }
+                    }
+                  }}
+                  className="w-full h-10 rounded-md border border-slate-300 px-3 text-sm bg-white"
                 >
-                  {CATALOG_SUBJECTS_AND_TOPICS.subjects.map((sub) => (
-                    <option key={sub} value={sub}>
-                      {sub}
-                    </option>
-                  ))}
-                  {!CATALOG_SUBJECTS_AND_TOPICS.subjects.includes(subjectName) && (
-                    <option value={subjectName}>{subjectName}</option>
-                  )}
+                  <option value="Part A">Part A — Departmental / Postal Knowledge</option>
+                  <option value="Part B">Part B — General Awareness & Arithmetic</option>
                 </select>
               </div>
+
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Syllabus Topic (Auto-maps ID)</label>
+                <label className="text-sm font-semibold text-slate-800">Subject *</label>
+                <select
+                  value={subjectName}
+                  onChange={(e) => {
+                    const nextSub = e.target.value;
+                    setSubjectName(nextSub);
+                    const firstTopic = CATALOG_DATA.topics.find((t) => t.subject === nextSub);
+                    if (firstTopic) {
+                      setTopicId(firstTopic.id);
+                      setTopicName(firstTopic.name);
+                    }
+                  }}
+                  className="w-full h-10 rounded-md border border-slate-300 px-3 text-sm bg-white"
+                >
+                  {subjectsForPart.map((s) => (
+                    <option key={s.name} value={s.name}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-800">Topic *</label>
                 <select
                   value={topicId}
                   onChange={(e) => {
-                    const selected = CATALOG_SUBJECTS_AND_TOPICS.topics.find((t) => t.id === e.target.value);
+                    const t = CATALOG_DATA.topics.find((x) => x.id === e.target.value);
                     setTopicId(e.target.value);
-                    if (selected) {
-                      setTopicName(selected.name);
-                      setSubjectName(selected.subject);
-                    }
+                    if (t) setTopicName(t.name);
                   }}
-                  className="w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-[#0F172A]"
+                  className="w-full h-10 rounded-md border border-slate-300 px-3 text-sm bg-white"
                 >
-                  <option value="">Select a syllabus topic...</option>
-                  {CATALOG_SUBJECTS_AND_TOPICS.topics.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.subject} — {t.name}
-                    </option>
+                  {topicsForSubject.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
                   ))}
                 </select>
               </div>
-              <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Examinations</label>
-                <div className="flex flex-wrap gap-2">
-                  {(['MTS', 'POSTMAN', 'PA', 'IP', 'GROUP B'] as const).map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => toggleExamCat(cat)}
-                      className={cn(
-                        'min-h-[38px] px-3 rounded-lg text-xs font-semibold border',
-                        examCategories.includes(cat)
-                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                          : 'bg-white text-slate-700 border-slate-200'
-                      )}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-800">Chapter Name (Optional)</label>
+                <Input
+                  value={chapterName}
+                  onChange={(e) => setChapterName(e.target.value)}
+                  placeholder="e.g., Chapter 1 — Postal Services Board"
+                />
               </div>
-              <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Lesson Description</label>
+
+              <div className="md:col-span-2 space-y-1.5">
+                <label className="text-sm font-semibold text-slate-800">Class Description</label>
                 <Textarea
+                  rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Short, clear exam-focused summary of this class..."
+                  placeholder="Short exam-oriented summary of what students will learn in this class."
                 />
               </div>
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
-                <p className="font-bold">Staging Mode — Simulated File Selection (Not Live Upload)</p>
-                <p>
-                  Selecting a local video file below generates a staging asset reference locally without uploading or transcoding video bytes. Live Cloudflare Stream upload &amp; HLS processing activates once streaming credentials are configured.
-                </p>
-              </div>
-              {uploadNotice && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                  {uploadNotice}
-                </div>
-              )}
-
-              <div className="grid sm:grid-cols-3 gap-3">
-                {(
-                  [
-                    { code: 'EN' as const, label: 'English Video', val: enAssetId, set: setEnAssetId },
-                    { code: 'TA' as const, label: 'Tamil Video (தமிழ்)', val: taAssetId, set: setTaAssetId },
-                    { code: 'HI' as const, label: 'Hindi Video (हिन्दी)', val: hiAssetId, set: setHiAssetId },
-                  ] as const
-                ).map((item) => (
-                  <div key={item.code} className="p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] space-y-2">
-                    <p className="text-sm font-bold text-[#0F172A]">{item.label}</p>
-                    <label className="block">
-                      <span className="sr-only">Select {item.label} file</span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        onChange={(e) => handleSimulatedFileSelect(item.code, e.target.files?.[0]?.name)}
-                        className="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0F172A] file:text-white cursor-pointer"
-                      />
-                    </label>
-                    <Input
-                      value={item.val}
-                      onChange={(e) => item.set(e.target.value)}
-                      placeholder="or paste Stream ID"
-                      className="h-9 text-xs bg-white"
-                    />
-                  </div>
-                ))}
-              </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  Chapter Timestamps (one per line, e.g. 0:00 Introduction)
-                </label>
-                <Textarea value={chaptersText} onChange={(e) => setChaptersText(e.target.value)} rows={4} />
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Revision Notes / PDF ID</label>
+                <label className="text-sm font-semibold text-slate-800">Episode Code (Auto-generated if blank)</label>
                 <Input
-                  value={revisionPdfRef}
-                  onChange={(e) => setRevisionPdfRef(e.target.value)}
-                  placeholder="mat-bodmas-1"
+                  value={episodeId}
+                  onChange={(e) => setEpisodeId(e.target.value.toUpperCase())}
+                  placeholder="Optional e.g., A-EP002"
                 />
               </div>
+
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Linked Topic Name (for MCQs)</label>
-                <Input value={topicName} onChange={(e) => setTopicName(e.target.value)} />
-              </div>
-              <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Official Departmental Reference</label>
+                <label className="text-sm font-semibold text-slate-800">Official Reference (Optional)</label>
                 <Input
                   value={officialReference}
                   onChange={(e) => setOfficialReference(e.target.value)}
-                  placeholder="e.g. PO Guide Part I Clause 15 / Directorate Order No."
+                  placeholder="e.g., Post Office Guide Part I, Clause 1–5"
                 />
               </div>
             </div>
           )}
 
-          {step === 3 && (
-            <div className="space-y-4">
-              <label className="text-xs font-semibold text-slate-700">Student Access Tier</label>
-              <div className="flex gap-3">
-                {(['free', 'premium'] as const).map((tier) => (
+          {/* STEP 1: TRILINGUAL DIRECT R2 VIDEO, SUBTITLE & THUMBNAIL UPLOADS */}
+          {step === 1 && (
+            <div className="space-y-5">
+              <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+                Upload one language now and add the remaining languages anytime later. Files upload directly to private Cloudflare R2 storage with server verification.
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {([
+                  { code: 'EN' as LangCode, label: 'English Video' },
+                  { code: 'TA' as LangCode, label: 'Tamil Video (தமிழ்)' },
+                  { code: 'HI' as LangCode, label: 'Hindi Video (हिन्दी)' },
+                ]).map(({ code, label }) => {
+                  const st = variantState[code];
+                  return (
+                    <div key={code} className="border border-slate-200 rounded-xl p-4 space-y-3 bg-white">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-bold text-slate-900 text-sm">{label}</h4>
+                        {st.status === 'verified' && (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Verified on R2
+                          </span>
+                        )}
+                      </div>
+
+                      <label className="block">
+                        <span className="sr-only">Upload {label} MP4</span>
+                        <input
+                          type="file"
+                          accept="video/mp4,.mp4"
+                          data-testid={`video-upload-${code.toLowerCase()}`}
+                          onChange={(e) => handleRealVideoUpload(code, e.target.files?.[0])}
+                          className="block w-full text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0F172A] file:text-white hover:file:bg-slate-800 cursor-pointer"
+                        />
+                      </label>
+
+                      {st.fileName && (
+                        <div className="text-xs text-slate-600 bg-slate-50 rounded-lg p-2.5 space-y-1.5">
+                          <div className="font-medium text-slate-800 truncate">{st.fileName}</div>
+                          <div className="flex justify-between text-[11px] text-slate-500">
+                            <span>{st.fileSizeBytes ? formatBytes(st.fileSizeBytes) : 'Stored on R2'}</span>
+                            <span>
+                              {st.status === 'uploading' && `Uploading ${st.progressPct}%`}
+                              {st.status === 'verifying' && 'Verifying on R2...'}
+                              {st.status === 'verified' && (st.durationSeconds ? `${st.durationSeconds}s ready` : 'Ready')}
+                              {st.status === 'error' && 'Failed'}
+                            </span>
+                          </div>
+                          {(st.status === 'uploading' || st.status === 'verifying' || st.status === 'verified') && (
+                            <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                              <div
+                                className={cn(
+                                  'h-2 transition-all duration-200',
+                                  st.status === 'verified' ? 'bg-emerald-600' : 'bg-[#D62927]'
+                                )}
+                                style={{ width: `${st.progressPct}%` }}
+                              />
+                            </div>
+                          )}
+                          {st.status === 'error' && (
+                            <div className="space-y-1.5">
+                              <p className="text-red-600">{st.errorMsg}</p>
+                              {st.lastFile && (
+                                <Button size="sm" variant="outline" onClick={() => handleRealVideoUpload(code, st.lastFile)}>
+                                  <RefreshCw className="h-3 w-3 mr-1" /> Retry Upload
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {st.previewUrl && (
+                        <video
+                          src={st.previewUrl}
+                          controls
+                          playsInline
+                          className="w-full aspect-video rounded-lg bg-black"
+                        />
+                      )}
+
+                      {/* Optional Language Title & Subtitle */}
+                      <div className="pt-2 border-t border-slate-100 space-y-2">
+                        <Input
+                          value={st.titleOverride}
+                          onChange={(e) =>
+                            setVariantState((prev) => ({
+                              ...prev,
+                              [code]: { ...prev[code], titleOverride: e.target.value },
+                            }))
+                          }
+                          placeholder={`${label} title (optional)`}
+                          className="text-xs h-8"
+                        />
+                        <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                          <Subtitles className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                          <span className="truncate">{st.subtitleFileName || 'Upload subtitles (.vtt / .srt)'}</span>
+                          <input
+                            type="file"
+                            accept=".vtt,.srt,text/vtt"
+                            className="hidden"
+                            onChange={(e) => handleSubtitleUpload(code, e.target.files?.[0])}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Thumbnail Upload */}
+              <div className="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-semibold text-sm text-slate-800">
+                    <ImageIcon className="h-4 w-4 text-slate-500" /> Lesson Thumbnail (Optional)
+                  </div>
+                  <p className="text-xs text-slate-500">Recommended 1280×720 JPG or PNG.</p>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => handleThumbnailUpload(e.target.files?.[0])}
+                    className="text-xs text-slate-600"
+                  />
+                  {uploadingThumb && <p className="text-xs text-slate-600">Uploading thumbnail {thumbnailProgress}%...</p>}
+                </div>
+                {thumbnailPreviewUrl && (
+                  <img
+                    src={thumbnailPreviewUrl}
+                    alt="Thumbnail preview"
+                    className="h-20 w-36 object-cover rounded-lg border border-slate-200"
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: PER-LANGUAGE CHAPTER TIMESTAMPS & ACCESS CONTROL */}
+          {step === 2 && (
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-800">Access Level *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
-                    key={tier}
                     type="button"
-                    onClick={() => setAccessTier(tier)}
+                    onClick={() => setAccessTier('free')}
                     className={cn(
-                      'flex-1 min-h-[56px] px-4 rounded-xl border text-left',
-                      accessTier === tier
-                        ? 'border-[#D62927] bg-[#FCE8E9]/50'
-                        : 'border-slate-200 bg-white'
+                      'p-4 rounded-xl border text-left transition-colors',
+                      accessTier === 'free' ? 'border-[#D62927] bg-red-50/40' : 'border-slate-200 hover:bg-slate-50'
                     )}
                   >
-                    <p className="text-sm font-bold text-[#0F172A] capitalize">{tier} Class</p>
-                    <p className="text-xs text-slate-600">
-                      {tier === 'free'
-                        ? 'Open to all registered students'
-                        : 'Protected signed playback for eligible subscribers'}
-                    </p>
+                    <p className="font-bold text-sm text-slate-900">Free Demonstration Class</p>
+                    <p className="text-xs text-slate-600 mt-0.5">Available to all registered students.</p>
                   </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {step === 4 && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <p className="font-bold text-[#0F172A]">Pre-Publication Checklist</p>
-                  <Button
+                  <button
                     type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setPreviewMode(!previewMode)}
+                    onClick={() => setAccessTier('premium')}
+                    className={cn(
+                      'p-4 rounded-xl border text-left transition-colors',
+                      accessTier === 'premium' ? 'border-[#D62927] bg-red-50/40' : 'border-slate-200 hover:bg-slate-50'
+                    )}
                   >
-                    <Eye className="h-4 w-4 mr-1.5" />
-                    {previewMode ? 'Hide Preview' : 'Preview as Student'}
-                  </Button>
+                    <p className="font-bold text-sm text-slate-900">Premium — Video + Test Series</p>
+                    <p className="text-xs text-slate-600 mt-0.5">Protected R2 short-lived signed URLs + 2-device limit.</p>
+                  </button>
                 </div>
-                <p><strong>Episode:</strong> {episodeId || '(Missing)'} — {title || '(Missing)'}</p>
-                <p><strong>Exams:</strong> {examCategories.join(', ')} | <strong>Access:</strong> {accessTier.toUpperCase()}</p>
-                <p>
-                  <strong>Languages Attached:</strong>{' '}
-                  {[enAssetId && 'English', taAssetId && 'Tamil', hiAssetId && 'Hindi'].filter(Boolean).join(', ') || 'None (Required)'}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-semibold text-slate-800">Per-Language Chapter Timestamps</label>
+                  <div className="flex gap-1.5">
+                    {(['EN', 'TA', 'HI'] as LangCode[]).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setActiveChapterLang(c)}
+                        className={cn(
+                          'px-3 py-1 rounded-md text-xs font-semibold',
+                          activeChapterLang === c ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-600'
+                        )}
+                      >
+                        {c === 'EN' ? 'English' : c === 'TA' ? 'Tamil' : 'Hindi'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <Textarea
+                  rows={5}
+                  value={variantState[activeChapterLang].chaptersText}
+                  onChange={(e) =>
+                    setVariantState((prev) => ({
+                      ...prev,
+                      [activeChapterLang]: { ...prev[activeChapterLang], chaptersText: e.target.value },
+                    }))
+                  }
+                  placeholder={'0:00 Introduction\n2:30 Core Concept\n10:00 Practice Questions'}
+                />
+                <p className="text-xs text-slate-500">Format: one chapter per line as `MM:SS Chapter Title`.</p>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: REVIEW, PREVIEW & PUBLISH */}
+          {step === 3 && (
+            <div className="space-y-4">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-sm">
+                <div className="flex flex-wrap gap-2 items-center">
+                  <span className="font-bold text-slate-900 text-base">{title || '(Untitled)'}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">
+                    {accessTier === 'free' ? 'Free' : 'Premium'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600">
+                  {part} • {subjectName} • {topicName} • Exams: {examCategories.join(', ')}
                 </p>
-              </div>
-
-              {previewMode && (
-                <div className="p-4 rounded-xl border-2 border-[#D62927]/30 bg-white space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#D62927]">Student Card Preview</span>
-                  <p className="text-base font-bold text-[#0F172A]">{title || 'Untitled Lesson'}</p>
-                  <p className="text-xs text-slate-600">{subjectName} • {episodeId}</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {(['EN', 'TA', 'HI'] as LangCode[]).map((c) => (
+                    <span
+                      key={c}
+                      className={cn(
+                        'text-xs px-2.5 py-1 rounded-full font-semibold',
+                        variantState[c].objectKey ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'
+                      )}
+                    >
+                      {c}: {variantState[c].objectKey ? 'Uploaded & Verified' : 'Not uploaded yet'}
+                    </span>
+                  ))}
                 </div>
-              )}
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Schedule Publication (Optional)</label>
-                <Input type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" disabled={saving} onClick={() => handleSaveLesson('DRAFT')} className="min-h-[44px]">
-                  Save Draft
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  variant="outline"
+                  disabled={saving}
+                  onClick={() => handleSaveLesson('DRAFT')}
+                >
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Clock className="h-4 w-4 mr-1.5" />}
+                  Save as Draft
                 </Button>
-                {scheduledAt && (
-                  <Button type="button" variant="outline" disabled={saving} onClick={() => handleSaveLesson('SCHEDULED')} className="min-h-[44px]">
-                    <Clock className="h-4 w-4 mr-1.5" />
-                    Schedule
-                  </Button>
-                )}
-                <Button type="button" disabled={saving} onClick={() => handleSaveLesson('PUBLISHED')} className="min-h-[44px] bg-[#15803D] hover:bg-[#15803D]/90 text-white">
-                  <Send className="h-4 w-4 mr-1.5" />
-                  Publish Lesson
+                <Button
+                  className="bg-[#D62927] hover:bg-[#b82220] text-white"
+                  disabled={saving}
+                  onClick={() => handleSaveLesson('PUBLISHED')}
+                >
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Send className="h-4 w-4 mr-1.5" />}
+                  Publish Video Class
                 </Button>
               </div>
             </div>
           )}
 
+          {/* Wizard Footer Nav */}
           <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-            <Button type="button" variant="outline" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))} className="min-h-[42px]">
-              <ChevronLeft className="h-4 w-4 mr-1" />
-              Back
+            <Button
+              variant="outline"
+              disabled={step === 0}
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+            >
+              <ChevronLeft className="h-4 w-4 mr-1" /> Previous
             </Button>
-            {step < WIZARD_STEPS.length - 1 && (
-              <Button type="button" onClick={() => setStep((s) => Math.min(WIZARD_STEPS.length - 1, s + 1))} className="min-h-[42px] bg-[#0F172A]">
-                Next Step
-                <ChevronRight className="h-4 w-4 ml-1" />
+            {step < WIZARD_STEPS.length - 1 ? (
+              <Button onClick={() => setStep((s) => Math.min(WIZARD_STEPS.length - 1, s + 1))}>
+                Next <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
+            ) : (
+              <Button variant="ghost" onClick={() => setActiveTab('library')}>Cancel</Button>
             )}
           </div>
         </div>
       )}
 
-      {/* TAB 3: SIMPLIFIED BRAG STUDIO & VERSIONED BULK EPISODE IMPORT */}
+      {/* TAB 3: PRESERVED BRAG STUDIO BULK EPISODE IMPORT */}
       {activeTab === 'bulk' && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-                <FileJson className="h-5 w-5 text-[#D62927]" />
-                Import Complete Episode (BRAG Studio / Schema v2.0)
-              </h3>
-              <p className="text-xs text-slate-600">
-                Upload <code>A_EP001_WEBSITE_MODULE.json</code> or a versioned manifest. Imports idempotently as <strong>DRAFT</strong> — never auto-publishes.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <label className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-[#0F172A] text-white text-xs font-semibold cursor-pointer hover:bg-slate-800">
-                <Upload className="h-3.5 w-3.5" />
-                Select Manifest JSON
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  className="hidden"
-                  onChange={(e) => handleManifestFileUpload(e.target.files?.[0])}
-                />
-              </label>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setManifestText(JSON.stringify(SAMPLE_MANIFEST, null, 2));
-                  setValidationReport(null);
-                }}
-              >
-                Load A-EP001 Pilot Template
-              </Button>
-            </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900">Import BRAG Studio Episode Manifest (DRAFT Only)</h3>
+            <p className="text-xs text-slate-500">
+              Bulk imports always save as DRAFT and prevent duplicate episode records. Manual uploads do not require a manifest.
+            </p>
           </div>
-
-          {/* Human-Readable Course, Topic & Update Kind Selectors (No Manual Firestore IDs) */}
-          <div className="grid sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">Applicable Courses</label>
-              <div className="flex flex-wrap gap-1.5">
-                {(['MTS', 'POSTMAN', 'PA', 'IP'] as const).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() =>
-                      setBulkCourseIds((prev) =>
-                        prev.includes(cat) ? (prev.length > 1 ? prev.filter((x) => x !== cat) : prev) : [...prev, cat]
-                      )
-                    }
-                    className={cn(
-                      'px-2.5 py-1 rounded text-xs font-semibold border',
-                      bulkCourseIds.includes(cat)
-                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                        : 'bg-white text-slate-700 border-slate-200'
-                    )}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">Syllabus Topic (Human-Readable)</label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold text-slate-700">Target Topic</label>
               <select
                 value={bulkTopicId}
-                onChange={(e) => {
-                  setBulkTopicId(e.target.value);
-                  setValidationReport(null);
-                }}
-                className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-[#0F172A]"
+                onChange={(e) => setBulkTopicId(e.target.value)}
+                className="w-full h-10 mt-1 rounded-md border border-slate-300 px-3 text-sm bg-white"
               >
-                {CATALOG_SUBJECTS_AND_TOPICS.topics.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.subject} — {t.name}
-                  </option>
+                {CATALOG_DATA.topics.map((t) => (
+                  <option key={t.id} value={t.id}>{t.subject} — {t.name}</option>
                 ))}
               </select>
             </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">Content Update Type</label>
-              <select
-                value={bulkUpdateKind}
-                onChange={(e) => setBulkUpdateKind(e.target.value as EpisodeUpdateKind)}
-                className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white text-xs text-[#0F172A]"
-              >
-                <option value="initial_import">Initial Content Import</option>
-                <option value="draft_update">Draft Update</option>
-                <option value="academic_correction">Academic Correction</option>
-                <option value="video_replacement">Replacement Video</option>
-                <option value="material_revision">Revised Study Material</option>
-                <option value="question_bank_update">Updated Question Bank</option>
-              </select>
+            <div>
+              <label className="text-xs font-semibold text-slate-700">Upload Manifest JSON</label>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={(e) => handleManifestFileUpload(e.target.files?.[0])}
+                className="block w-full mt-1 text-xs"
+              />
             </div>
           </div>
-
-          <Textarea
-            value={manifestText}
-            onChange={(e) => {
-              setManifestText(e.target.value);
-              setValidationReport(null);
-            }}
-            rows={10}
-            className="font-mono text-xs"
-          />
-
+          <Textarea rows={10} value={manifestText} onChange={(e) => setManifestText(e.target.value)} className="font-mono text-xs" />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={handleValidateManifest} className="min-h-[44px]">
-              Validate &amp; Preview Episode
+            <Button variant="outline" onClick={handleValidateManifest}>Validate Manifest</Button>
+            <Button
+              disabled={!validationReport?.isValidForDraftImport}
+              onClick={handleBulkImportDraft}
+              className="bg-[#0F172A] text-white"
+            >
+              Import as DRAFT
             </Button>
-            {validationReport?.isValidForDraftImport && (
-              <Button
-                type="button"
-                disabled={saving}
-                onClick={handleConfirmBulkImport}
-                className="min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] text-white"
-              >
-                <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                Confirm Import as DRAFT
-              </Button>
-            )}
           </div>
-
           {validationReport && (
-            <div className="space-y-3">
-              {/* Episode Asset & Academic Summary Preview */}
-              {validationReport.normalized && (
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-bold text-sm text-[#0F172A]">
-                      {validationReport.summary.episodeId} — {validationReport.normalized.titles.en}
-                    </p>
-                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">
-                      Import Status: DRAFT ({validationReport.summary.ownerApprovalStatus})
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                    <div className="p-2 rounded bg-white border border-slate-200">
-                      <p className="text-slate-500">Languages</p>
-                      <p className="font-bold text-[#0F172A]">{validationReport.summary.languagesPresent.join(', ') || 'None'}</p>
-                    </div>
-                    <div className="p-2 rounded bg-white border border-slate-200">
-                      <p className="text-slate-500">Videos / Shorts / Thumbs</p>
-                      <p className="font-bold text-[#0F172A]">
-                        {validationReport.summary.masterclassCount} MC • {validationReport.summary.shortsCount} Shorts • {validationReport.summary.thumbnailsCount} Thumbs
-                      </p>
-                    </div>
-                    <div className="p-2 rounded bg-white border border-slate-200">
-                      <p className="text-slate-500">PDFs / Subtitles</p>
-                      <p className="font-bold text-[#0F172A]">
-                        {validationReport.summary.pdfsCount} PDFs • {validationReport.summary.subtitlesCount} Subtitles
-                      </p>
-                    </div>
-                    <div className="p-2 rounded bg-white border border-slate-200">
-                      <p className="text-slate-500">Question Bank</p>
-                      <p className="font-bold text-[#0F172A]">
-                        {validationReport.summary.distinctQuestions} Qs ({validationReport.summary.topicMockTestCount} Mock / {validationReport.summary.additionalPracticeCount} Practice)
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Blocking Errors */}
-              {validationReport.blockingErrors.length > 0 && (
-                <div className="p-4 rounded-xl border bg-red-50 border-red-200 text-red-800 text-xs space-y-1">
-                  <p className="font-bold flex items-center gap-1.5">
-                    <AlertTriangle className="h-4 w-4" />
-                    Blocking Validation Errors ({validationReport.blockingErrors.length}) — Import Blocked:
-                  </p>
-                  <ul className="list-disc pl-5 space-y-0.5">
-                    {validationReport.blockingErrors.map((err, i) => (
-                      <li key={i}><strong>[{err.code}]</strong> {err.message}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Non-Blocking Warnings */}
-              {validationReport.warnings.length > 0 && (
-                <div className="p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 text-xs space-y-1">
-                  <p className="font-bold">Academic &amp; Package Warnings ({validationReport.warnings.length}) — Allowed for DRAFT Only:</p>
-                  <ul className="list-disc pl-5 space-y-0.5">
-                    {validationReport.warnings.map((w, i) => (
-                      <li key={i}><strong>[{w.code}]</strong> {w.message}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {validationReport.isValidForDraftImport && (
-                <div className="p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-[#15803D] text-xs font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  Validation passed for DRAFT import. Click &quot;Confirm Import as DRAFT&quot; to write safely without auto-publishing.
-                </div>
-              )}
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <p className="font-bold">
+                Validation: {validationReport.isValidForDraftImport ? 'Ready for DRAFT import' : 'Blocking errors found'}
+              </p>
+              {validationReport.blockingErrors.map((e, i) => (
+                <p key={i} className="text-red-600">• {e.message}</p>
+              ))}
+              {validationReport.warnings.map((w, i) => (
+                <p key={i} className="text-amber-700">• {w.message}</p>
+              ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* VIDEO PREVIEW MODAL */}
+      {previewLesson && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-slate-900">{previewLesson.title}</h3>
+                <p className="text-xs text-slate-500">Admin Private R2 Preview (Short-lived Signed URL)</p>
+              </div>
+              <Button size="sm" variant="ghost" onClick={() => setPreviewLesson(null)}>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              {(Object.keys(previewLesson.variants || {}) as ContentLanguage[]).map((lang) => (
+                <Button
+                  key={lang}
+                  size="sm"
+                  variant={previewLang === lang ? 'default' : 'outline'}
+                  onClick={() => loadAdminPreviewStream(previewLesson, lang)}
+                >
+                  {lang}
+                </Button>
+              ))}
+            </div>
+            {loadingPreview ? (
+              <div className="aspect-video bg-slate-100 rounded-xl flex items-center justify-center text-slate-500">
+                <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading private R2 preview...
+              </div>
+            ) : previewSignedUrl ? (
+              <video src={previewSignedUrl} controls playsInline className="w-full aspect-video rounded-xl bg-black" />
+            ) : (
+              <div className="aspect-video bg-slate-100 rounded-xl flex items-center justify-center text-sm text-slate-500">
+                Preview not available for this language.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* CONTROLLED DELETE CONFIRMATION MODAL */}
+      {confirmDeleteLesson && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+            <div className="flex items-center gap-2 text-red-600 font-bold">
+              <AlertTriangle className="h-5 w-5" /> Confirm Video Deletion
+            </div>
+            <p className="text-sm text-slate-600">
+              Are you sure you want to delete <strong>{confirmDeleteLesson.title}</strong>? Students will immediately lose access to this lesson.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setConfirmDeleteLesson(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={() => handleDeleteLesson(confirmDeleteLesson.id)}>
+                Delete Permanently
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>

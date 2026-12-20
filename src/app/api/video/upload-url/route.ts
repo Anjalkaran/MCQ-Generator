@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const episodeId = String(body?.episodeId || '').trim().toUpperCase();
     const language = String(body?.language || 'English').trim();
+    const assetType = String(body?.assetType || 'video').toLowerCase(); // 'video' | 'thumbnail' | 'subtitle'
     const fileName = String(body?.fileName || `${episodeId.toLowerCase()}-${language.toLowerCase()}.mp4`)
       .replace(/[^a-zA-Z0-9._-]/g, '-');
 
@@ -58,7 +59,13 @@ export async function POST(req: NextRequest) {
     // 1. Primary: Cloudflare R2 Private Bucket Presigned PUT URL
     const r2Config = getR2Config();
     if (r2Config) {
-      const objectKey = `episodes/${episodeId}/${language.toLowerCase()}/${fileName}`;
+      const folder =
+        assetType === 'thumbnail'
+          ? 'thumbnails'
+          : assetType === 'subtitle'
+          ? 'subtitles'
+          : language.toLowerCase();
+      const objectKey = `episodes/${episodeId}/${folder}/${Date.now()}-${fileName}`;
       const signed = signR2PresignedUrl({
         config: r2Config,
         method: 'PUT',

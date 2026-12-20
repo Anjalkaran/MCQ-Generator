@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-20T11:00:49.437Z",
+  "gitCommit": "adc15326",
+  "stagingUrl": "https://anjalkaran-staging.web.app",
+  "testLessonCode": "STG-ADM-C0SE",
+  "realAEp001StatusPreserved": "DRAFT",
+  "checks": [
+    {
+      "name": "Admin UI direct Cloudflare R2 MP4 upload & server HEAD verification",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "file=staging-admin-test-clip.mp4 (254.4 KB), code=STG-ADM-C0SE"
+    },
+    {
+      "name": "Admin Video Preview rendered live from private R2",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTML5 <video> metadata loaded from short-lived signed R2 URL"
+    },
+    {
+      "name": "Admin published staging test video class",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Staging Admin Test Video (STG-ADM-C0SE)"
+    },
+    {
+      "name": "Admin UI private PDF upload & server HEAD verification",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "file=staging-admin-test-notes.pdf (135.4 KB), title=Staging Admin Test PDF (STG-ADM-C0SE)"
+    },
+    {
+      "name": "Admin published standalone study material PDF",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Staging Admin Test PDF (STG-ADM-C0SE)"
+    },
+    {
+      "name": "Premium student plays newly Admin-published R2 video class",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Staging Admin Test Video (STG-ADM-C0SE)"
+    },
+    {
+      "name": "Student opens newly Admin-published protected PDF study material",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Staging Admin Test PDF (STG-ADM-C0SE)"
+    },
+    {
+      "name": "Admin edited title & unpublished video class back to DRAFT",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Staging Admin Test Video (STG-ADM-C0SE) — Edited"
+    },
+    {
+      "name": "Admin unpublished test PDF back to DRAFT",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Staging Admin Test PDF (STG-ADM-C0SE)"
+    },
+    {
+      "name": "Server-side RBAC denies ordinary student from all Admin upload/verify APIs",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "{\"videoUpload\":403,\"videoVerify\":403,\"pdfUpload\":403}"
+    },
+    {
+      "name": "Unpublished video & PDF disappear immediately from student access",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "leakedVideo=0, leakedPdf=0"
+    }
+  ],
+  "screenshots": [
+    {
+      "fileName": "01_admin_dashboard.png",
+      "caption": "1. Existing Admin Dashboard (Cloud Staging)"
+    },
+    {
+      "fileName": "02_video_library.png",
+      "caption": "2. Video Library (Search, Filters & R2 Verified Status)"
+    },
+    {
+      "fileName": "03_add_new_video_class.png",
+      "caption": "3. Add New Video Class Form"
+    },
+    {
+      "fileName": "04_exam_and_topic_selection.png",
+      "caption": "4. Examination, Part, Subject & Topic Selection"
+    },
+    {
+      "fileName": "05_trilingual_video_upload.png",
+      "caption": "5. Trilingual Video Upload (English, Tamil, Hindi)"
+    },
+    {
+      "fileName": "06_actual_r2_upload_progress.png",
+      "caption": "6. Actual Cloudflare R2 Direct Upload Progress"
+    },
+    {
+      "fileName": "07_successful_video_upload.png",
+      "caption": "7. Successful Private R2 Upload & Server Verification"
+    },
+    {
+      "fileName": "08_video_preview.png",
+      "caption": "8. Admin Private R2 Video Preview"
+    },
+    {
+      "fileName": "09_study_material_library.png",
+      "caption": "9. Study Material Library"
+    },
+    {
+      "fileName": "10_add_study_material.png",
+      "caption": "10. Add Study Material Form"
+    },
+    {
+      "fileName": "11_actual_pdf_upload.png",
+      "caption": "11. Actual Private PDF Upload & Verification"
+    },
+    {
+      "fileName": "12_pdf_preview.png",
+      "caption": "12. Admin Protected PDF Preview"
+    },
+    {
+      "fileName": "13_publication_confirmation.png",
+      "caption": "13. Study Material Publication Confirmation"
+    },
+    {
+      "fileName": "14_published_student_video_classroom.png",
+      "caption": "14. Published Student Video Classroom (Mobile)"
+    },
+    {
+      "fileName": "15_published_student_study_material.png",
+      "caption": "15. Published Protected Student Study Material (Mobile)"
+    },
+    {
+      "fileName": "16_edit_and_unpublish_workflows.png",
+      "caption": "16. Admin Edit & Unpublish (Saved as DRAFT) Workflow"
+    }
+  ],
+  "secretsAndSignedUrlsRedacted": true
+}

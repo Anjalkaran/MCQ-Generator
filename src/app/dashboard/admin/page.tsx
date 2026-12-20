@@ -183,9 +183,9 @@ function AdminContent({ userData, isLoadingAdminData, activeSection, setActiveSe
                 <div className="h-8 w-[1px] bg-slate-100" />
                 <div className="flex -space-x-2">
                    {users.filter((u: any) => u.isPro).slice(0, 3).map((u: any, i: number) => (
-                     <div key={i} className="h-8 w-8 rounded-full border-2 border-white bg-slate-200 flex items-center justify-center text-[10px] font-bold">
-                        {u.name[0]}
-                     </div>
+                      <div key={i} className="h-8 w-8 rounded-full border-2 border-white bg-slate-200 flex items-center justify-center text-[10px] font-bold">
+                        {(u.name || u.displayName || u.email || 'S')[0]}
+                      </div>
                    ))}
                 </div>
             </div>

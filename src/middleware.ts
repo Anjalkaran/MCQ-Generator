@@ -24,9 +24,25 @@ export function middleware(request: NextRequest) {
     return res;
   }
 
+  // Allow Firebase-Bearer-authenticated POST API calls (which carry `Authorization: Bearer <idToken>`
+  // instead of Basic Auth) so each API route can enforce its own strict Firebase Admin/Student auth.
+  const authHeader = request.headers.get('authorization') || '';
+  if (
+    request.method === 'POST' &&
+    authHeader.startsWith('Bearer ') &&
+    (request.nextUrl.pathname === '/api/video/upload-url' ||
+      request.nextUrl.pathname === '/api/video/verify-object' ||
+      request.nextUrl.pathname === '/api/study-material/upload-url' ||
+      request.nextUrl.pathname === '/api/study-material/access-url' ||
+      request.nextUrl.pathname === '/api/study-material/upload')
+  ) {
+    const res = NextResponse.next();
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return res;
+  }
+
   // Enforce Basic Auth on all other staging routes whenever staging credentials are configured
   if (expectedUser && expectedPass) {
-    const authHeader = request.headers.get('authorization');
     if (authHeader && authHeader.startsWith('Basic ')) {
       try {
         const decoded = atob(authHeader.slice(6));
