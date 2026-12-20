@@ -1,70 +1,30 @@
 {
-  "generatedAt": "2026-12-20T12:11:07.437Z",
+  "generatedAt": "2026-12-20T12:35:17.565Z",
   "productionProject": "quizwiz-be479",
   "productionModified": false,
   "totalBankQuestions": 14640,
-  "uniqueBankQuestions": 10982,
-  "fullBankAmendmentImpactedCount": 63,
+  "uniqueBankQuestions": 10987,
+  "fullBankAmendmentImpactedCount": 20,
   "amendmentHitsByRule": {
-    "AMD-POA-2023-REPEAL-1898": 22,
-    "AMD-POR-2024-SUPERSEDE-1933": 1,
-    "AMD-POSB-MIS-LIMIT-2023": 16,
-    "AMD-POSB-SCSS-LIMIT-2023": 24
+    "AMD-POA-2023-REPEAL-1898": 6,
+    "AMD-POR-2024-SUPERSEDE-1933": 0,
+    "AMD-POSB-MIS-LIMIT-2023": 3,
+    "AMD-POSB-SCSS-LIMIT-2023": 2,
+    "AMD-BNS-2023-REPLACE-IPC": 9,
+    "AMD-PRP-2023-REPLACE-1867": 0
   },
   "pilotSampleSize": 100,
   "pilotStatusCounts": {
-    "OUTDATED": 20,
-    "VERIFIED_HISTORICAL": 17,
-    "SOURCE_REQUIRED": 13,
-    "VERIFIED_CURRENT": 15,
+    "OUTDATED": 16,
+    "VERIFIED_HISTORICAL": 16,
+    "SOURCE_REQUIRED": 14,
+    "VERIFIED_CURRENT": 19,
     "INCOMPLETE_EXPLANATION": 25,
     "DUPLICATE_CANDIDATE": 10
   },
-  "correctionProposalsCount": 25,
+  "correctionProposalsCount": 20,
   "generatedModelQuestionsCount": 5,
   "pilotResults": [
-    {
-      "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::0",
-      "collection": "topicMCQs",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "IP"
-      ],
-      "topic": "The Post Office Act, 2023 (Act No.43 of 2023)",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "What is the official title of the new Act that replaces the Indian Post Office Act, 1898?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
-      "matchedSourceIds": [
-        "SRC-POA-2023"
-      ],
-      "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::12",
-      "collection": "topicMCQs",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "IP"
-      ],
-      "topic": "The Post Office Act, 2023 (Act No.43 of 2023)",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "What happens to the rules and notifications made under the repealed Indian Post Office Act, 1898?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
-      "matchedSourceIds": [
-        "SRC-POA-2023"
-      ],
-      "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
-      ],
-      "requiresHumanReview": false
-    },
     {
       "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::18",
       "collection": "topicMCQs",
@@ -88,28 +48,28 @@
       "requiresHumanReview": false
     },
     {
-      "questionUid": "topicMCQs::CgPmdiRMb1rK6mLMidSc::9",
+      "questionUid": "topicMCQs::MkDQUu8bu14ZdmPqsdqo::40",
       "collection": "topicMCQs",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
         "IP"
       ],
-      "topic": "Annual Reports and Book of Information",
+      "topic": "Parcel Network Optimization Project",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "The new Post Office Act, 2023, which repealed the Indian Post Office Act, 1898, came into force on:",
+      "questionSnippet": "What is the legal status of the Chairman, Members, and staff of the Adjudicating Authority and Appellate Tribunal?",
       "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "reason": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
       "matchedSourceIds": [
-        "SRC-POA-2023"
+        "SRC-BNS-2023"
       ],
       "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
     {
-      "questionUid": "topicMCQs::OhxtB5Rbccy9pSUcyjzj::12",
+      "questionUid": "topicMCQs::XtkAAyJ5p992cOqipKBG::51",
       "collection": "topicMCQs",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
@@ -117,17 +77,17 @@
         "POSTMAN",
         "PA"
       ],
-      "topic": "TD and MIS",
+      "topic": "Payment of Postage, Stamps and Stationery",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "What is the maximum deposit limit for a single account in the Monthly Income Account (MIS) Scheme?",
+      "questionSnippet": "Reusing a postage stamp that has already been used is considered a punishable offense under the:",
       "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "reason": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
       "matchedSourceIds": [
-        "SRC-POSB-GSPR"
+        "SRC-BNS-2023"
       ],
       "amendmentIds": [
-        "AMD-POSB-MIS-LIMIT-2023"
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
@@ -143,164 +103,100 @@
       "examYear": null,
       "questionSnippet": "An Authorised Officer takes evidence on oath from a claimant to settle a deceased claim case. If the claimant provides a false statement, th",
       "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "reason": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
       "matchedSourceIds": [
         "SRC-POA-2023",
-        "SRC-PLI-2011"
+        "SRC-PLI-2011",
+        "SRC-BNS-2023"
       ],
       "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
     {
-      "questionUid": "topicMCQs::dT0O4MylMrzl0sbf9M9E::11",
+      "questionUid": "topicMCQs::tj4gKW92t6osvTbMHBSo::34",
       "collection": "topicMCQs",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
         "IP"
       ],
-      "topic": "Government Savings Promotion Act-1873",
+      "topic": "Prevention of Money Laundering Act, 2002 and its Amendments",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "The Finance Act, 2018, brought about a major change by repealing two other Acts and merging their provisions into the Government Savings Pro",
+      "questionSnippet": "What is the legal status of the Chairman, Members, and staff of the Adjudicating Authority and Appellate Tribunal?",
       "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "reason": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
       "matchedSourceIds": [
-        "SRC-POA-2023",
-        "SRC-POSB-GSPR"
+        "SRC-BNS-2023"
       ],
       "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
     {
-      "questionUid": "topicMCQs::uQuJbsu3CEPBFoJLcjjP::4",
-      "collection": "topicMCQs",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "MTS",
-        "POSTMAN",
-        "PA"
-      ],
-      "topic": "SCSS",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "What is the maximum amount that can be deposited in all SCSS accounts held by an individual, taken together?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
-      "matchedSourceIds": [
-        "SRC-POSB-GSPR"
-      ],
-      "amendmentIds": [
-        "AMD-POSB-SCSS-LIMIT-2023"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "topicMCQs::vCj9Ycase11uXPOGyGnn::38",
-      "collection": "topicMCQs",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "MTS",
-        "POSTMAN",
-        "PA"
-      ],
-      "topic": "Others",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "For an item to be eligible for Magazine Post, it must comply with all provisions of which Act?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
-      "matchedSourceIds": [
-        "SRC-POA-2023"
-      ],
-      "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "topicMCQs::zcVVMqc35qGNnIP8fD7g::19",
-      "collection": "topicMCQs",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "IP"
-      ],
-      "topic": "Basic understanding of DIGIPIN",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "The \"Privacy by Design\" philosophy of DHRUVA is legally aligned with the principles of the Supreme Court's Puttaswamy judgment and which Act",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
-      "matchedSourceIds": [
-        "SRC-POA-2023",
-        "SRC-PLI-2011"
-      ],
-      "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "syllabusMCQs::eKKtT8GOsePgPWWHdb3F::12",
+      "questionUid": "syllabusMCQs::0qLFy9ul6xppCrTcMtUJ::51",
       "collection": "syllabusMCQs",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
         "MTS"
       ],
-      "topic": "Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business",
+      "topic": "Payment of postage, stamps and stationery",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "What is the maximum deposit limit for a single account in the Monthly Income Account (MIS) Scheme?",
+      "questionSnippet": "Reusing a postage stamp that has already been used is considered a punishable offense under the:",
       "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "reason": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
       "matchedSourceIds": [
-        "SRC-POSB-GSPR"
+        "SRC-BNS-2023"
       ],
       "amendmentIds": [
-        "AMD-POSB-MIS-LIMIT-2023"
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
     {
-      "questionUid": "syllabusMCQs::fCKVNE0vjyzLNxGXjcRK::4",
-      "collection": "syllabusMCQs",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "MTS"
-      ],
-      "topic": "Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "What is the maximum amount that can be deposited in all SCSS accounts held by an individual, taken together?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
-      "matchedSourceIds": [
-        "SRC-POSB-GSPR"
-      ],
-      "amendmentIds": [
-        "AMD-POSB-SCSS-LIMIT-2023"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "questionBank::Rnn3rUQGrkLGpOhLXByU::26",
+      "questionUid": "questionBank::EwBHZH4X5lJu17f8j526::3",
       "collection": "questionBank",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
         "POSTMAN"
       ],
-      "topic": "Andhra Pradesh.json",
+      "topic": "Bihar",
       "isPyq": true,
-      "examYear": "2025",
-      "questionSnippet": "What is the minimum amount of deposit to open an account under Senior Citizen Savings Scheme?",
+      "examYear": "2024",
+      "questionSnippet": "Which among the following is correct, in respect of Fictitious Stamp?",
       "auditStatus": "VERIFIED_HISTORICAL",
-      "reason": "Authentic PYQ (2025) impacted by later amendment (AMD-POSB-SCSS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
-      "matchedSourceIds": [],
+      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-BNS-2023-REPLACE-IPC). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011",
+        "SRC-BNS-2023"
+      ],
       "amendmentIds": [
-        "AMD-POSB-SCSS-LIMIT-2023"
+        "AMD-BNS-2023-REPLACE-IPC"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::TvPPnEbd2DnxeDvbr0jA::3",
+      "collection": "questionBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Bihar",
+      "isPyq": true,
+      "examYear": "2024",
+      "questionSnippet": "Which among the following is correct, in respect of Fictitious Stamp?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-BNS-2023-REPLACE-IPC). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011",
+        "SRC-BNS-2023"
+      ],
+      "amendmentIds": [
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
@@ -326,47 +222,6 @@
       "requiresHumanReview": false
     },
     {
-      "questionUid": "questionBank::aj56QSux84yRKV8nbpoD::25",
-      "collection": "questionBank",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "PA"
-      ],
-      "topic": "Bihar",
-      "isPyq": true,
-      "examYear": "2024",
-      "questionSnippet": "What is the maximum limit for investment in a Senior Citizen Savings Scheme (SCSS) account?",
-      "auditStatus": "VERIFIED_HISTORICAL",
-      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-POSB-SCSS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
-      "matchedSourceIds": [
-        "SRC-POSB-GSPR",
-        "SRC-PLI-2011"
-      ],
-      "amendmentIds": [
-        "AMD-POSB-SCSS-LIMIT-2023"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "questionBank::bXpwYB0t0QM6zZAfVW8C::26",
-      "collection": "questionBank",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "MTS"
-      ],
-      "topic": "Andhra Pradesh.json",
-      "isPyq": true,
-      "examYear": "2025",
-      "questionSnippet": "What is the minimum amount of deposit to open an account under Senior Citizen Savings Scheme?",
-      "auditStatus": "VERIFIED_HISTORICAL",
-      "reason": "Authentic PYQ (2025) impacted by later amendment (AMD-POSB-SCSS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
-      "matchedSourceIds": [],
-      "amendmentIds": [
-        "AMD-POSB-SCSS-LIMIT-2023"
-      ],
-      "requiresHumanReview": false
-    },
-    {
       "questionUid": "questionBank::yz5xmx2gAeLngmNKxEF1::2",
       "collection": "questionBank",
       "stratum": "AMENDMENT_IMPACTED",
@@ -378,7 +233,29 @@
       "examYear": "2024",
       "questionSnippet": "Using for payment of postage or postal fees, with Intent to cause loss to the Central Government, of a stamp that has already been used for ",
       "auditStatus": "VERIFIED_HISTORICAL",
-      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-POA-2023-REPEAL-1898). Preserve original wording & official answer key; attach current-rule update banner.",
+      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-BNS-2023-REPLACE-IPC). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-BNS-2023"
+      ],
+      "amendmentIds": [
+        "AMD-BNS-2023-REPLACE-IPC"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::9Q8TfNqgbsNejaAdHZPa::131",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Daliy test 1 MTS/PM_merged_1782998445931.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The Exclusive Privilege of the Post Office in conveying letters is defined under:",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
       "matchedSourceIds": [
         "SRC-POA-2023"
       ],
@@ -388,16 +265,60 @@
       "requiresHumanReview": false
     },
     {
-      "questionUid": "liveTestBank::0v0ilA8BL8ZrYmn7lHcy::4",
+      "questionUid": "liveTestBank::CW49ug5G1JElsPfIJBYr::13",
       "collection": "liveTestBank",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
-        "PA"
+        "POSTMAN"
       ],
-      "topic": "PO GUIDE PART 1 (Test 2 of 2)_merged_1782133404406.json",
+      "topic": "pm live 3.json",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "Which Act governs the registration of Periodicals for transmission by post?",
+      "questionSnippet": "Under which Act can the transmission of certain postal articles be intercepted or detained by order of the Central or State Government?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-POSB-GSPR",
+        "SRC-BNS-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::HMR99JAPvoGrwnXQfjNI::19",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "PM final.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "An officer of the Post Office is empowered to detain any postal article suspected to contain goods liable to customs duty or anything prohib",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::HMR99JAPvoGrwnXQfjNI::28",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "PM final.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Which Section of the Indian Post Office Act, 1898, grants the Central Government the power to make rules regarding the transmission of artic",
       "auditStatus": "OUTDATED",
       "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
       "matchedSourceIds": [
@@ -410,16 +331,37 @@
       "requiresHumanReview": false
     },
     {
-      "questionUid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::3",
+      "questionUid": "liveTestBank::HirsGq4S1ohyWxDUr1H9::11",
       "collection": "liveTestBank",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
-        "MTS"
+        "PA"
       ],
-      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "topic": "PA Set 16 (Model Test) 12.06.2026_merged_1781264367997.json",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "What is the maximum limit of investment in Senior Citizen Savings Scheme (SCSS)?",
+      "questionSnippet": "The maximum deposit limit in a single MIS account is:",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-MIS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::HirsGq4S1ohyWxDUr1H9::17",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PA Set 16 (Model Test) 12.06.2026_merged_1781264367997.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The maximum deposit limit under SCSS is:",
       "auditStatus": "OUTDATED",
       "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
       "matchedSourceIds": [
@@ -432,16 +374,16 @@
       "requiresHumanReview": false
     },
     {
-      "questionUid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::24",
+      "questionUid": "liveTestBank::HrpbGlZmcw7vS294ckkx::11",
       "collection": "liveTestBank",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
-        "MTS"
+        "PA"
       ],
-      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "topic": "PA Set 16 (Model Test)_merged_1781264448568.json",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "What is the maximum limit of investment for a single account under the Post Office Monthly Income Scheme (MIS)?",
+      "questionSnippet": "The maximum deposit limit in a single MIS account is:",
       "auditStatus": "OUTDATED",
       "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
       "matchedSourceIds": [
@@ -453,104 +395,16 @@
       "requiresHumanReview": false
     },
     {
-      "questionUid": "liveTestBank::34gciVrH0ZbkJsG0o41w::14",
-      "collection": "liveTestBank",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "IP"
-      ],
-      "topic": "PO ACT RULE REGULATION_merged_1786802732716.json",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "Section 16 of the Post Office Act, 2023 repeals which earlier enactment?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
-      "matchedSourceIds": [
-        "SRC-POA-2023",
-        "SRC-POSB-GSPR"
-      ],
-      "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "liveTestBank::34gciVrH0ZbkJsG0o41w::21",
-      "collection": "liveTestBank",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "IP"
-      ],
-      "topic": "PO ACT RULE REGULATION_merged_1786802732716.json",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "The Post Office Rules, 2024 suppress which earlier rules?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Rules, 2024 & Regulations, 2024 superseded IPO Rules, 1933, effective 2024-12-16).",
-      "matchedSourceIds": [
-        "SRC-POR-2024",
-        "SRC-POSB-GSPR",
-        "SRC-PM-VOL5-7"
-      ],
-      "amendmentIds": [
-        "AMD-POR-2024-SUPERSEDE-1933"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "liveTestBank::34gciVrH0ZbkJsG0o41w::41",
-      "collection": "liveTestBank",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "IP"
-      ],
-      "topic": "PO ACT RULE REGULATION_merged_1786802732716.json",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "Regulation 9 states that fraudulent usage of a postage stamp shall be punishable under:",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
-      "matchedSourceIds": [
-        "SRC-POA-2023",
-        "SRC-PLI-2011"
-      ],
-      "amendmentIds": [
-        "AMD-POA-2023-REPEAL-1898"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::5",
+      "questionUid": "liveTestBank::HrpbGlZmcw7vS294ckkx::17",
       "collection": "liveTestBank",
       "stratum": "AMENDMENT_IMPACTED",
       "examCategories": [
         "PA"
       ],
-      "topic": "PA SET 6_merged_1780137337645.json",
+      "topic": "PA Set 16 (Model Test)_merged_1781264448568.json",
       "isPyq": false,
       "examYear": null,
-      "questionSnippet": "What is the maximum amount that can be deposited in a single Monthly Income Scheme (MIS) account?",
-      "auditStatus": "OUTDATED",
-      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
-      "matchedSourceIds": [
-        "SRC-POSB-GSPR"
-      ],
-      "amendmentIds": [
-        "AMD-POSB-MIS-LIMIT-2023"
-      ],
-      "requiresHumanReview": false
-    },
-    {
-      "questionUid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::7",
-      "collection": "liveTestBank",
-      "stratum": "AMENDMENT_IMPACTED",
-      "examCategories": [
-        "PA"
-      ],
-      "topic": "PA SET 6_merged_1780137337645.json",
-      "isPyq": false,
-      "examYear": null,
-      "questionSnippet": "What is the maximum deposit limit in Senior Citizen Savings Scheme (SCSS)?",
+      "questionSnippet": "The maximum deposit limit under SCSS is:",
       "auditStatus": "OUTDATED",
       "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
       "matchedSourceIds": [
@@ -559,6 +413,48 @@
       ],
       "amendmentIds": [
         "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::hnEAFKTM4FbAtIXf7OAf::81",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "PO GUIDE PART  1 (Test 1 of 2)_merged_1782117316922.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The Exclusive Privilege of the Post Office in conveying letters is defined under:",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::18",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Under Section 31, Chairman and Members are deemed to be 'Public Servants' as defined by:",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+      "matchedSourceIds": [
+        "SRC-BNS-2023"
+      ],
+      "amendmentIds": [
+        "AMD-BNS-2023-REPLACE-IPC"
       ],
       "requiresHumanReview": false
     },
@@ -704,7 +600,8 @@
       "auditStatus": "VERIFIED_HISTORICAL",
       "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
       "matchedSourceIds": [
-        "SRC-POSB-GSPR"
+        "SRC-POSB-GSPR",
+        "SRC-PRP-2023"
       ],
       "amendmentIds": [],
       "requiresHumanReview": false
@@ -1905,6 +1802,101 @@
       "auditStatus": "INCOMPLETE_EXPLANATION",
       "reason": "Explanation is missing or too brief for exam-oriented learning.",
       "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::20",
+      "collection": "topicMCQs",
+      "stratum": "GENERAL_BANK",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "How did the core \"Hub-and-Spoke\" model established under MNOP provide the architectural foundation for the later Parcel Network Optimization",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::21",
+      "collection": "topicMCQs",
+      "stratum": "GENERAL_BANK",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "A TD article for a BNPL customer arrives at the destination Post Office. The Postman attempts delivery, but the addressee is not available. ",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011",
+        "SRC-PM-VOL5-7"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::22",
+      "collection": "topicMCQs",
+      "stratum": "GENERAL_BANK",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Which of the four pillars of MNOP's transformation is most directly responsible for enabling the specialization of labour into distinct role",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::23",
+      "collection": "topicMCQs",
+      "stratum": "GENERAL_BANK",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "For the \"Inbound Operational Performance\" KPI, why is the cut-off time for metros (7:00 AM) different from that for non-metros (3:00 AM)?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::24",
+      "collection": "topicMCQs",
+      "stratum": "GENERAL_BANK",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "A bag is correctly labeled for the Chennai NSH. Inside, an operator finds one article that should have gone to the Mumbai NSH. Which two KPI",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
       "amendmentIds": [],
       "requiresHumanReview": false
     }

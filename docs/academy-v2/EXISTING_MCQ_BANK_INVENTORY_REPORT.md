@@ -1,6 +1,6 @@
 # ANJALKARAN ACADEMY 2.0 — EXISTING PRODUCTION MCQ BANK INVENTORY REPORT
 
-**Date:** 2026-12-20T12:08:32.676Z  
+**Date:** 2026-12-20T12:35:07.549Z  
 **Production Project Inspected:** `quizwiz-be479` (**Strictly Read-Only GET** — zero writes, zero student PII/payment collections read)  
 **Local Academic Snapshot (Gitignored):** `scratch/mcq-audit/prod-mcq-export.json`
 
@@ -11,17 +11,17 @@
 | Metric | Actual Production Count |
 | :--- | ---: |
 | **Total Existing Question Records** | **14,640** |
-| **Unique Normalized Questions** | **10,982** |
-| **Exact / Normalized Duplicate Groups** | **2,640** (3,628 duplicate records) |
+| **Unique Normalized Questions** | **10,987** |
+| **Exact / Normalized Duplicate Groups** | **2,645** (3,653 duplicate records) |
 | **Topic-wise & Syllabus MCQs** | **5,301** |
 | **Detected PYQ Candidates (Heuristic)** | **1,768** |
 | **Model / Practice / Bank Questions** | **12,872** |
-| **Questions WITH Explanations** | **13,845** (94.6%) |
-| **Questions WITHOUT Explanations** | **795** (5.4%) |
+| **Questions WITH Explanations** | **13,875** (94.8%) |
+| **Questions WITHOUT Explanations** | **765** (5.2%) |
 | **Questions WITH Official References** | **0** |
 | **Questions WITHOUT Official References** | **14,640** |
-| **Amendment-Sensitive Questions (Priority Audit)** | **5,471** |
-| **Invalid / Incomplete Question Records** | **30** |
+| **Amendment-Sensitive Questions (Priority Audit)** | **5,479** |
+| **Invalid / Incomplete Question Records** | **10** |
 | **Tamil Variant / Language Present** | **30** |
 | **Hindi Variant / Language Present** | **50** |
 
@@ -97,6 +97,6 @@
 
 ## 6. Key Initial Audit Observations
 1. **Official Reference Gap:** 14,640 of 14,640 questions lack structured official source citations and require source grounding during the automated audit.
-2. **Amendment Exposure:** 5,471 questions reference postal legislation, statutory limits, PSB/organisational structure, POSB/PLI rules, or service rules and must be verified against the **Post Office Act, 2023**, **Post Office Rules, 2024**, **Post Office Regulations, 2024**, and current DoP/DoEA/DoPT orders.
-3. **Deduplication Opportunity:** 2,640 exact/normalized duplicate groups (3,628 redundant entries) exist across collections — preserving PYQ occurrences while consolidating redundant copies will measurably improve student practice quality.
+2. **Amendment Exposure:** 5,479 questions reference postal legislation, statutory limits, PSB/organisational structure, POSB/PLI rules, or service rules and must be verified against the **Post Office Act, 2023**, **Post Office Rules, 2024**, **Post Office Regulations, 2024**, and current DoP/DoEA/DoPT orders.
+3. **Deduplication Opportunity:** 2,645 exact/normalized duplicate groups (3,653 redundant entries) exist across collections — preserving PYQ occurrences while consolidating redundant copies will measurably improve student practice quality.
 4. **Zero Production Modifications:** This inventory was collected strictly via read-only HTTP `GET` requests; `quizwiz-be479` remains 100% untouched.

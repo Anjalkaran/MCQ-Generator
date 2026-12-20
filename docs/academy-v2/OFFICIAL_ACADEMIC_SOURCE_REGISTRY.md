@@ -1,6 +1,6 @@
 # OFFICIAL ACADEMIC SOURCE REGISTRY
 
-**Maintained Sources:** 9 authoritative Government of India & India Post sources.
+**Maintained Sources:** 12 authoritative Government of India & India Post sources.
 
 | Source ID | Title | Authority | Notification / Order | Effective Date | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: |
@@ -13,3 +13,6 @@
 | `SRC-PM-VOL5-7` | Postal Manual Volume V, Volume VI (Part I–III), Volume VII & Volume VIII | Department of Posts, Government of India | DoP Postal Manuals & Mail Operations Orders | 2024-01-01 | IN_FORCE |
 | `SRC-CCS-GDS` | CCS (Conduct) Rules, 1964, CCS (CCA) Rules, 1965 & GDS (Conduct & Engagement) Rules, 2020 | Department of Personnel and Training (DoPT) & Department of Posts | DoPT OMs & DoP GDS Rules 2020 | 2024-01-01 | IN_FORCE |
 | `SRC-DOP-SYLLABUS` | Department of Posts Revised Examination Syllabi (MTS, Postman/MG, PA/SA, IP) | Departmental Examination Branch, Department of Posts | Directorate Letter No. 17-08/2018-SPN-I (dated 05.04.2022 & subsequent amendments) | 2022-04-05 | IN_FORCE |
+| `SRC-BNS-2023` | The Bharatiya Nyaya Sanhita (BNS), 2023 (replacing Indian Penal Code, 1860) | Ministry of Law and Justice, Government of India (Gazette of India) | Act No. 45 of 2023; Commencement w.e.f. 01.07.2024 | 2024-07-01 | IN_FORCE |
+| `SRC-PRP-2023` | The Press and Registration of Periodicals Act, 2023 | Ministry of Information & Broadcasting, Government of India | Act No. 51 of 2023 (w.e.f. 01.03.2024) | 2024-03-01 | IN_FORCE |
+| `SRC-DPDPA-2023` | The Digital Personal Data Protection Act, 2023 | Ministry of Electronics and Information Technology, Government of India | Act No. 22 of 2023 | 2023-08-11 | PUBLISHED_PENDING_COMMENCEMENT |

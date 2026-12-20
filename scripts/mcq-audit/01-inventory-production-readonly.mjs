@@ -138,19 +138,28 @@ function extractQuestionsFromCollection(colName, docs, topicMap) {
 
     arr.forEach((q, idx) => {
       if (!q || typeof q !== 'object') return;
-      const qText = String(q.question || q.questionText || q.text || '').trim();
+      const qText = String(q.question || q.question_en || q.questionEn || q.questionText || q.text || '').trim();
       const qTa = String(q.question_ta || q.questionTa || q.tamil?.question || '').trim();
       const qHi = String(q.question_hi || q.questionHi || q.hindi?.question || '').trim();
-      const opts = Array.isArray(q.options) ? q.options.map(String) : [];
+      const rawOpts = Array.isArray(q.options)
+        ? q.options
+        : Array.isArray(q.options_en)
+        ? q.options_en
+        : Array.isArray(q.optionsEn)
+        ? q.optionsEn
+        : [];
+      const opts = rawOpts.map(String);
       const ans =
         q.correctAnswer !== undefined
           ? String(q.correctAnswer)
+          : q.correctAnswer_en !== undefined
+          ? String(q.correctAnswer_en)
           : q.answer !== undefined
           ? String(q.answer)
           : q.correctOption !== undefined
           ? String(q.correctOption)
           : '';
-      const exp = String(q.explanation || q.solution || q.rationale || '').trim();
+      const exp = String(q.explanation || q.explanation_en || q.solution || q.rationale || '').trim();
       const ref = String(q.source || q.reference || q.officialReference || q.ruleReference || '').trim();
 
       const lowerAll = `${qText} ${exp} ${docTopic} ${d.fileName || ''} ${d.title || ''}`.toLowerCase();

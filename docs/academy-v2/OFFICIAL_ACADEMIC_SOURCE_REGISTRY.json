@@ -366,5 +366,106 @@
     "monitorFrequency": "DAILY",
     "lastVerifiedDate": "2026-12-20",
     "checksumSha256": null
+  },
+  {
+    "sourceId": "SRC-BNS-2023",
+    "title": "The Bharatiya Nyaya Sanhita (BNS), 2023 (replacing Indian Penal Code, 1860)",
+    "issuingAuthority": "Ministry of Law and Justice, Government of India (Gazette of India)",
+    "officialUrl": "https://www.indiacode.nic.in",
+    "orderOrNotificationNo": "Act No. 45 of 2023; Commencement w.e.f. 01.07.2024",
+    "publicationDate": "2023-12-25",
+    "effectiveDate": "2024-07-01",
+    "inForceStatus": "IN_FORCE",
+    "applicableExams": [
+      "PA",
+      "IP",
+      "GROUP B"
+    ],
+    "applicableSubjects": [
+      "Postal Legislation",
+      "Criminal Law References in Postal Rules"
+    ],
+    "affectedRules": [
+      "Indian Penal Code, 1860 (Repealed w.e.f. 01.07.2024)",
+      "Section 193 IPC -> BNS Section 229 (False evidence)",
+      "Counterfeit postage stamp offences"
+    ],
+    "supersededProvision": "Indian Penal Code, 1860 — repealed and replaced by Bharatiya Nyaya Sanhita, 2023 w.e.f. 01.07.2024.",
+    "amendedProvisionSummary": "All current statutory references to IPC 1860 offences (e.g., false evidence on oath, counterfeit postage stamps) are now governed by BNS, 2023.",
+    "keywords": [
+      "indian penal code",
+      "ipc",
+      "section 193",
+      "bharatiya nyaya sanhita",
+      "bns"
+    ],
+    "monitorFrequency": "WEEKLY",
+    "lastVerifiedDate": "2026-12-20",
+    "checksumSha256": null
+  },
+  {
+    "sourceId": "SRC-PRP-2023",
+    "title": "The Press and Registration of Periodicals Act, 2023",
+    "issuingAuthority": "Ministry of Information & Broadcasting, Government of India",
+    "officialUrl": "https://www.indiacode.nic.in",
+    "orderOrNotificationNo": "Act No. 51 of 2023 (w.e.f. 01.03.2024)",
+    "publicationDate": "2023-12-29",
+    "effectiveDate": "2024-03-01",
+    "inForceStatus": "IN_FORCE",
+    "applicableExams": [
+      "POSTMAN",
+      "PA",
+      "IP"
+    ],
+    "applicableSubjects": [
+      "Post Office Guide Part I",
+      "Registered Newspapers & Periodicals"
+    ],
+    "affectedRules": [
+      "Press and Registration of Books Act, 1867 (Repealed)",
+      "Registered Newspaper / Magazine Post eligibility"
+    ],
+    "supersededProvision": "Press and Registration of Books Act, 1867 — repealed w.e.f. 01.03.2024.",
+    "amendedProvisionSummary": "Governs registration of periodicals for postal transmission (Magazine Post / Registered Newspaper).",
+    "keywords": [
+      "press and registration of books act 1867",
+      "press and registration of periodicals act 2023",
+      "registered newspaper",
+      "magazine post"
+    ],
+    "monitorFrequency": "WEEKLY",
+    "lastVerifiedDate": "2026-12-20",
+    "checksumSha256": null
+  },
+  {
+    "sourceId": "SRC-DPDPA-2023",
+    "title": "The Digital Personal Data Protection Act, 2023",
+    "issuingAuthority": "Ministry of Electronics and Information Technology, Government of India",
+    "officialUrl": "https://www.indiacode.nic.in",
+    "orderOrNotificationNo": "Act No. 22 of 2023",
+    "publicationDate": "2023-08-11",
+    "effectiveDate": "2023-08-11",
+    "inForceStatus": "PUBLISHED_PENDING_COMMENCEMENT",
+    "applicableExams": [
+      "PA",
+      "IP",
+      "GROUP B"
+    ],
+    "applicableSubjects": [
+      "IT Modernization 2.0",
+      "DHRUVA / Digital Addressing"
+    ],
+    "affectedRules": [
+      "Data privacy & consent framework for digital postal platforms"
+    ],
+    "amendedProvisionSummary": "Establishes statutory data protection principles referenced in modern DoP IT/DHRUVA questions.",
+    "keywords": [
+      "dpdpa",
+      "digital personal data protection",
+      "dhruva"
+    ],
+    "monitorFrequency": "WEEKLY",
+    "lastVerifiedDate": "2026-12-20",
+    "checksumSha256": null
   }
 ]

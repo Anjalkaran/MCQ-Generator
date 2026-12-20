@@ -35,8 +35,7 @@ function main() {
   const allAmendmentImpacted = [];
 
   for (const q of questions) {
-    const fullText = `${q.question} ${(q.options || []).join(' ')} ${q.explanation}`;
-    const hits = detectAmendmentImpact(fullText);
+    const hits = detectAmendmentImpact({ question: q.question, correctAnswer: q.correctAnswer, explanation: q.explanation });
     if (hits.length > 0) {
       allAmendmentImpacted.push({ q, hits });
       for (const h of hits) amendmentHitsByRule[h.amendmentId].push(q.uid);
@@ -77,7 +76,7 @@ function main() {
 
   for (const { q, stratum } of selected) {
     const fullText = `${q.question} ${(q.options || []).join(' ')} ${q.explanation}`;
-    const amendmentHits = detectAmendmentImpact(fullText);
+    const amendmentHits = detectAmendmentImpact({ question: q.question, correctAnswer: q.correctAnswer, explanation: q.explanation });
     const matchedSources = matchOfficialSourcesForQuestion(fullText);
     const isDup = Boolean(q.normKey && (normCounts.get(q.normKey) || 0) > 1);
     const has4Opts = Array.isArray(q.options) && q.options.length === 4;

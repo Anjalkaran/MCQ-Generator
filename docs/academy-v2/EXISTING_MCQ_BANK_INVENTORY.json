@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T12:08:32.676Z",
+  "generatedAt": "2026-12-20T12:35:07.549Z",
   "productionProject": "quizwiz-be479",
   "mode": "READ_ONLY_ACADEMIC_EXPORT (ZERO PRODUCTION WRITES, ZERO STUDENT PII)",
   "collectionDocumentCounts": {
@@ -26,9 +26,9 @@
     "liveTestBank": 7355
   },
   "totalQuestionRecords": 14640,
-  "uniqueNormalizedQuestions": 10982,
-  "duplicateGroups": 2640,
-  "duplicateCandidateRecords": 3628,
+  "uniqueNormalizedQuestions": 10987,
+  "duplicateGroups": 2645,
+  "duplicateCandidateRecords": 3653,
   "byExamination": {
     "MTS": 5708,
     "PA": 5525,
@@ -100,12 +100,12 @@
   "topicWiseCount": 5301,
   "pyqCandidatesCount": 1768,
   "modelOrGeneralCount": 12872,
-  "withExplanation": 13845,
-  "withoutExplanation": 795,
+  "withExplanation": 13875,
+  "withoutExplanation": 765,
   "withOfficialReference": 0,
   "withoutOfficialReference": 14640,
-  "invalidRecords": 30,
-  "amendmentVerificationCandidates": 5471,
+  "invalidRecords": 10,
+  "amendmentVerificationCandidates": 5479,
   "trilingualSupport": {
     "withTamilField": 30,
     "withHindiField": 50
