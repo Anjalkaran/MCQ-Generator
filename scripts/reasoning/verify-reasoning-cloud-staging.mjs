@@ -79,6 +79,36 @@ async function main() {
 
     await loginAdmin(page, BASE_URL, STG_PASS);
 
+    // 0. Verify Formal Examination Server-Side Security API (Zero Pre-Submission Leakage)
+    const authHeader = 'Basic ' + Buffer.from(`${BASIC_USER}:${BASIC_PASS}`).toString('base64');
+    const paperRes = await fetch(`${BASE_URL}/api/reasoning/exam-paper?exam=PA&count=20`, {
+      headers: { Authorization: authHeader },
+    });
+    const paperJson = await paperRes.json();
+    const rawPaperText = JSON.stringify(paperJson);
+    const forbiddenFields = ['correctOptionId', 'solutionDiagram', 'solutionSteps', 'independentProof', 'generatorFamily', 'incorrectOptionAnalysis'];
+    const leaked = forbiddenFields.filter((f) => rawPaperText.includes(`"${f}"`));
+    check(
+      'Formal Exam API Pre-Submission Security (Zero Leakage)',
+      paperRes.ok && paperJson.totalAvailableInBank === 1000 && paperJson.questionCount === 20 && leaked.length === 0,
+      `bank=${paperJson.totalAvailableInBank}, paper=${paperJson.questionCount}, leakedFields=[${leaked.join(',')}]`
+    );
+
+    // Verify Server-Side Scoring API post-submission
+    const sampleAnswers = {};
+    for (const item of paperJson.items.slice(0, 5)) sampleAnswers[item.id] = 'A';
+    const scoreRes = await fetch(`${BASE_URL}/api/reasoning/exam-score`, {
+      method: 'POST',
+      headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: sampleAnswers }),
+    });
+    const scoreJson = await scoreRes.json();
+    check(
+      'Formal Exam Server-Side Scoring & Post-Submit Solutions',
+      scoreRes.ok && scoreJson.scoredServerSide === true && scoreJson.total === 5 && scoreJson.breakdown?.[0]?.correctOptionId,
+      `scoredServerSide=${scoreJson.scoredServerSide}, score=${scoreJson.score}/${scoreJson.total}`
+    );
+
     // 1. Navigate to Student Reasoning Practice Studio
     await page.goto(`${BASE_URL}/dashboard/reasoning-test`, { waitUntil: 'load', timeout: 60000 });
     await page.getByText('Reasoning & Analytical Ability').waitFor({ state: 'visible', timeout: 45000 });

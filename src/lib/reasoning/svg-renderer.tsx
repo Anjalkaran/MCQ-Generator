@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import type { SvgDiagramSpec } from './schema';
+import type { GlyphShape, SvgDiagramSpec } from './schema';
 
 const NAVY = '#0F172A';
 const RED = '#D62927';
@@ -10,7 +10,7 @@ const GOLD = '#E8B529';
 const SLATE = '#64748B';
 
 function renderGlyphPrimitives(
-  shape: 'arrow' | 'L_hook' | 'flag' | 'tri_dot' | 'half_circle',
+  shape: GlyphShape,
   angleDeg: number,
   flipX = false,
   flipY = false,
@@ -58,6 +58,28 @@ function renderGlyphPrimitives(
         <>
           <path d="M 24 62 A 26 26 0 0 1 76 62 Z" fill={accent} />
           <circle cx="68" cy="30" r="6" fill={RED} />
+        </>
+      )}
+      {shape === 'chevron_bar' && (
+        <>
+          <polyline points="28,68 50,24 72,68" fill="none" stroke={accent} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="50" y1="48" x2="76" y2="48" stroke={RED} strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="30" cy="34" r="5" fill={accent} />
+        </>
+      )}
+      {shape === 'key_notch' && (
+        <>
+          <circle cx="34" cy="50" r="14" fill="none" stroke={accent} strokeWidth="5" />
+          <line x1="48" y1="50" x2="80" y2="50" stroke={accent} strokeWidth="5" strokeLinecap="round" />
+          <line x1="68" y1="50" x2="68" y2="66" stroke={RED} strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="78" y1="50" x2="78" y2="60" stroke={accent} strokeWidth="4" strokeLinecap="round" />
+        </>
+      )}
+      {shape === 'pentagon_pin' && (
+        <>
+          <polygon points="50,18 76,38 66,72 34,72 24,38" fill="none" stroke={accent} strokeWidth="4.5" strokeLinejoin="round" />
+          <line x1="50" y1="18" x2="50" y2="48" stroke={RED} strokeWidth="4" strokeLinecap="round" />
+          <rect x="54" y="48" width="12" height="12" rx="2" fill={accent} />
         </>
       )}
       </g>
@@ -175,6 +197,52 @@ export function ReasoningSvgDiagram({
           )}
           <text x="48" y="106" textAnchor="middle" fontSize="10" fill={spec.showSolutionFrame ? GREEN : RED} fontWeight="700">
             {spec.showSolutionFrame ? 'Answer' : 'Next (?)'}
+          </text>
+        </g>
+      </svg>
+    );
+  }
+
+  if (spec.kind === 'analogy_pair') {
+    return (
+      <svg viewBox="0 0 440 116" className={className} role="img" aria-label={ariaLabel}>
+        <g transform="translate(8, 8)">
+          <rect x="2" y="2" width="90" height="90" rx="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+          {renderGlyphPrimitives(spec.a.shape, spec.a.angleDeg, spec.a.flipX, spec.a.flipY, spec.a.dotCorner)}
+          <text x="47" y="106" textAnchor="middle" fontSize="9.5" fill={SLATE} fontWeight="700">Fig A</text>
+        </g>
+        <text x="108" y="58" textAnchor="middle" fontSize="20" fontWeight="800" fill={NAVY}>:</text>
+        <g transform="translate(118, 8)">
+          <rect x="2" y="2" width="90" height="90" rx="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+          {renderGlyphPrimitives(spec.b.shape, spec.b.angleDeg, spec.b.flipX, spec.b.flipY, spec.b.dotCorner)}
+          <text x="47" y="106" textAnchor="middle" fontSize="9.5" fill={SLATE} fontWeight="700">Fig B</text>
+        </g>
+        <text x="220" y="58" textAnchor="middle" fontSize="18" fontWeight="800" fill={RED}>::</text>
+        <g transform="translate(232, 8)">
+          <rect x="2" y="2" width="90" height="90" rx="8" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+          {renderGlyphPrimitives(spec.c.shape, spec.c.angleDeg, spec.c.flipX, spec.c.flipY, spec.c.dotCorner)}
+          <text x="47" y="106" textAnchor="middle" fontSize="9.5" fill={SLATE} fontWeight="700">Fig C</text>
+        </g>
+        <text x="332" y="58" textAnchor="middle" fontSize="20" fontWeight="800" fill={NAVY}>:</text>
+        <g transform="translate(342, 8)">
+          <rect
+            x="2"
+            y="2"
+            width="90"
+            height="90"
+            rx="8"
+            fill={spec.solutionD ? '#F0FDF4' : '#FEF2F2'}
+            stroke={spec.solutionD ? GREEN : RED}
+            strokeWidth="2.5"
+            strokeDasharray={spec.solutionD ? undefined : '5 4'}
+          />
+          {spec.solutionD ? (
+            renderGlyphPrimitives(spec.solutionD.shape, spec.solutionD.angleDeg, spec.solutionD.flipX, spec.solutionD.flipY, spec.solutionD.dotCorner, GREEN)
+          ) : (
+            <text x="47" y="60" textAnchor="middle" fontSize="32" fontWeight="800" fill={RED}>?</text>
+          )}
+          <text x="47" y="106" textAnchor="middle" fontSize="9.5" fill={spec.solutionD ? GREEN : RED} fontWeight="700">
+            {spec.solutionD ? 'Answer' : 'Fig D (?)'}
           </text>
         </g>
       </svg>
@@ -314,10 +382,18 @@ export function ReasoningSvgDiagram({
   if (spec.kind === 'figure_counting') {
     if (spec.figureType === 'subdivided_triangle') {
       const n = spec.n;
+      const levels = spec.levels || 1;
       const lines = [];
       for (let i = 1; i < n; i++) {
         const bx = 20 + (i / n) * 160;
-        lines.push(<line key={i} x1="100" y1="16" x2={bx} y2="128" stroke={spec.highlightSolution ? GREEN : NAVY} strokeWidth="2.4" />);
+        lines.push(<line key={`v-${i}`} x1="100" y1="16" x2={bx} y2="128" stroke={spec.highlightSolution ? GREEN : NAVY} strokeWidth="2.4" />);
+      }
+      for (let lv = 1; lv < levels; lv++) {
+        const frac = lv / levels;
+        const y = 16 + frac * (128 - 16);
+        const lx = 100 - frac * 80;
+        const rx = 100 + frac * 80;
+        lines.push(<line key={`h-${lv}`} x1={lx} y1={y} x2={rx} y2={y} stroke={RED} strokeWidth="2.2" />);
       }
       return (
         <svg viewBox="0 0 200 144" className={className} role="img" aria-label={ariaLabel}>
@@ -325,26 +401,65 @@ export function ReasoningSvgDiagram({
           {lines}
           {spec.highlightSolution &&
             Array.from({ length: n }).map((_, i) => (
-              <text key={i} x={20 + ((i + 0.5) / n) * 160} y="120" textAnchor="middle" fontSize="11" fontWeight="800" fill={RED}>
+              <text key={i} x={20 + ((i + 0.5) / n) * 160} y="122" textAnchor="middle" fontSize="11" fontWeight="800" fill={RED}>
                 {i + 1}
               </text>
             ))}
         </svg>
       );
     }
-    const n = spec.n;
-    const cell = 120 / n;
+    const cols = spec.n;
+    const rows = spec.m || spec.n;
+    const cw = 120 / cols;
+    const ch = 120 / rows;
     return (
       <svg viewBox="0 0 160 150" className={className} role="img" aria-label={ariaLabel}>
         <g transform="translate(20, 14)">
           <rect x="0" y="0" width="120" height="120" fill={spec.highlightSolution ? '#F0FDF4' : '#FFFFFF'} stroke={NAVY} strokeWidth="2.6" />
-          {Array.from({ length: n - 1 }).map((_, i) => (
-            <React.Fragment key={i}>
-              <line x1={(i + 1) * cell} y1="0" x2={(i + 1) * cell} y2="120" stroke={NAVY} strokeWidth="2" />
-              <line x1="0" y1={(i + 1) * cell} x2="120" y2={(i + 1) * cell} stroke={NAVY} strokeWidth="2" />
-            </React.Fragment>
+          {Array.from({ length: cols - 1 }).map((_, i) => (
+            <line key={`c-${i}`} x1={(i + 1) * cw} y1="0" x2={(i + 1) * cw} y2="120" stroke={NAVY} strokeWidth="2" />
+          ))}
+          {Array.from({ length: rows - 1 }).map((_, i) => (
+            <line key={`r-${i}`} x1="0" y1={(i + 1) * ch} x2="120" y2={(i + 1) * ch} stroke={NAVY} strokeWidth="2" />
           ))}
         </g>
+      </svg>
+    );
+  }
+
+  if (spec.kind === 'open_dice_net') {
+    const [top, left, center, right, bottom, farBottom] = spec.faces;
+    const hl = new Set(spec.highlightPair || []);
+    const cells: Array<{ x: number; y: number; val: number }> = [
+      { x: 64, y: 10, val: top },
+      { x: 24, y: 50, val: left },
+      { x: 64, y: 50, val: center },
+      { x: 104, y: 50, val: right },
+      { x: 64, y: 90, val: bottom },
+      { x: 64, y: 130, val: farBottom },
+    ];
+    return (
+      <svg viewBox="0 0 168 180" className={className} role="img" aria-label={ariaLabel}>
+        {cells.map((c, idx) => {
+          const isHl = hl.has(c.val);
+          return (
+            <g key={idx}>
+              <rect
+                x={c.x}
+                y={c.y}
+                width="40"
+                height="40"
+                rx="4"
+                fill={isHl ? '#DCFCE7' : '#FFFFFF'}
+                stroke={isHl ? GREEN : NAVY}
+                strokeWidth={isHl ? '2.8' : '2.2'}
+              />
+              <text x={c.x + 20} y={c.y + 26} textAnchor="middle" fontSize="16" fontWeight="800" fill={isHl ? GREEN : NAVY}>
+                {c.val}
+              </text>
+            </g>
+          );
+        })}
       </svg>
     );
   }

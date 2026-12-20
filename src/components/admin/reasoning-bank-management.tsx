@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { ReasoningSvgDiagram } from "@/lib/reasoning/svg-renderer";
-import { generate50QuestionPilot } from "@/lib/reasoning/generators";
+import { generateFull1000ReasoningBank } from "@/lib/reasoning/full-bank-generator";
 import type { ReasoningQuestionV2 } from "@/lib/reasoning/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,10 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [topicFilter, setTopicFilter] = useState("ALL");
+  const [diffFilter, setDiffFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [pageIdx, setPageIdx] = useState(0);
+  const PAGE_SIZE = 25;
   const [previewQ, setPreviewQ] = useState<ReasoningQuestionV2 | null>(null);
   const [previewLang, setPreviewLang] = useState<"en" | "ta" | "hi">("en");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -53,9 +56,9 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
       const docs = snap.docs
         .map((d) => ({ ...(d.data() as ReasoningQuestionV2), id: d.id }))
         .sort((a, b) => a.id.localeCompare(b.id));
-      setQuestions(docs.length > 0 ? docs : generate50QuestionPilot());
+      setQuestions(docs.length > 0 ? docs : generateFull1000ReasoningBank());
     } catch {
-      setQuestions(generate50QuestionPilot());
+      setQuestions(generateFull1000ReasoningBank());
     } finally {
       setLoading(false);
     }
@@ -71,6 +74,7 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
     const qLower = search.trim().toLowerCase();
     return questions.filter((q) => {
       if (topicFilter !== "ALL" && q.topic !== topicFilter) return false;
+      if (diffFilter !== "ALL" && q.difficulty !== diffFilter) return false;
       if (statusFilter !== "ALL" && q.status !== statusFilter) return false;
       if (qLower) {
         const hay = `${q.id} ${q.topic} ${q.subtopic} ${q.question.en}`.toLowerCase();
@@ -78,7 +82,17 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
       }
       return true;
     });
-  }, [questions, search, topicFilter, statusFilter]);
+  }, [questions, search, topicFilter, diffFilter, statusFilter]);
+
+  useEffect(() => {
+    setPageIdx(0);
+  }, [search, topicFilter, diffFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paged = useMemo(
+    () => filtered.slice(pageIdx * PAGE_SIZE, (pageIdx + 1) * PAGE_SIZE),
+    [filtered, pageIdx]
+  );
 
   const stats = useMemo(() => {
     const published = questions.filter((q) => q.status === "PUBLISHED").length;
@@ -168,7 +182,7 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <div className="relative">
               <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
               <Input
@@ -187,9 +201,20 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
               <option value="ALL">All Topics ({topics.length})</option>
               {topics.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {t} ({questions.filter((q) => q.topic === t).length})
                 </option>
               ))}
+            </select>
+            <select
+              aria-label="Filter reasoning difficulty"
+              value={diffFilter}
+              onChange={(e) => setDiffFilter(e.target.value)}
+              className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm text-[#0F172A]"
+            >
+              <option value="ALL">All Difficulties</option>
+              <option value="EASY">Easy ({questions.filter((q) => q.difficulty === "EASY").length})</option>
+              <option value="MEDIUM">Medium ({questions.filter((q) => q.difficulty === "MEDIUM").length})</option>
+              <option value="HARD">Hard ({questions.filter((q) => q.difficulty === "HARD").length})</option>
             </select>
             <select
               aria-label="Filter reasoning status"
@@ -209,8 +234,9 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
               <Loader2 className="h-5 w-5 animate-spin text-[#D62927]" /> Loading Reasoning V2 records...
             </div>
           ) : (
+            <>
             <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-              {filtered.map((q) => (
+              {paged.map((q) => (
                 <div
                   key={q.id}
                   className="p-3.5 bg-white hover:bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -279,6 +305,25 @@ export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
                 <div className="p-8 text-center text-sm text-slate-500">No matching Reasoning V2 questions found.</div>
               )}
             </div>
+            {filtered.length > PAGE_SIZE && (
+              <div className="flex items-center justify-between pt-2 text-xs text-slate-600">
+                <span>
+                  Showing {pageIdx * PAGE_SIZE + 1}–{Math.min((pageIdx + 1) * PAGE_SIZE, filtered.length)} of {filtered.length} questions
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" size="sm" disabled={pageIdx === 0} onClick={() => setPageIdx((p) => Math.max(0, p - 1))} className="h-8 text-xs">
+                    Previous
+                  </Button>
+                  <span className="font-semibold text-[#0F172A]">
+                    Page {pageIdx + 1} / {totalPages}
+                  </span>
+                  <Button type="button" variant="outline" size="sm" disabled={pageIdx >= totalPages - 1} onClick={() => setPageIdx((p) => Math.min(totalPages - 1, p + 1))} className="h-8 text-xs">
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+            </>
           )}
         </CardContent>
       </Card>

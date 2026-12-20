@@ -1,5 +1,5 @@
 /**
- * Anjalkaran Academy 2.0 — Canonical Trilingual Reasoning Question Schema (RRB99 Standard).
+ * Anjalkaran Academy 2.0 — Canonical Trilingual Reasoning Question Schema (RRB99 Standard — 1,000Q Bank).
  * One shared canonical question ID across English, Tamil, and Hindi variants.
  * Diagrams are rendered deterministically from structured SVG specs (zero static coaching images).
  */
@@ -7,6 +7,16 @@
 export type ReasoningExamCode = 'PA' | 'IP' | 'GROUP B' | 'MTS' | 'POSTMAN';
 export type ReasoningDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
 export type ReasoningQuestionFormat = 'PICTORIAL_2X2' | 'DIAGRAM_TEXT_OPTIONS' | 'TEXT_WITH_VISUAL_SOLUTION';
+
+export type GlyphShape =
+  | 'arrow'
+  | 'L_hook'
+  | 'flag'
+  | 'tri_dot'
+  | 'half_circle'
+  | 'chevron_bar'
+  | 'key_notch'
+  | 'pentagon_pin';
 
 export interface TrilingualText {
   en: string;
@@ -17,7 +27,7 @@ export interface TrilingualText {
 export type SvgDiagramSpec =
   | {
       kind: 'glyph_tile';
-      shape: 'arrow' | 'L_hook' | 'flag' | 'tri_dot' | 'half_circle';
+      shape: GlyphShape;
       angleDeg: number;
       flipX?: boolean;
       flipY?: boolean;
@@ -28,13 +38,20 @@ export type SvgDiagramSpec =
     }
   | {
       kind: 'rotation_series';
-      frames: Array<{ shape: 'arrow' | 'L_hook' | 'flag' | 'tri_dot'; angleDeg: number; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' }>;
+      frames: Array<{ shape: GlyphShape; angleDeg: number; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' }>;
       stepDeg?: number;
-      showSolutionFrame?: { shape: 'arrow' | 'L_hook' | 'flag' | 'tri_dot'; angleDeg: number; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' };
+      showSolutionFrame?: { shape: GlyphShape; angleDeg: number; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' };
+    }
+  | {
+      kind: 'analogy_pair';
+      a: { shape: GlyphShape; angleDeg: number; flipX?: boolean; flipY?: boolean; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' };
+      b: { shape: GlyphShape; angleDeg: number; flipX?: boolean; flipY?: boolean; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' };
+      c: { shape: GlyphShape; angleDeg: number; flipX?: boolean; flipY?: boolean; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' };
+      solutionD?: { shape: GlyphShape; angleDeg: number; flipX?: boolean; flipY?: boolean; dotCorner?: 'TL' | 'TR' | 'BL' | 'BR' };
     }
   | {
       kind: 'mirror_prompt';
-      shape: 'arrow' | 'L_hook' | 'flag' | 'tri_dot';
+      shape: GlyphShape;
       angleDeg: number;
       dotCorner?: 'TL' | 'TR' | 'BL' | 'BR';
       axis: 'vertical' | 'horizontal';
@@ -42,10 +59,10 @@ export type SvgDiagramSpec =
     }
   | {
       kind: 'paper_fold';
-      punches: Array<{ x: number; y: number; r?: number }>; // normalized in top-left quadrant [0..50, 0..50]
+      punches: Array<{ x: number; y: number; r?: number }>;
       foldMode: 'quad' | 'half_v' | 'half_h';
       isUnfoldedOption?: boolean;
-      allHoles?: Array<{ x: number; y: number }>; // [0..100, 0..100]
+      allHoles?: Array<{ x: number; y: number }>;
       showFoldLines?: boolean;
     }
   | {
@@ -61,16 +78,24 @@ export type SvgDiagramSpec =
     }
   | {
       kind: 'figure_counting';
-      figureType: 'subdivided_triangle' | 'grid_squares';
+      figureType: 'subdivided_triangle' | 'grid_squares' | 'rect_grid';
       n: number;
       m?: number;
+      levels?: number;
       highlightSolution?: boolean;
     }
   | {
       kind: 'dice_pair';
-      die1: [number, number, number]; // [top, left, right]
+      die1: [number, number, number];
       die2: [number, number, number];
       solutionOppositePair?: [number, number];
+    }
+  | {
+      kind: 'open_dice_net';
+      // Cross net: [top, left, center, right, bottom, farBottom]
+      // Opposite pairs: (top, bottom), (left, right), (center, farBottom)
+      faces: [number, number, number, number, number, number];
+      highlightPair?: [number, number];
     }
   | {
       kind: 'venn_option';
@@ -101,6 +126,8 @@ export interface ReasoningQuestionV2 {
   subject: 'Reasoning & Analytical Ability';
   topic: string;
   subtopic: string;
+  generatorFamily?: string;
+  batchId?: string;
   difficulty: ReasoningDifficulty;
   questionType: ReasoningQuestionFormat;
   question: TrilingualText;
@@ -110,6 +137,7 @@ export interface ReasoningQuestionV2 {
   incorrectOptionAnalysis: TrilingualText;
   solutionSteps: TrilingualText[];
   shortcut?: TrilingualText;
+  commonMistake?: TrilingualText;
   questionDiagram?: SvgDiagramSpec;
   solutionDiagram?: SvgDiagramSpec;
   provenance: 'MODEL_QUESTION' | 'VERIFIED_PYQ';
@@ -119,4 +147,17 @@ export interface ReasoningQuestionV2 {
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
   version: number;
   createdAt: string;
+}
+
+/** Public formal-exam safe projection (zero answer/solution leakage pre-submission). */
+export interface ReasoningExamItemPublic {
+  id: string;
+  topic: string;
+  subtopic: string;
+  difficulty: ReasoningDifficulty;
+  questionType: ReasoningQuestionFormat;
+  question: TrilingualText;
+  options: [ReasoningOption, ReasoningOption, ReasoningOption, ReasoningOption];
+  questionDiagram?: SvgDiagramSpec;
+  provenance: 'MODEL_QUESTION' | 'VERIFIED_PYQ';
 }

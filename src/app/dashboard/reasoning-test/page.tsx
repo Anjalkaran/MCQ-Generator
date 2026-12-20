@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
 import { ReasoningSvgDiagram } from "@/lib/reasoning/svg-renderer";
-import { generate50QuestionPilot } from "@/lib/reasoning/generators";
+import { generateFull1000ReasoningBank } from "@/lib/reasoning/full-bank-generator";
 import type { ReasoningDifficulty, ReasoningExamCode, ReasoningQuestionV2 } from "@/lib/reasoning/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -128,10 +128,10 @@ export default function ReasoningTestPage() {
           .map((d) => ({ ...(d.data() as ReasoningQuestionV2), id: d.id }))
           .sort((a, b) => a.id.localeCompare(b.id));
         if (active) {
-          setQuestions(docs.length > 0 ? docs : generate50QuestionPilot());
+          setQuestions(docs.length > 0 ? docs : generateFull1000ReasoningBank());
         }
       } catch {
-        if (active) setQuestions(generate50QuestionPilot());
+        if (active) setQuestions(generateFull1000ReasoningBank());
       } finally {
         if (active) setLoading(false);
       }

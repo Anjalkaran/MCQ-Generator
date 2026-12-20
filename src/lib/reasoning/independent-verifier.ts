@@ -80,6 +80,38 @@ function independentSolve(q: ReasoningQuestionV2): { expectedOptionKey: string |
     };
   }
 
+  // 1b. Non-Verbal Analogy (A : B :: C : ?)
+  if (q.questionDiagram?.kind === 'analogy_pair') {
+    const { a, b, c } = q.questionDiagram;
+    const swapV: Record<string, 'TL' | 'TR' | 'BL' | 'BR'> = { TL: 'TR', TR: 'TL', BL: 'BR', BR: 'BL' };
+    const swapH: Record<string, 'TL' | 'TR' | 'BL' | 'BR'> = { TL: 'BL', BL: 'TL', TR: 'BR', BR: 'TR' };
+    const ring = ['TL', 'TR', 'BR', 'BL'] as const;
+    if (b.flipX && !a.flipX) {
+      const dot = c.dotCorner ? swapV[c.dotCorner] : undefined;
+      return { expectedOptionKey: canonicalSpecKey({ kind: 'glyph_tile', shape: c.shape, angleDeg: c.angleDeg, flipX: true, dotCorner: dot }), note: 'analogy:mirrorV' };
+    }
+    if (b.flipY && !a.flipY) {
+      const dot = c.dotCorner ? swapH[c.dotCorner] : undefined;
+      return { expectedOptionKey: canonicalSpecKey({ kind: 'glyph_tile', shape: c.shape, angleDeg: c.angleDeg, flipY: true, dotCorner: dot }), note: 'analogy:waterH' };
+    }
+    const delta = ((b.angleDeg - a.angleDeg) % 360 + 360) % 360;
+    const dc = a.dotCorner && b.dotCorner ? (ring.indexOf(b.dotCorner) - ring.indexOf(a.dotCorner) + 4) % 4 : 0;
+    const nextDot = c.dotCorner ? ring[(ring.indexOf(c.dotCorner) + dc) % 4] : undefined;
+    return {
+      expectedOptionKey: canonicalSpecKey({ kind: 'glyph_tile', shape: c.shape, angleDeg: (c.angleDeg + delta) % 360, dotCorner: nextDot }),
+      note: `analogy:rot+${delta}`,
+    };
+  }
+
+  // 1c. Non-Verbal Classification (Odd One Out: 3 unflipped rotations vs 1 flipped)
+  if (!q.questionDiagram && q.topic === 'Non-Verbal Classification') {
+    const flipped = q.options.filter((o) => o.diagram?.kind === 'glyph_tile' && Boolean(o.diagram.flipX));
+    if (flipped.length === 1) {
+      return { expectedOptionKey: optionFingerprint(flipped[0]), note: 'odd_one_out:unique_flipX' };
+    }
+    return { expectedOptionKey: null, note: `Expected 1 flipped option, found ${flipped.length}` };
+  }
+
   // 2. Mirror & Water Images
   if (q.questionDiagram?.kind === 'mirror_prompt') {
     const p = q.questionDiagram;
@@ -133,14 +165,36 @@ function independentSolve(q: ReasoningQuestionV2): { expectedOptionKey: string |
 
   // 5. Figure Counting
   if (q.questionDiagram?.kind === 'figure_counting') {
-    const { figureType, n } = q.questionDiagram;
+    const { figureType, n, m, levels } = q.questionDiagram;
     let total = 0;
     if (figureType === 'subdivided_triangle') {
-      for (let i = 1; i <= n; i++) total += i;
+      const base = (n * (n + 1)) / 2;
+      total = base * (levels || 1);
+    } else if (figureType === 'rect_grid') {
+      const cols = n;
+      const rows = m || n;
+      total = ((cols * (cols + 1)) / 2) * ((rows * (rows + 1)) / 2);
     } else {
-      for (let k = 1; k <= n; k++) total += k * k;
+      const cols = n;
+      const rows = m || n;
+      for (let k = 0; k < Math.min(cols, rows); k++) total += (cols - k) * (rows - k);
     }
     return { expectedOptionKey: `txt:${total}`, note: `count=${total}` };
+  }
+
+  // 6b. Open Dice Net (cross net: [top, left, center, right, bottom, farBottom])
+  if (q.questionDiagram?.kind === 'open_dice_net') {
+    const [top, left, center, right, bottom, farBottom] = q.questionDiagram.faces;
+    const match = q.question.en.match(/opposite to (\d)/i);
+    if (!match) return { expectedOptionKey: null, note: 'Could not parse target face' };
+    const target = Number(match[1]);
+    const opp = new Map<number, number>([
+      [top, bottom], [bottom, top],
+      [left, right], [right, left],
+      [center, farBottom], [farBottom, center],
+    ]);
+    const ans = opp.get(target);
+    return { expectedOptionKey: ans ? `txt:${ans}` : null, note: `net:${target}<->${ans}` };
   }
 
   // 6. Cubes & Dice (single common face CW rule)

@@ -1,8 +1,18 @@
 {
-  "capturedAt": "2026-12-20T13:11:02.965Z",
-  "gitCommit": "ed2af146",
+  "capturedAt": "2026-12-20T14:19:04.923Z",
+  "gitCommit": "511c00b4",
   "baseUrl": "https://anjalkaran-staging.web.app",
   "checks": [
+    {
+      "name": "Formal Exam API Pre-Submission Security (Zero Leakage)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "bank=1000, paper=20, leakedFields=[]"
+    },
+    {
+      "name": "Formal Exam Server-Side Scoring & Post-Submit Solutions",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "scoredServerSide=true, score=4/5"
+    },
     {
       "name": "Programmatic SVG Rendering & Zero Legacy Images",
       "status": "PASS — CLOUD STAGING",
