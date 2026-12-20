@@ -16,7 +16,15 @@ export function middleware(request: NextRequest) {
   const expectedUser = (process.env.STAGING_BASIC_AUTH_USER || '').trim();
   const expectedPass = (process.env.STAGING_BASIC_AUTH_PASS || '').trim();
 
-  // Allow webhook health checks or enforce Basic Auth whenever staging credentials are configured
+  // Allow Razorpay server-to-server webhook POST delivery to bypass staging Basic Auth ONLY.
+  // The webhook route itself strictly enforces mandatory HMAC-SHA256 `x-razorpay-signature` verification.
+  if (request.nextUrl.pathname === '/api/payment/webhook' && request.method === 'POST') {
+    const res = NextResponse.next();
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return res;
+  }
+
+  // Enforce Basic Auth on all other staging routes whenever staging credentials are configured
   if (expectedUser && expectedPass) {
     const authHeader = request.headers.get('authorization');
     if (authHeader && authHeader.startsWith('Basic ')) {
