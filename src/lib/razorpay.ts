@@ -4,8 +4,8 @@ import { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } from '@/lib/constants';
 let _instance: Razorpay | null = null;
 
 export function getRazorpayInstance(): Razorpay {
-  const keyId = process.env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || RAZORPAY_KEY_SECRET;
+  const keyId = (process.env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || RAZORPAY_KEY_SECRET || '').trim();
   if (!keyId || !keySecret) {
     throw new Error('RAZORPAY_NOT_CONFIGURED: Razorpay credentials are not configured in this environment.');
   }

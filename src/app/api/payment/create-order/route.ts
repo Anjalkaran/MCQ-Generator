@@ -37,7 +37,10 @@ export async function POST(req: NextRequest) {
     }
 
     const plan = getPlanById(planType);
-    if (!plan || !plan.isLive || plan.priceInr <= 0) {
+    // In production, ONLY live plans (existing ₹99 / ₹199 Pro) are allowed.
+    // In isolated staging test-mode ONLY, allow `premium_30d` so Premium video entitlement can be tested without activating Premium production pricing.
+    const isAllowedInEnv = Boolean(plan && plan.priceInr > 0 && (plan.isLive || (isStaging && plan.id === 'premium_30d')));
+    if (!plan || !isAllowedInEnv) {
       return NextResponse.json(
         { error: 'Selected subscription plan is not currently available for checkout.' },
         { status: 400 }

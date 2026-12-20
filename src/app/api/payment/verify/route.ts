@@ -24,10 +24,11 @@ async function createNotification(userId: string, userName: string, planName: st
 
 export async function POST(req: NextRequest) {
   try {
-    if (!RAZORPAY_KEY_SECRET) {
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || RAZORPAY_KEY_SECRET || '').trim();
+    if (!keySecret) {
       return NextResponse.json(
         { error: 'Payment verification is not configured on the server.' },
-        { status: 500 }
+        { status: 503 }
       );
     }
 
@@ -39,13 +40,15 @@ export async function POST(req: NextRequest) {
     }
 
     const generatedSignature = crypto
-      .createHmac('sha256', RAZORPAY_KEY_SECRET)
+      .createHmac('sha256', keySecret)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest('hex');
 
-    if (generatedSignature !== razorpay_signature) {
+    const sigBuf = Buffer.from(String(razorpay_signature).trim(), 'utf8');
+    const expBuf = Buffer.from(generatedSignature, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return NextResponse.json(
-        { error: 'Payment verification failed. Signature mismatch.' },
+        { code: 'INVALID_PAYMENT_SIGNATURE', error: 'Payment verification failed. Signature mismatch.' },
         { status: 400 }
       );
     }
@@ -64,18 +67,59 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const paymentDetails = await razorpayInstance.payments.fetch(razorpay_payment_id);
+    const plan = getPlanById(planType);
+    if (!plan || plan.priceInr <= 0) {
+      return NextResponse.json({ code: 'INVALID_PLAN', error: 'Invalid subscription plan.' }, { status: 400 });
+    }
+    const expectedAmountInPaise = Math.round(plan.priceInr * 100);
+
+    // Server-side authoritative Razorpay Order + Payment verification (amount, currency, status, ownership)
+    const [orderDetails, paymentDetails] = await Promise.all([
+      razorpayInstance.orders.fetch(razorpay_order_id),
+      razorpayInstance.payments.fetch(razorpay_payment_id),
+    ]);
+
+    if (paymentDetails.order_id && paymentDetails.order_id !== razorpay_order_id) {
+      return NextResponse.json(
+        { code: 'ORDER_MISMATCH', error: 'Payment does not belong to the specified order.' },
+        { status: 403 }
+      );
+    }
+
+    const orderOwnerId = String((orderDetails as any)?.notes?.userId || (paymentDetails as any)?.notes?.userId || '');
+    if (orderOwnerId && orderOwnerId !== String(userId)) {
+      return NextResponse.json(
+        { code: 'ORDER_OWNERSHIP_MISMATCH', error: 'Order ownership mismatch.' },
+        { status: 403 }
+      );
+    }
+
+    const orderPlanType = String((orderDetails as any)?.notes?.planType || '');
+    if (orderPlanType && orderPlanType !== plan.id) {
+      return NextResponse.json(
+        { code: 'PLAN_MISMATCH', error: 'Order plan does not match requested plan.' },
+        { status: 400 }
+      );
+    }
+
+    if (Number(paymentDetails.amount) !== expectedAmountInPaise || String(paymentDetails.currency || '').toUpperCase() !== 'INR') {
+      return NextResponse.json(
+        { code: 'AMOUNT_MISMATCH', error: 'Verified payment amount or currency does not match authoritative plan price.' },
+        { status: 400 }
+      );
+    }
+
+    if (paymentDetails.status !== 'captured' && paymentDetails.status !== 'authorized') {
+      return NextResponse.json(
+        { code: 'PAYMENT_NOT_CAPTURED', error: `Payment status is '${paymentDetails.status}', cannot activate subscription.` },
+        { status: 400 }
+      );
+    }
+
     const contactStr = paymentDetails.contact ? String(paymentDetails.contact) : undefined;
     const phoneNumber = contactStr ? contactStr.replace(/^\+91/, '') : undefined;
 
-    const plan = getPlanById(planType);
-    const proValidUntil = plan
-      ? calculatePlanExpiry(plan)
-      : (() => {
-          const d = new Date();
-          d.setMonth(d.getMonth() + 1);
-          return d;
-        })();
+    const proValidUntil = calculatePlanExpiry(plan);
 
     const userRef = db.collection('users').doc(userId);
     const userSnap = await userRef.get();
