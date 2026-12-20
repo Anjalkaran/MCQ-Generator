@@ -1,283 +1,363 @@
+"use client";
 
-import React, { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { 
-  Users, 
-  ShieldCheck, 
-  BookOpen, 
-  Video, 
-  TrendingUp, 
-  History, 
-  CheckCircle2, 
-  AlertCircle,
+import React from 'react';
+import {
+  Users,
+  UserCheck,
+  Video,
+  FileText,
+  GraduationCap,
+  ClipboardCheck,
+  BarChart3,
+  Wallet,
+  Settings,
+  ChevronRight,
+  ListPlus,
+  FilePlus2,
   Clock,
-  ExternalLink,
-  ArrowRight
-} from "lucide-react";
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area 
-} from 'recharts';
-import { cn, checkIsPro } from "@/lib/utils";
-import type { UserData, QnAUsage, Topic, VideoClass, StudyMaterial, BankedQuestion } from "@/lib/types";
+  AlertCircle,
+} from 'lucide-react';
+import { cn, checkIsPro } from '@/lib/utils';
+import type { UserData, StudyMaterial, Feedback } from '@/lib/types';
+
+export interface LessonSummaryItem {
+  id: string;
+  title: string;
+  status?: string;
+  updatedAt?: string;
+}
 
 interface AdminOverviewProps {
   users: UserData[];
-  qnaUsage: QnAUsage[];
-  topics: Topic[];
-  videos: VideoClass[];
+  lessons: LessonSummaryItem[];
   materials: StudyMaterial[];
-  bankedQuestions: BankedQuestion[];
-  onNavigate: (section: string) => void;
+  feedback: Feedback[];
+  onNavigate: (section: string, options?: { openForm?: boolean; subTab?: string }) => void;
 }
 
-export function AdminOverview({ 
-  users, 
-  qnaUsage, 
-  topics, 
-  videos, 
-  materials, 
-  bankedQuestions,
-  onNavigate 
+export function AdminOverview({
+  users,
+  lessons,
+  materials,
+  feedback,
+  onNavigate,
 }: AdminOverviewProps) {
-  
-  // Calculations
-  const stats = [
-    { label: 'Total Students', value: users.length, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', trend: '+12%' },
-    { label: 'Pro Members', value: users.filter(u => checkIsPro(u)).length, icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50', trend: '+5%' },
-    { label: 'Total Topics', value: topics.length, icon: BookOpen, color: 'text-orange-600', bg: 'bg-orange-50', trend: 'Content' },
-    { label: 'Question Bank', value: bankedQuestions.length, icon: CheckCircle2, color: 'text-purple-600', bg: 'bg-purple-50', trend: 'Verified' },
-  ];
+  const totalStudents = users.length;
+  const activeSubscribers = users.filter((u) => checkIsPro(u)).length;
 
-  const mainCategories = [
-    { 
-      id: 'users',
-      title: 'People Management', 
-      desc: 'Verify subscriptions, track progress and view leaderboards.', 
+  const publishedVideos = lessons.filter((l) => String(l.status || '').toUpperCase() === 'PUBLISHED').length;
+  const draftVideos = lessons.filter((l) => String(l.status || 'DRAFT').toUpperCase() === 'DRAFT').length;
+
+  const publishedMaterials = materials.filter(
+    (m: any) => !m.status || String(m.status).toUpperCase() === 'PUBLISHED'
+  ).length;
+  const draftMaterials = materials.filter(
+    (m: any) => String(m.status || '').toUpperCase() === 'DRAFT'
+  ).length;
+
+  const pendingFeedbackCount = feedback.length;
+
+  const statCards = [
+    {
+      label: 'Total Students',
+      value: totalStudents,
+      sub: `${Math.max(0, totalStudents - activeSubscribers)} Free`,
       icon: Users,
-      color: 'blue',
+      iconColor: 'text-blue-600',
+      onClick: () => onNavigate('users'),
+    },
+    {
+      label: 'Active Subscribers',
+      value: activeSubscribers,
+      sub: 'Pro & Premium',
+      icon: UserCheck,
+      iconColor: 'text-[#15803D]',
+      onClick: () => onNavigate('subscriptions'),
+    },
+    {
+      label: 'Video Classes',
+      value: lessons.length,
+      sub: `${publishedVideos} Published • ${draftVideos} Draft`,
+      icon: Video,
+      iconColor: 'text-[#D62927]',
+      onClick: () => onNavigate('video-classes'),
+    },
+    {
+      label: 'Study Materials',
+      value: materials.length,
+      sub: `${publishedMaterials} Published • ${draftMaterials} Draft`,
+      icon: FileText,
+      iconColor: 'text-purple-600',
+      onClick: () => onNavigate('study-material'),
+    },
+  ];
+
+  const categories = [
+    {
+      id: 'students',
+      title: 'Students',
+      icon: Users,
+      badgeBg: 'bg-blue-50 text-blue-600',
       items: [
-        { label: 'User Directory', value: 'users' },
-        { label: 'Live Leaderboards', value: 'leaderboard' },
-        { label: 'Student Feedback', value: 'feedback' }
-      ]
+        { label: 'Student Management', action: () => onNavigate('users') },
+        { label: 'Subscriptions', action: () => onNavigate('subscriptions') },
+        { label: 'Student Progress', action: () => onNavigate('reports') },
+      ],
     },
-    { 
-       id: 'topics',
-       title: 'Content Hub', 
-       desc: 'Add and organize topics, videos, and study notes.', 
-       icon: Video,
-       color: 'orange',
-        items: [
-          { label: 'Syllabus wise test', value: 'syllabi' },
-          { label: 'Syllabus Point Management', value: 'syllabus-points' },
-          { label: 'Topic Repository', value: 'topics' },
-          { label: 'Video Lecture Bank', value: 'video-classes' },
-          { label: 'Study Portfolios', value: 'study-material' },
-          { label: 'Review Reports', value: 'reports' }
-        ]
+    {
+      id: 'learning-content',
+      title: 'Learning Content',
+      icon: GraduationCap,
+      badgeBg: 'bg-[#FCE8E9] text-[#D62927]',
+      items: [
+        { label: 'Video Classes', action: () => onNavigate('video-classes') },
+        { label: 'Study Materials', action: () => onNavigate('study-material') },
+        { label: 'Syllabus & Topics', action: () => onNavigate('syllabus-topics') },
+      ],
     },
-    { 
-       id: 'weekly-tests',
-       title: 'Assessments', 
-       desc: 'Manage tests, question banks and exam schedules.', 
-       icon: CheckCircle2,
-       color: 'emerald',
-       items: [
-         { label: 'MCQ Bank', value: 'topic-mcq' },
-         { label: 'Weekly Live Tests', value: 'weekly-tests' },
-         { label: 'Daily Practice', value: 'daily-tests' },
-         { label: 'Custom Question Bank', value: 'question-bank' },
-         { label: 'Reasoning Modules', value: 'reasoning-bank' }
-       ]
+    {
+      id: 'assessments',
+      title: 'Assessments',
+      icon: ClipboardCheck,
+      badgeBg: 'bg-emerald-50 text-[#15803D]',
+      items: [
+        { label: 'Question Bank', action: () => onNavigate('question-hub') },
+        { label: 'Test Series', action: () => onNavigate('test-series') },
+        { label: 'Daily Practice', action: () => onNavigate('daily-tests') },
+        { label: 'Reasoning', action: () => onNavigate('reasoning-bank') },
+      ],
     },
-
+    {
+      id: 'reports',
+      title: 'Reports',
+      icon: BarChart3,
+      badgeBg: 'bg-purple-50 text-purple-600',
+      items: [
+        { label: 'Student Performance', action: () => onNavigate('reports') },
+        { label: 'Leaderboards', action: () => onNavigate('leaderboard') },
+        { label: 'Student Feedback', action: () => onNavigate('feedback') },
+        { label: 'Question Reports', action: () => onNavigate('analytics') },
+      ],
+    },
+    {
+      id: 'payments',
+      title: 'Payments',
+      icon: Wallet,
+      badgeBg: 'bg-amber-50 text-amber-700',
+      items: [
+        { label: 'Subscription Plans', action: () => onNavigate('subscriptions') },
+        { label: 'Payment Transactions', action: () => onNavigate('subscriptions') },
+      ],
+    },
+    {
+      id: 'settings',
+      title: 'Settings',
+      icon: Settings,
+      badgeBg: 'bg-slate-100 text-slate-700',
+      items: [
+        { label: 'Storage Management', action: () => onNavigate('settings-storage') },
+        { label: 'System Settings', action: () => onNavigate('settings-system') },
+        { label: 'Admin Access', action: () => onNavigate('settings-access') },
+      ],
+    },
   ];
 
-  // Dummy data for charts (would be replaced by actual metrics)
-  const chartData = [
-    { name: 'Mon', count: 12 },
-    { name: 'Tue', count: 18 },
-    { name: 'Wed', count: 25 },
-    { name: 'Thu', count: 32 },
-    { name: 'Fri', count: 28 },
-    { name: 'Sat', count: 45 },
-    { name: 'Sun', count: 60 }
-  ];
+  // Real recent activity from actual Firestore records (no fabricated items)
+  const recentActivity = [
+    ...lessons.slice(0, 3).map((l) => ({
+      id: `vid-${l.id}`,
+      kind: 'Video Class',
+      title: l.title,
+      status: String(l.status || 'DRAFT').toUpperCase(),
+      onClick: () => onNavigate('video-classes'),
+    })),
+    ...materials.slice(0, 2).map((m: any) => ({
+      id: `mat-${m.id}`,
+      kind: 'Study Material',
+      title: m.title || m.fileName || 'Study Material',
+      status: String(m.status || 'PUBLISHED').toUpperCase(),
+      onClick: () => onNavigate('study-material'),
+    })),
+  ].slice(0, 5);
 
   return (
-    <div className="space-y-8 pb-10">
-      {/* Hero Section Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => (
-          <Card key={stat.label} className="border-none shadow-sm hover:shadow-md transition-all duration-300 group overflow-hidden relative">
-            <div className={cn("absolute top-0 right-0 h-24 w-24 rounded-full opacity-5 -mr-12 -mt-12 transition-transform duration-500 group-hover:scale-150", stat.bg)} />
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className={cn("p-3 rounded-2xl", stat.bg)}>
-                  <stat.icon className={cn("h-5 w-5", stat.color)} />
-                </div>
-                <span className={cn("text-[10px] font-bold px-2 py-1 rounded-full", 
-                  stat.trend.includes('+') ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'
-                )}>
-                  {stat.trend}
-                </span>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-slate-500">{stat.label}</p>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-900">{stat.value.toLocaleString()}</h3>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Engagement Chart */}
-        <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden bg-white">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-lg">Platform Engagement</CardTitle>
-              <CardDescription>Visualizing student activity over the last 7 days.</CardDescription>
-            </div>
-            <div className="bg-slate-100 p-1 rounded-md flex gap-1">
-              <button className="px-3 py-1 bg-white text-xs font-semibold rounded-sm shadow-sm">Daily</button>
-              <button className="px-3 py-1 text-slate-500 text-xs font-semibold rounded-sm">Weekly</button>
-            </div>
-          </CardHeader>
-          <CardContent>
-             <div className="h-[280px] w-full pt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData}>
-                    <defs>
-                      <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/>
-                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis 
-                      dataKey="name" 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fill: '#64748b', fontSize: 12 }} 
-                      dy={10}
-                    />
-                    <YAxis 
-                      axisLine={false} 
-                      tickLine={false} 
-                      tick={{ fill: '#64748b', fontSize: 12 }}
-                    />
-                    <Tooltip 
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                    />
-                    <Area type="monotone" dataKey="count" stroke="#ef4444" strokeWidth={3} fillOpacity={1} fill="url(#colorCount)" />
-                  </AreaChart>
-                </ResponsiveContainer>
-             </div>
-          </CardContent>
-        </Card>
-
-        {/* Quick Insights / System Health */}
-        <Card className="border-none shadow-sm bg-slate-900 text-white">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-red-500" />
-              Pulse Report
-            </CardTitle>
-            <CardDescription className="text-slate-400">Real-time status markers.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-800/50">
-                <div className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-sm font-medium">Database Latency</span>
-                </div>
-                <span className="text-xs text-slate-400 font-mono">Normal (45ms)</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-800/50">
-                <div className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-sm font-medium">Auth Provider</span>
-                </div>
-                <span className="text-xs text-slate-400 font-mono">Stable</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-800/50 text-red-400 border border-red-500/20">
-                <div className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-red-500" />
-                  <span className="text-sm font-medium italic">Pending Reports</span>
-                </div>
-                <span className="text-xs font-bold font-mono">HIGH PRIORITY</span>
-              </div>
-            </div>
-
-            <button 
-              onClick={() => onNavigate('reports')}
-              className="w-full mt-4 flex items-center justify-between p-4 rounded-2xl bg-red-600 hover:bg-red-700 transition-colors group cursor-pointer"
+    <div className="space-y-6 pb-8">
+      {/* 1. Compact Summary Statistics (Real Firestore Data Only) */}
+      <section aria-label="Academy Summary Statistics">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {statCards.map((stat) => (
+            <button
+              key={stat.label}
+              type="button"
+              onClick={stat.onClick}
+              className="bg-white border border-slate-200 rounded-xl p-4 text-left hover:border-slate-300 transition-colors flex flex-col justify-between min-h-[112px]"
             >
-              <div className="text-left font-bold tracking-tight">
-                <p className="text-[10px] uppercase opacity-70">Review Task</p>
-                <p className="text-sm">Triage Question Reports</p>
+              <stat.icon className={cn('h-5 w-5', stat.iconColor)} />
+              <div className="mt-3">
+                <div className="text-2xl font-bold text-[#0F172A] leading-tight">{stat.value}</div>
+                <div className="text-sm font-medium text-slate-700 mt-0.5">{stat.label}</div>
+                <div className="text-xs text-slate-500 mt-0.5 truncate">{stat.sub}</div>
               </div>
-              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
             </button>
-          </CardContent>
-        </Card>
-      </div>
+          ))}
+        </div>
+      </section>
 
-      {/* Main Navigation Modules */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {mainCategories.map((cat) => (cat.id && (
-          <div key={cat.title} className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <div className={cn("p-1.5 rounded-lg", 
-                cat.color === 'blue' ? 'bg-blue-100 text-blue-600' : 
-                cat.color === 'orange' ? 'bg-orange-100 text-orange-600' : 
-                'bg-emerald-100 text-emerald-600'
-              )}>
-                <cat.icon className="h-4 w-4" />
-              </div>
-              <h3 className="font-bold text-slate-900 tracking-tight">{cat.title}</h3>
-            </div>
-            <Card className="border-none shadow-sm hover:shadow-md transition-shadow">
-              <CardContent className="p-2">
-                <div className="grid gap-1">
-                  {cat.items.map((item) => (
-                    <button
-                      key={item.value}
-                      onClick={() => onNavigate(item.value)}
-                      className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 text-left transition-colors group w-full"
-                    >
-                      <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900 group-hover:pl-1 transition-all">{item.label}</span>
-                      <ExternalLink className="h-3 w-3 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-            <p className="text-[11px] text-slate-400 px-2 leading-relaxed">{cat.desc}</p>
+      {/* 2. Prominent Quick Actions (One-Click Upload & Creation) */}
+      <section aria-label="Quick Actions" className="space-y-3">
+        <h2 className="text-base font-bold text-[#0F172A]">Quick Actions</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            type="button"
+            data-testid="qa-upload-video"
+            onClick={() => onNavigate('video-classes', { openForm: true })}
+            className="bg-[#D62927] hover:bg-[#b82220] text-white rounded-xl px-4 py-4 flex flex-col items-center justify-center gap-2 text-center font-semibold text-sm shadow-sm transition-colors min-h-[76px]"
+          >
+            <Video className="h-5 w-5" />
+            <span>Upload Video Class</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="qa-upload-material"
+            onClick={() => onNavigate('study-material', { openForm: true })}
+            className="bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-200 rounded-xl px-4 py-4 flex flex-col items-center justify-center gap-2 text-center font-semibold text-sm transition-colors min-h-[76px]"
+          >
+            <FileText className="h-5 w-5 text-[#D62927]" />
+            <span>Upload Study Material</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="qa-add-questions"
+            onClick={() => onNavigate('question-hub')}
+            className="bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-200 rounded-xl px-4 py-4 flex flex-col items-center justify-center gap-2 text-center font-semibold text-sm transition-colors min-h-[76px]"
+          >
+            <ListPlus className="h-5 w-5 text-[#D62927]" />
+            <span>Add Questions</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="qa-create-test"
+            onClick={() => onNavigate('test-series')}
+            className="bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-200 rounded-xl px-4 py-4 flex flex-col items-center justify-center gap-2 text-center font-semibold text-sm transition-colors min-h-[76px]"
+          >
+            <FilePlus2 className="h-5 w-5 text-[#D62927]" />
+            <span>Create Test</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Actionable Pending Notice (Only shown when real items exist) */}
+      {(draftVideos > 0 || pendingFeedbackCount > 0) && (
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div className="flex items-center gap-2 text-slate-700">
+            <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+            <span>
+              {draftVideos > 0 && <strong>{draftVideos} draft video {draftVideos === 1 ? 'class' : 'classes'}</strong>}
+              {draftVideos > 0 && pendingFeedbackCount > 0 && ' and '}
+              {pendingFeedbackCount > 0 && <strong>{pendingFeedbackCount} student feedback {pendingFeedbackCount === 1 ? 'item' : 'items'}</strong>}
+              {' '}awaiting review.
+            </span>
           </div>
-        )))}
-      </div>
+          <div className="flex gap-2">
+            {draftVideos > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate('video-classes')}
+                className="text-xs font-semibold text-[#D62927] hover:underline"
+              >
+                Review Drafts
+              </button>
+            )}
+            {pendingFeedbackCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate('feedback')}
+                className="text-xs font-semibold text-[#0F172A] hover:underline"
+              >
+                View Feedback
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
-      {/* Footer System Log */}
-      <div className="flex items-center justify-between border-t border-slate-100 pt-6">
-        <div className="flex items-center gap-2 text-slate-400">
-          <Clock className="h-4 w-4" />
-          <span className="text-xs">Last platform refresh: Just now</span>
+      {/* 3. Manage Academy — 6 Equal-Height Primary Categories */}
+      <section aria-label="Manage Academy" className="space-y-3">
+        <h2 className="text-base font-bold text-[#0F172A]">Manage Academy</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+          {categories.map((cat) => (
+            <div
+              key={cat.id}
+              className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col h-full"
+            >
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                <div className={cn('h-9 w-9 rounded-lg flex items-center justify-center shrink-0', cat.badgeBg)}>
+                  <cat.icon className="h-5 w-5" />
+                </div>
+                <h3 className="text-base font-bold text-[#0F172A]">{cat.title}</h3>
+              </div>
+
+              <div className="divide-y divide-slate-100 flex-1 mt-1">
+                {cat.items.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={item.action}
+                    className="w-full py-2.5 px-1 flex items-center justify-between text-sm text-slate-700 hover:text-[#0F172A] hover:bg-slate-50 rounded-md transition-colors text-left"
+                  >
+                    <span className="font-medium">{item.label}</span>
+                    <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="flex gap-4">
-           {/* Online counter could go here */}
+      </section>
+
+      {/* 4. Recent Activity (Real Firestore Records Only) */}
+      <section aria-label="Recent Activity" className="space-y-3">
+        <h2 className="text-base font-bold text-[#0F172A]">Recent Activity</h2>
+        <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+          {recentActivity.length === 0 ? (
+            <div className="p-6 text-center text-sm text-slate-500">
+              No recent video classes or study materials recorded yet. Use Quick Actions above to upload your first lesson.
+            </div>
+          ) : (
+            recentActivity.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={item.onClick}
+                className="w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 text-left transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Clock className="h-4 w-4 text-slate-400 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#0F172A] truncate">{item.title}</p>
+                    <p className="text-xs text-slate-500">{item.kind}</p>
+                  </div>
+                </div>
+                <span
+                  className={cn(
+                    'text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0',
+                    item.status === 'PUBLISHED'
+                      ? 'bg-emerald-100 text-[#15803D]'
+                      : item.status === 'ARCHIVED'
+                      ? 'bg-slate-200 text-slate-700'
+                      : 'bg-amber-100 text-amber-800'
+                  )}
+                >
+                  {item.status}
+                </span>
+              </button>
+            ))
+          )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -268,9 +268,18 @@ export function normalizeLessonRecord(id: string, raw: any): AcademyLesson & { i
   };
 }
 
-export function VideoClassManagement({ initialVideos }: { initialVideos: VideoClass[] }) {
+export function VideoClassManagement({
+  initialVideos,
+  initialTab = 'library',
+}: {
+  initialVideos: VideoClass[];
+  initialTab?: 'library' | 'wizard' | 'bulk';
+}) {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<'library' | 'wizard' | 'bulk'>('library');
+  const [activeTab, setActiveTab] = useState<'library' | 'wizard' | 'bulk'>(initialTab);
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   const [lessons, setLessons] = useState<(AcademyLesson & { isIncomplete?: boolean; part?: string })[]>([]);
   const [legacyVideos] = useState<VideoClass[]>(Array.isArray(initialVideos) ? initialVideos : []);
   const [loadingLessons, setLoadingLessons] = useState(true);

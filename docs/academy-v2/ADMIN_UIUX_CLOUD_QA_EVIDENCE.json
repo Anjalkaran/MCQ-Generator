@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-12-20T12:01:49.010Z",
+  "gitCommit": "1686f9ab",
+  "stagingUrl": "https://anjalkaran-staging.web.app",
+  "viewportsChecked": [
+    {
+      "width": 320,
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "width": 412,
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "overflowPx": 0,
+      "status": "PASS"
+    },
+    {
+      "width": 1920,
+      "overflowPx": 0,
+      "status": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Removed fabricated Pulse Report, fake 45ms latency & +12% trends",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Real Firestore counts only"
+    },
+    {
+      "name": "All 6 primary Manage Academy categories rendered",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Students, Learning Content, Assessments, Reports, Payments, Settings"
+    },
+    {
+      "name": "Zero horizontal overflow across all 7 viewports (320–1920px)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "[{\"width\":320,\"overflowPx\":0,\"status\":\"PASS\"},{\"width\":360,\"overflowPx\":0,\"status\":\"PASS\"},{\"width\":390,\"overflowPx\":0,\"status\":\"PASS\"},{\"width\":412,\"overflowPx\":0,\"status\":\"PASS\"},{\"width\":768,\"overflowPx\":0,\"status\":\"PASS\"},{\"width\":1366,\"overflowPx\":0,\"status\":\"PASS\"},{\"width\":1920,\"overflowPx\":0,\"status\":\"PASS\"}]"
+    },
+    {
+      "name": "Quick Action: Upload Video Class opens Add New Video form in one click",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Form visible"
+    },
+    {
+      "name": "Quick Action: Upload Study Material opens Add Study Material form in one click",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "PDF form visible"
+    },
+    {
+      "name": "Quick Action: Add Questions opens consolidated Question Bank with both tabs",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Topic MCQ Bank + Custom Question Bank tabs verified"
+    },
+    {
+      "name": "Quick Action: Create Test opens consolidated Test Series with all 4 tabs",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Weekly, Mock, Syllabus-wise, Daily tabs verified"
+    },
+    {
+      "name": "Settings -> Storage Management renders real R2 summary",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Verified"
+    },
+    {
+      "name": "Legacy deep-link ?section=users preserved",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Student Management loaded cleanly"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "docs\\academy-v2\\admin-audit\\screenshots\\01_admin_dashboard.png",
+      "caption": "Before: Previous Admin Dashboard (Cluttered Pulse Report & Fake +12% Metrics)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\01_simplified_dashboard_desktop_1366.png",
+      "caption": "After: Simplified Admin Dashboard — Desktop (1366×768)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\02_simplified_dashboard_mobile_360.png",
+      "caption": "After: Simplified Admin Dashboard — Mobile (360×800)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\03_simplified_dashboard_tablet_768.png",
+      "caption": "After: Simplified Admin Dashboard — Tablet (768×900)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\04_quick_action_upload_video.png",
+      "caption": "Quick Action 1: Upload Video Class (One-Click Add New Form)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\05_quick_action_upload_material.png",
+      "caption": "Quick Action 2: Upload Study Material (One-Click PDF Upload Form)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\06_consolidated_question_bank.png",
+      "caption": "Quick Action 3: Consolidated Question Bank (Topic MCQ + Custom Tabs)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\07_consolidated_test_series.png",
+      "caption": "Quick Action 4: Consolidated Test Series (Weekly, Mock, Syllabus-wise, Daily)"
+    },
+    {
+      "file": "docs\\academy-v2\\admin-uiux\\screenshots\\08_settings_storage_management.png",
+      "caption": "Settings: Storage Management & Private R2 Thresholds"
+    }
+  ]
+}

@@ -172,11 +172,19 @@ interface StudyMaterialManagementProps {
   initialTopics: Topic[];
   initialMaterials: StudyMaterial[];
   initialCategories: Category[];
+  initialView?: 'library' | 'form';
 }
 
-export function StudyMaterialManagement({ initialTopics, initialMaterials }: StudyMaterialManagementProps) {
+export function StudyMaterialManagement({
+  initialTopics,
+  initialMaterials,
+  initialView = 'library',
+}: StudyMaterialManagementProps) {
   const { toast } = useToast();
-  const [view, setView] = useState<'library' | 'form'>('library');
+  const [view, setView] = useState<'library' | 'form'>(initialView);
+  useEffect(() => {
+    setView(initialView);
+  }, [initialView]);
   const [materials, setMaterials] = useState<RichMaterial[]>(() =>
     (Array.isArray(initialMaterials) ? initialMaterials : []).map((m) => normalizeMaterial(m.id, m, initialTopics || []))
   );
