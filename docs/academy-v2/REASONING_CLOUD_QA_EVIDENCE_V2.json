@@ -1,0 +1,116 @@
+{
+  "capturedAt": "2026-12-20T15:14:00.463Z",
+  "gitCommit": "f7e43408",
+  "cloudRunRevision": "anjalkaran-staging-web-00010-q44",
+  "bankSha256": "3bf52209fe9370d1e61a78286bad2f06c766b48dd5f218133b489d8e55007703",
+  "checks": [
+    {
+      "name": "Formal Exam Unauthenticated Rejection (401)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Formal Exam Attempt Creation & Zero Nested Leakage (incl. stepDeg)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "attemptId=rsn-att-510c1f23-dd88-4b6b-87ec-9ac8f4dd0372, bank=1000, leaked=[]"
+    },
+    {
+      "name": "Formal Exam Rejects Unassigned Question ID (400)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "Formal Exam Atomic Server-Side Scoring & Post-Submit Solutions",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "score=2/20, atomic=true"
+    },
+    {
+      "name": "Formal Exam Duplicate Submission Rejected (409)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "Venn Diagram Tamil Visual Solution Verified",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Tamil solution rendered cleanly"
+    },
+    {
+      "name": "Non-Verbal Analogy Hindi Visual Solution Verified",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Hindi solution rendered cleanly"
+    },
+    {
+      "name": "7-Viewport Zero Horizontal Overflow (320px–1920px)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "maxOverflow=0px"
+    },
+    {
+      "name": "Admin Reasoning Bank Populated Count (No Zero/Loading Artifact)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "displayedCount=1,000"
+    },
+    {
+      "name": "Admin Tabbed Preview Modal Verified",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Question / Solution / Verification tabs rendered cleanly"
+    },
+    {
+      "name": "Zero Uncaught Runtime Page Errors",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "pageErrors=0"
+    }
+  ],
+  "viewportsChecked": [
+    {
+      "width": 320,
+      "height": 640,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 412,
+      "height": 915,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflowPx": 0,
+      "pass": true
+    }
+  ],
+  "shots": [
+    "01_student_mobile_syllabus_and_series_360px.png",
+    "02_student_cubes_dice_360px.png",
+    "03_student_venn_tamil_solution_360px.png",
+    "04_student_analogy_hindi_solution_360px.png",
+    "05_student_figure_matrix_1366px.png",
+    "06_admin_reasoning_populated_1000_1366px.png",
+    "07_admin_tabbed_preview_modal_1366px.png"
+  ]
+}

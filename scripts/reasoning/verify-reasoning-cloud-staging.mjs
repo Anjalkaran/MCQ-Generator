@@ -142,8 +142,9 @@ async function main() {
 
     await loginAdmin(page, BASE_URL, STG_PASS);
     await page.goto(`${BASE_URL}/dashboard/reasoning-test`, { waitUntil: 'load', timeout: 60000 });
-    await page.getByText('Reasoning Practice').waitFor({ state: 'visible', timeout: 45000 });
-    await page.waitForTimeout(800);
+    await page.getByText('Loading Reasoning Practice Studio...').waitFor({ state: 'hidden', timeout: 45000 }).catch(() => {});
+    await page.getByText('Question 1 of 20').waitFor({ state: 'visible', timeout: 45000 });
+    await page.waitForTimeout(500);
     await dismissDialogs(page);
 
     // Verify MTS Syllabus Notice + compact header + viewport-accurate 360x800 shot (zero bottom-nav overlay!)
