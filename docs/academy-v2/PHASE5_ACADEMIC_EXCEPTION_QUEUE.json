@@ -1,0 +1,708 @@
+{
+  "generatedAt": "2026-12-20T13:52:09.174Z",
+  "count": 78,
+  "items": [
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::2",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Which of the following is NOT included in the definition of a \"complainant\" under Section 2(5)?",
+      "originalAnswer": "A voluntary consumer association, whether registered or not",
+      "status": "SOURCE_REQUIRED",
+      "issue": "General consumer law statutory definition, not specific to DoP mandate.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::10",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "As per Section 2(4), the \"Central Authority\" refers to:",
+      "originalAnswer": "The Central Consumer Protection Authority (CCPA)",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act 2019 reference outside core DoP postal acts.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::13",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "The term \"deficiency\" in a service, as defined in Section 2(11), includes which of the following?",
+      "originalAnswer": "An act of negligence by the service provider causing loss to the consumer.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act section reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::23",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "When does a complaint officially become a \"consumer dispute\" as per Section 2(8)?",
+      "originalAnswer": "When the person against whom the complaint is made denies or disputes the allegations.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::26",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "The definition of \"deficiency\" in Section 2(11) includes a service provider's act of deliberately withholding relevant information from the consumer. This is an example of:",
+      "originalAnswer": "A specific inclusion within the definition of deficiency.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::37",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Which of the following is a key characteristic of an \"unfair contract\" under Section 2(46)?",
+      "originalAnswer": "The terms cause a significant change in the consumer's rights, placing them at a disadvantage.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::41",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Who is the designated Chairperson of the Central Consumer Protection Council as per Section 3(2)?",
+      "originalAnswer": "The Minister-in-charge of the Department of Consumer Affairs in the Central Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::42",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Who is responsible for establishing the State Consumer Protection Councils under Section 6(1)?",
+      "originalAnswer": "Every State Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::44",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Who is the designated Chairperson of the District Consumer Protection Council as per Section 8(2)?",
+      "originalAnswer": "The Collector of the district",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::48",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "The State Government establishes the District Consumer Protection Council. Who prescribes the rules for the procedure of conducting its business?",
+      "originalAnswer": "The State Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::53",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "A person aggrieved by an order of a District Commission must file an appeal to the State Commission within what time period?",
+      "originalAnswer": "45 days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::54",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "To file an appeal against a District Commission's order that requires payment of ₹2,00,000, what is the mandatory pre-deposit amount?",
+      "originalAnswer": "₹1,00,000",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::55",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Under which circumstance is an appeal against an order of a District Commission NOT allowed?",
+      "originalAnswer": "If the order was passed to enforce a settlement reached through mediation.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::56",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "According to the revised 2021 Rules, what is the pecuniary jurisdiction of the State Commission for original complaints?",
+      "originalAnswer": "More than ₹50 Lakh but not more than ₹2 Crore",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act pecuniary limits reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::57",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "Besides original and appellate jurisdiction, what other type of jurisdiction does the State Commission possess under Section 47?",
+      "originalAnswer": "Revisional Jurisdiction",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::58",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "An appeal can be filed with the National Commission against an appellate order of the State Commission only if the case involves:",
+      "originalAnswer": "A substantial question of law",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::59",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "An appeal against an original order passed by the State Commission lies with the National Commission and must be filed within:",
+      "originalAnswer": "30 days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::60",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "What is the goal for the disposal of an appeal by the State or National Commission, as mentioned in Section 52?",
+      "originalAnswer": "To endeavor to dispose of it within 90 days from the date of its admission.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::61",
+      "topic": "Consumer Protection Act, 2019",
+      "question": "As per the 2021 Rules, the National Commission has the pecuniary jurisdiction to entertain original complaints where the value of goods or services paid as consideration is:",
+      "originalAnswer": "More than ₹2 Crore",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Consumer Protection Act pecuniary limits reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "topicMCQs::jEY7oPiSzF7YvKK9BjUR::32",
+      "topic": "SSA",
+      "question": "An SSA is closed for the intended marriage of the account holder. The closure is not allowed before:",
+      "originalAnswer": "One month from the date of the intended marriage.",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Specific rule citation for SSA marriage closure window requires validation against latest SB orders.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::8",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "A Post Box and Post Bag can be rented together for a period of one year by paying:",
+      "originalAnswer": "Rs. 250",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires verification against current Post Office brochure/tariff schedule.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::15",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "What are the dimensions of a standard Postcard in India?",
+      "originalAnswer": "14 cm x 9 cm",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Needs exact Postal Manual / PO Guide Part I citation.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::18",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "What is the minimum number of articles required to avail the Direct Post service?",
+      "originalAnswer": "1000",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires official Directorate product brochure reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::28",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "Which of the following describes the 'Retail Post' service?",
+      "originalAnswer": "All of the above",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires Directorate guidelines reference.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::44",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "What is the retention period of a 'Poste Restante' article (other than from a foreign country)?",
+      "originalAnswer": "1 month",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::45",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "What is the minimum amount required to open a Philatelic Deposit Account (PDA) in India?",
+      "originalAnswer": "Rs. 200",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires Philately Bureau operational guidelines citation.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::46",
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "question": "What is the maximum number of International Financial System (IFS) money transfer transactions a single receiver can accept in a calendar year?",
+      "originalAnswer": "30",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires International Mails / Money Transfer Directorate rules citation.",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::78",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave can normally be combined with:",
+      "originalAnswer": "Regular leave and holidays subject to rules",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::79",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave for blood donation is generally granted to encourage:",
+      "originalAnswer": "Public service activities",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::80",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "How many days of Special Casual Leave (SCL) are generally admissible for Blood Donation?",
+      "originalAnswer": "1 day",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::81",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave for participation in sports events may be granted up to:",
+      "originalAnswer": "30 days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::82",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "For male Government servants undergoing vasectomy operation, Special Casual Leave is admissible up to:",
+      "originalAnswer": "5 working days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::83",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave admissible for female Government servant undergoing tubectomy operation is:",
+      "originalAnswer": "10 working days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::84",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "If wife undergoes tubectomy/laparoscopy operation, husband may be granted Special Casual Leave up to:",
+      "originalAnswer": "3 working days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::85",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Under Government instructions, Special Casual Leave (SCL) for participation in sports events is generally admissible up to:",
+      "originalAnswer": "30 days in a calendar year",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::86",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave granted for participation in sports is treated as:",
+      "originalAnswer": "Duty",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::88",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave for blood donation is generally admissible for:",
+      "originalAnswer": "1 day",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::89",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Special Casual Leave is granted for:",
+      "originalAnswer": "Approved special purposes",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::90",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Leave Not Due (LND) is granted on which leave account under CCS (Leave) Rules?",
+      "originalAnswer": "Half Pay Leave Account",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::91",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "What is the maximum amount of Leave Not Due admissible during entire service?",
+      "originalAnswer": "360 days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::92",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Leave Not Due is generally granted:",
+      "originalAnswer": "On medical certificate",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::93",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Leave Not Due can be granted only if the authority is satisfied that:",
+      "originalAnswer": "Employee will return to duty and earn leave",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::94",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Leave Not Due granted is later adjusted against:",
+      "originalAnswer": "Future Half Pay Leave earned",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::95",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Commuted Leave under CCS (Leave) Rules is granted by debiting:",
+      "originalAnswer": "Half Pay Leave account",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::96",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "When 20 days of Commuted Leave is sanctioned, how many days are debited from Half Pay Leave account?",
+      "originalAnswer": "40 days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::97",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Commuted Leave is admissible with:",
+      "originalAnswer": "Half Pay Leave at full pay",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::98",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Commuted Leave may be granted without medical certificate up to:",
+      "originalAnswer": "60 days",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::99",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Commuted Leave is generally not granted when the authority believes the employee:",
+      "originalAnswer": "May not return to duty",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::100",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Under which Rule of CCS (Leave) Rules is Earned Leave governed?",
+      "originalAnswer": "Rule 26",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::101",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Half Pay Leave is covered under which Rule of CCS (Leave) Rules?",
+      "originalAnswer": "Rule 29",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::102",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Commuted Leave is governed under which Rule?",
+      "originalAnswer": "Rule 30",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::88YJh0VvJaYqHEJ0KRDf::103",
+      "topic": "CCS Leave Rule _merged_1781183585128.json",
+      "question": "Leave Not Due is governed under which Rule?",
+      "originalAnswer": "Rule 31",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::29",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "As per Section 36A, the retrospective power to make rules cannot go back earlier than which date?",
+      "originalAnswer": "The date the Act received the Presidential Assent",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::30",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "As per Section 3(c), what does the term 'appointed day' specifically mean in relation to a Tribunal?",
+      "originalAnswer": "The date with effect from which the Tribunal is established by notification",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::32",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "According to Section 15(1)(c), the State Administrative Tribunal (SAT) has jurisdiction over persons whose services are placed at the disposal of the State Government by:",
+      "originalAnswer": "A Local or other authority or Corporation owned/controlled by the State Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::33",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 22(3), the Tribunal has the same power as a Civil Court in respect of 'reviewing its decisions'. This refers to:",
+      "originalAnswer": "The power to hear the case again (Review Jurisdiction)",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::34",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 36, which specific power is granted to the 'appropriate Government' (and not exclusively Central Government) regarding the Chairman?",
+      "originalAnswer": "Financial and administrative powers exerciseable by the Chairman over Benches",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::35",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "According to the Enacting Clause, in which year of the Republic of India was the Administrative Tribunals Act enacted?",
+      "originalAnswer": "Thirty-sixth Year",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::36",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "As per Section 5(4)(c), the Chairman can authorize the Judicial/Administrative Member of one Bench to also discharge functions in:",
+      "originalAnswer": "Another Bench of the Tribunal",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::37",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "According to Section 1(3), the provisions of the Act related to the Central Administrative Tribunal (CAT) come into force on which specific date notified by the Central Government?",
+      "originalAnswer": "1st July, 1985",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::38",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 2(d), which secretarial staff are EXCLUDED from the Act in the case of a Union territory having a Legislature?",
+      "originalAnswer": "Staff of the Legislature of that Union Territory",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::39",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "What does 'Appropriate Government' mean specifically in relation to a State Administrative Tribunal (SAT) under Section 3(d)?",
+      "originalAnswer": "The State Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::40",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "As per the proviso to Section 6(2)(a), for how long must an officer have held the post of 'Additional Secretary' to the Government of India to be qualified as an Administrative Member?",
+      "originalAnswer": "Five years",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::41",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 10A (proviso), what is the combined total term in office permitted for a person serving as the Chairman of a Tribunal?",
+      "originalAnswer": "Five years",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::42",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "According to Section 11(e), a Member (other than the Chairman) who ceases to hold office is eligible for which specific role?",
+      "originalAnswer": "Chairman, Vice-Chairman or other Member of any other Tribunal",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::43",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Section 12(2) provides that the appropriate Government may designate one or more Members as Vice-Chairman, and such Members perform functions delegated by whom?",
+      "originalAnswer": "The Chairman (by order in writing)",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::44",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Who determines the 'salaries and allowances and conditions of service' of the officers and employees of the Tribunal under Section 13(2)?",
+      "originalAnswer": "The appropriate Government by rules",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::45",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Section 18(1) states that distribution of business among the Benches is Specified via notification by which entity?",
+      "originalAnswer": "The appropriate Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::46",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Which specific principle guides a Tribunal in regulating its own procedure as per Section 22(1)?",
+      "originalAnswer": "Principle of Natural Justice",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::47",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 22(1), a Tribunal has the power to decide which of the following regarding its sittings?",
+      "originalAnswer": "Whether to sit in public or in private",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::48",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Section 22(3)(h) allows a Tribunal to exercise Civil Court powers regarding which order?",
+      "originalAnswer": "Setting aside any order of dismissal for default or an ex parte order",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::49",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "To represent its case before the Tribunal under Section 23(2), an authority may authorize legal practitioners OR whom?",
+      "originalAnswer": "Any of its officers as presenting officers",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::50",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "As per Section 29(4)(a), upon transfer of a suit, whose duty is it to forward the records of such suit or proceeding to the Tribunal?",
+      "originalAnswer": "The transferring Court or other authority",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::52",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Section 34 gives power to whom to make orders published in the Official Gazette for removing 'difficulties'?",
+      "originalAnswer": "The Central Government",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::53",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 35(2)(d), what extra detail about fees was added for the Central Government to prescribe?",
+      "originalAnswer": "Fees for the service or execution of processes",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::54",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Section 36(c) allows the 'appropriate Government' to make rules regarding which category of matters?",
+      "originalAnswer": "Any other matter NOT being a matter specified in section 35",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::55",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "The power of retrospective rule-making (Section 36A) is limited by which major protection?",
+      "originalAnswer": "It shall not prejudicially affect the interests of any person to whom such rule is applicable",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    },
+    {
+      "uid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::56",
+      "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+      "question": "Under Section 37(1), who has the power to suggest a modification or agree that a rule should NOT be made?",
+      "originalAnswer": "Both Houses of Parliament",
+      "status": "SOURCE_REQUIRED",
+      "issue": "Requires human academic review or authoritative source confirmation",
+      "independentlyVerifiedPass2": false
+    }
+  ]
+}
