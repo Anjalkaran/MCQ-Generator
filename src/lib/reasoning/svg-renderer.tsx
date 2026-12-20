@@ -500,11 +500,12 @@ export function ReasoningSvgDiagram({
             <circle cx="76" cy="45" r="13" fill="#DCFCE7" stroke={GREEN} strokeWidth="2" />
           </>
         )}
-        {spec.layout === 'chain_overlap' && (
+        {spec.layout === 'subset_with_overlap' && (
           <>
-            <circle cx="34" cy="45" r="18" fill="none" stroke={NAVY} strokeWidth="2.2" />
-            <circle cx="60" cy="45" r="18" fill="none" stroke={RED} strokeWidth="2.2" />
-            <circle cx="86" cy="45" r="18" fill="none" stroke={GREEN} strokeWidth="2.2" />
+            {/* Outer set (e.g., Women) containing inner subset (e.g., Mothers), with third set (e.g., Postal Assistants) overlapping both */}
+            <circle cx="44" cy="45" r="28" fill="#EFF6FF" stroke={NAVY} strokeWidth="2.2" />
+            <circle cx="40" cy="45" r="14" fill="#FEF2F2" stroke={RED} strokeWidth="2" />
+            <circle cx="76" cy="45" r="22" fill="none" stroke={GREEN} strokeWidth="2.4" />
           </>
         )}
         {spec.layout === 'all_overlap' && (

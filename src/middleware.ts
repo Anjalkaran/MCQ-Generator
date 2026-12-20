@@ -28,13 +28,15 @@ export function middleware(request: NextRequest) {
   // instead of Basic Auth) so each API route can enforce its own strict Firebase Admin/Student auth.
   const authHeader = request.headers.get('authorization') || '';
   if (
-    request.method === 'POST' &&
     authHeader.startsWith('Bearer ') &&
-    (request.nextUrl.pathname === '/api/video/upload-url' ||
-      request.nextUrl.pathname === '/api/video/verify-object' ||
-      request.nextUrl.pathname === '/api/study-material/upload-url' ||
-      request.nextUrl.pathname === '/api/study-material/access-url' ||
-      request.nextUrl.pathname === '/api/study-material/upload')
+    ((request.method === 'POST' &&
+      (request.nextUrl.pathname === '/api/video/upload-url' ||
+        request.nextUrl.pathname === '/api/video/verify-object' ||
+        request.nextUrl.pathname === '/api/study-material/upload-url' ||
+        request.nextUrl.pathname === '/api/study-material/access-url' ||
+        request.nextUrl.pathname === '/api/study-material/upload' ||
+        request.nextUrl.pathname === '/api/reasoning/exam-score')) ||
+      (request.method === 'GET' && request.nextUrl.pathname === '/api/reasoning/exam-paper'))
   ) {
     const res = NextResponse.next();
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');

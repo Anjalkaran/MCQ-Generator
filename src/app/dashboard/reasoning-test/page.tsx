@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
+import { useDashboard } from "@/context/dashboard-context";
 import { ReasoningSvgDiagram } from "@/lib/reasoning/svg-renderer";
 import { generateFull1000ReasoningBank } from "@/lib/reasoning/full-bank-generator";
 import type { ReasoningDifficulty, ReasoningExamCode, ReasoningQuestionV2 } from "@/lib/reasoning/schema";
@@ -16,10 +17,14 @@ import {
   ChevronRight,
   RotateCcw,
   Lightbulb,
-  ShieldCheck,
   Sparkles,
   BookOpen,
   Loader2,
+  SlidersHorizontal,
+  Bookmark,
+  SkipForward,
+  AlertTriangle,
+  Info,
 } from "lucide-react";
 
 type LangCode = "en" | "ta" | "hi";
@@ -29,92 +34,121 @@ const UI_TEXT: Record<
   {
     title: string;
     subtitle: string;
+    filters: string;
     allTopics: string;
     allExams: string;
     allLevels: string;
+    sessionSize: string;
     questionOf: (i: number, total: number) => string;
     correct: string;
     incorrect: string;
     solutionTitle: string;
     stepsTitle: string;
     shortcutTitle: string;
+    commonMistakeTitle: string;
     wrongAnalysisTitle: string;
     prev: string;
     next: string;
+    skip: string;
     reset: string;
     scoreLabel: string;
-    verifiedBadge: string;
+    practiceBadge: string;
   }
 > = {
   en: {
-    title: "Reasoning & Analytical Ability",
-    subtitle: "Structured Non-Verbal SVG & Analytical Practice (PA/SA & IP Syllabus)",
+    title: "Reasoning Practice",
+    subtitle: "PA / SA & Inspector Posts Syllabus",
+    filters: "Filters",
     allTopics: "All Topics",
-    allExams: "All Exams",
+    allExams: "All Applicable Exams",
     allLevels: "All Levels",
+    sessionSize: "Session Size",
     questionOf: (i, t) => `Question ${i} of ${t}`,
     correct: "Correct Answer!",
     incorrect: "Not quite right — review the visual solution below.",
     solutionTitle: "Detailed Visual Solution",
     stepsTitle: "Step-by-Step Explanation",
-    shortcutTitle: "Exam Shortcut",
+    shortcutTitle: "Exam Tip",
+    commonMistakeTitle: "Common Mistake to Avoid",
     wrongAnalysisTitle: "Why Other Options Are Incorrect",
     prev: "Previous",
     next: "Next",
+    skip: "Skip",
     reset: "Reset",
     scoreLabel: "Score",
-    verifiedBadge: "Independently Verified",
+    practiceBadge: "Practice Question",
   },
   ta: {
-    title: "தர்க்க அறிவு & பகுப்பாய்வு திறன்",
-    subtitle: "பட வடிவ SVG & தர்க்கவியல் பயிற்சி (PA/SA & IP பாடத்திட்டம்)",
+    title: "தர்க்க அறிவு பயிற்சி",
+    subtitle: "PA / SA & IP பாடத்திட்டம்",
+    filters: "வடிகட்டிகள்",
     allTopics: "அனைத்து தலைப்புகள்",
     allExams: "அனைத்து தேர்வுகள்",
     allLevels: "அனைத்து நிலைகள்",
+    sessionSize: "பயிற்சி அளவு",
     questionOf: (i, t) => `வினா ${i} / ${t}`,
     correct: "சரியான விடை!",
     incorrect: "தவறான விடை — கீழே உள்ள காட்சி விளக்கத்தைப் பாருங்கள்.",
     solutionTitle: "விரிவான காட்சித் தீர்வு",
     stepsTitle: "படிப்படியான விளக்கம்",
-    shortcutTitle: "தேர்வு குறுக்குவழி",
+    shortcutTitle: "தேர்வு குறிப்பு",
+    commonMistakeTitle: "தவிர்க்க வேண்டிய பொதுத் தவறு",
     wrongAnalysisTitle: "மற்ற விருப்பங்கள் ஏன் தவறானவை",
     prev: "முந்தையது",
     next: "அடுத்தது",
+    skip: "தவிர்",
     reset: "மீட்டமை",
     scoreLabel: "மதிப்பெண்",
-    verifiedBadge: "தனித்து சரிபார்க்கப்பட்டது",
+    practiceBadge: "பயிற்சி வினா",
   },
   hi: {
-    title: "तर्कशक्ति एवं विश्लेषणात्मक योग्यता",
-    subtitle: "संरचित नॉन-वर्बल SVG और विश्लेषणात्मक अभ्यास (PA/SA एवं IP पाठ्यक्रम)",
+    title: "तर्कशक्ति अभ्यास",
+    subtitle: "PA / SA एवं IP पाठ्यक्रम",
+    filters: "फ़िल्टर",
     allTopics: "सभी विषय",
     allExams: "सभी परीक्षाएँ",
     allLevels: "सभी स्तर",
+    sessionSize: "अभ्यास सत्र",
     questionOf: (i, t) => `प्रश्न ${i} / ${t}`,
     correct: "सही उत्तर!",
     incorrect: "गलत उत्तर — नीचे दिया गया दृश्य समाधान देखें।",
     solutionTitle: "विस्तृत दृश्य समाधान",
     stepsTitle: "चरण-दर-चरण व्याख्या",
-    shortcutTitle: "परीक्षा शॉर्टकट",
+    shortcutTitle: "परीक्षा सुझाव",
+    commonMistakeTitle: "सामान्य गलती से बचें",
     wrongAnalysisTitle: "अन्य विकल्प गलत क्यों हैं",
     prev: "पिछला",
     next: "अगला",
+    skip: "छोड़ें",
     reset: "रीसेट",
     scoreLabel: "स्कोर",
-    verifiedBadge: "स्वतंत्र रूप से सत्यापित",
+    practiceBadge: "अभ्यास प्रश्न",
   },
 };
 
 export default function ReasoningTestPage() {
+  const { selectedCategory } = useDashboard();
   const [questions, setQuestions] = useState<ReasoningQuestionV2[]>([]);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<LangCode>("en");
+  const [showFilters, setShowFilters] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string>("ALL");
-  const [selectedExam, setSelectedExam] = useState<string>("ALL");
+  const [selectedExam, setSelectedExam] = useState<string>("PA");
   const [selectedDiff, setSelectedDiff] = useState<string>("ALL");
+  const [sessionSize, setSessionSize] = useState<number>(20);
+  const [overrideNonReasoningExam, setOverrideNonReasoningExam] = useState(false);
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, "A" | "B" | "C" | "D">>({});
+  const [bookmarked, setBookmarked] = useState<Record<string, boolean>>({});
+
+  // Sync exam filter when global exam selector changes
+  useEffect(() => {
+    if (selectedCategory === "PA" || selectedCategory === "IP" || selectedCategory === "GROUP B") {
+      setSelectedExam(selectedCategory);
+      setOverrideNonReasoningExam(false);
+    }
+  }, [selectedCategory]);
 
   useEffect(() => {
     let active = true;
@@ -142,12 +176,9 @@ export default function ReasoningTestPage() {
     };
   }, []);
 
-  const topics = useMemo(() => {
-    const set = new Set(questions.map((q) => q.topic));
-    return Array.from(set);
-  }, [questions]);
+  const topics = useMemo(() => Array.from(new Set(questions.map((q) => q.topic))), [questions]);
 
-  const filtered = useMemo(() => {
+  const filteredAll = useMemo(() => {
     return questions.filter((q) => {
       if (selectedTopic !== "ALL" && q.topic !== selectedTopic) return false;
       if (selectedExam !== "ALL" && !q.examCategories.includes(selectedExam as ReasoningExamCode)) return false;
@@ -156,11 +187,22 @@ export default function ReasoningTestPage() {
     });
   }, [questions, selectedTopic, selectedExam, selectedDiff]);
 
+  const sessionQuestions = useMemo(() => {
+    if (sessionSize === 0 || filteredAll.length <= sessionSize) return filteredAll;
+    // Balanced spread across matching topics for the chosen session size (10, 20, 50)
+    const step = Math.max(1, Math.floor(filteredAll.length / sessionSize));
+    const picked: ReasoningQuestionV2[] = [];
+    for (let i = 0; i < filteredAll.length && picked.length < sessionSize; i += step) {
+      picked.push(filteredAll[i]);
+    }
+    return picked;
+  }, [filteredAll, sessionSize]);
+
   useEffect(() => {
     setCurrentIdx(0);
-  }, [selectedTopic, selectedExam, selectedDiff]);
+  }, [selectedTopic, selectedExam, selectedDiff, sessionSize]);
 
-  const currentQ = filtered[currentIdx] || null;
+  const currentQ = sessionQuestions[currentIdx] || null;
   const selectedOpt = currentQ ? answers[currentQ.id] : undefined;
   const isAnswered = Boolean(selectedOpt);
   const isCorrect = currentQ ? selectedOpt === currentQ.correctOptionId : false;
@@ -168,104 +210,162 @@ export default function ReasoningTestPage() {
   const stats = useMemo(() => {
     let attempted = 0;
     let correct = 0;
-    for (const q of filtered) {
+    for (const q of sessionQuestions) {
       if (answers[q.id]) {
         attempted++;
         if (answers[q.id] === q.correctOptionId) correct++;
       }
     }
     return { attempted, correct };
-  }, [filtered, answers]);
+  }, [sessionQuestions, answers]);
 
   const t = UI_TEXT[lang];
+  const isNonReasoningExam = (selectedCategory === "MTS" || selectedCategory === "POSTMAN") && !overrideNonReasoningExam;
 
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto py-16 flex flex-col items-center justify-center gap-3 text-slate-600">
         <Loader2 className="h-7 w-7 animate-spin text-[#D62927]" />
-        <p className="text-sm font-medium">Loading verified Reasoning Question Bank...</p>
+        <p className="text-sm font-medium">Loading Reasoning Practice Studio...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4 pb-10 px-1 sm:px-0">
-      {/* Compact Header & Language Switcher */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="max-w-3xl mx-auto space-y-3.5 pb-28 md:pb-10 px-1 sm:px-0">
+      {/* Syllabus Applicability Notice when MTS / Postman is globally selected */}
+      {isNonReasoningExam && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-amber-950">
+          <div className="flex items-start gap-2.5">
+            <Info className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold">Official Syllabus Notice ({selectedCategory})</p>
+              <p className="text-amber-900 mt-0.5">
+                Per Directorate Order F. No. 17-08/2018-SPB-I, MTS &amp; Postman Paper I Part B has 0 reasoning questions
+                (10 General Awareness + 10 Arithmetic). Reasoning is prescribed for <strong>PA / SA</strong> (20 Qs) and{" "}
+                <strong>Inspector Posts (IP)</strong>.
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setSelectedExam("PA");
+              setOverrideNonReasoningExam(true);
+            }}
+            className="shrink-0 bg-[#0F172A] hover:bg-slate-800 text-white rounded-xl text-xs h-9"
+          >
+            Practice PA/SA Reasoning
+          </Button>
+        </div>
+      )}
+
+      {/* Compact Header, Language Switcher & Collapsible Filter Control */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-[#0F172A] leading-tight">{t.title}</h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">{t.subtitle}</p>
+            <h1 className="text-base sm:text-lg font-bold text-[#0F172A] leading-tight truncate">{t.title}</h1>
+            <p className="text-xs text-slate-500 truncate">
+              {selectedTopic === "ALL" ? t.subtitle : selectedTopic} •{" "}
+              {selectedExam === "PA" ? "PA / SA" : selectedExam === "ALL" ? "All Exams" : selectedExam}
+            </p>
           </div>
-          <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 self-start sm:self-auto shrink-0">
-            {(
-              [
-                { code: "en", label: "English" },
-                { code: "ta", label: "தமிழ்" },
-                { code: "hi", label: "हिन्दी" },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => setLang(item.code)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[34px] ${
-                  lang === item.code ? "bg-[#D62927] text-white shadow-sm" : "text-slate-700 hover:text-[#0F172A]"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="inline-flex items-center rounded-xl bg-slate-100 p-0.5">
+              {(
+                [
+                  { code: "en", label: "EN" },
+                  { code: "ta", label: "தமிழ்" },
+                  { code: "hi", label: "हिन्दी" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLang(item.code)}
+                  className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors min-h-[34px] ${
+                    lang === item.code ? "bg-[#D62927] text-white shadow-sm" : "text-slate-700 hover:text-[#0F172A]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFilters((v) => !v)}
+              className={`h-9 px-2.5 rounded-xl text-xs gap-1.5 ${showFilters ? "border-[#D62927] text-[#D62927]" : ""}`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t.filters}</span>
+            </Button>
           </div>
         </div>
 
-        {/* Clean Filter Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <select
-            aria-label="Filter by topic"
-            value={selectedTopic}
-            onChange={(e) => setSelectedTopic(e.target.value)}
-            className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#D62927]/30"
-          >
-            <option value="ALL">
-              {t.allTopics} ({questions.length})
-            </option>
-            {topics.map((topic) => (
-              <option key={topic} value={topic}>
-                {topic} ({questions.filter((q) => q.topic === topic).length})
+        {/* Compact Collapsible Filter Panel */}
+        {showFilters && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+            <select
+              aria-label="Filter by topic"
+              value={selectedTopic}
+              onChange={(e) => setSelectedTopic(e.target.value)}
+              className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-[#0F172A]"
+            >
+              <option value="ALL">
+                {t.allTopics} ({questions.length})
               </option>
-            ))}
-          </select>
+              {topics.map((topic) => (
+                <option key={topic} value={topic}>
+                  {topic} ({questions.filter((q) => q.topic === topic).length})
+                </option>
+              ))}
+            </select>
 
-          <select
-            aria-label="Filter by exam"
-            value={selectedExam}
-            onChange={(e) => setSelectedExam(e.target.value)}
-            className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#D62927]/30"
-          >
-            <option value="ALL">{t.allExams}</option>
-            <option value="PA">PA / SA (Paper I Part B)</option>
-            <option value="IP">Inspector Posts (IP)</option>
-            <option value="GROUP B">PS Group B</option>
-          </select>
+            <select
+              aria-label="Filter by exam"
+              value={selectedExam}
+              onChange={(e) => setSelectedExam(e.target.value)}
+              className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-[#0F172A]"
+            >
+              <option value="PA">PA / SA (Paper I Part B)</option>
+              <option value="IP">Inspector Posts (IP)</option>
+              <option value="GROUP B">PS Group B</option>
+              <option value="ALL">{t.allExams}</option>
+            </select>
 
-          <select
-            aria-label="Filter by difficulty"
-            value={selectedDiff}
-            onChange={(e) => setSelectedDiff(e.target.value)}
-            className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs sm:text-sm font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#D62927]/30"
-          >
-            <option value="ALL">{t.allLevels}</option>
-            <option value="EASY">Easy</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HARD">Hard</option>
-          </select>
-        </div>
+            <select
+              aria-label="Filter by difficulty"
+              value={selectedDiff}
+              onChange={(e) => setSelectedDiff(e.target.value)}
+              className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-[#0F172A]"
+            >
+              <option value="ALL">{t.allLevels}</option>
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HARD">Hard</option>
+            </select>
 
-        {/* Progress & Score Strip */}
-        <div className="flex items-center justify-between text-xs text-slate-600 pt-1 border-t border-slate-100">
+            <select
+              aria-label="Select session size"
+              value={sessionSize}
+              onChange={(e) => setSessionSize(Number(e.target.value))}
+              className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-[#0F172A]"
+            >
+              <option value={10}>{t.sessionSize}: 10 Questions</option>
+              <option value={20}>{t.sessionSize}: 20 Questions</option>
+              <option value={50}>{t.sessionSize}: 50 Questions</option>
+              <option value={0}>{t.sessionSize}: Entire Topic ({filteredAll.length})</option>
+            </select>
+          </div>
+        )}
+
+        {/* Compact Session Progress Strip */}
+        <div className="flex items-center justify-between text-xs text-slate-600 pt-1.5 border-t border-slate-100">
           <span className="font-semibold text-[#0F172A]">
-            {filtered.length > 0 ? t.questionOf(currentIdx + 1, filtered.length) : "0 questions"}
+            {sessionQuestions.length > 0 ? t.questionOf(currentIdx + 1, sessionQuestions.length) : "0 questions"}
           </span>
           <div className="flex items-center gap-3">
             <span className="font-semibold text-[#15803D]">
@@ -288,24 +388,37 @@ export default function ReasoningTestPage() {
       {!currentQ ? (
         <Card className="border-slate-200 bg-white">
           <CardContent className="py-12 text-center text-slate-500 text-sm">
-            No reasoning questions match the selected filters. Reset filters to view all {questions.length} verified questions.
+            No reasoning questions match the selected filters. Open Filters to reset.
           </CardContent>
         </Card>
       ) : (
         <Card className="border-slate-200 bg-white shadow-sm overflow-hidden">
-          <CardContent className="p-4 sm:p-6 space-y-5">
-            {/* Metadata Badges */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-[#0F172A] text-white hover:bg-[#0F172A] text-[11px] font-semibold">
-                {currentQ.topic}
-              </Badge>
-              <Badge variant="outline" className="text-[11px] font-semibold border-slate-300 text-slate-700">
-                {currentQ.difficulty}
-              </Badge>
-              <Badge variant="outline" className="text-[11px] font-medium border-emerald-200 bg-emerald-50 text-[#15803D]">
-                <ShieldCheck className="h-3 w-3 mr-1" /> {t.verifiedBadge}
-              </Badge>
-              <span className="ml-auto text-[11px] font-mono text-slate-400">{currentQ.id}</span>
+          <CardContent className="p-4 sm:p-6 space-y-4">
+            {/* Clean Student-Friendly Header Badges (zero technical IDs or dev jargon) */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge className="bg-[#0F172A] text-white hover:bg-[#0F172A] text-[11px] font-semibold">
+                  {currentQ.topic}
+                </Badge>
+                <Badge variant="outline" className="text-[11px] font-medium border-slate-300 text-slate-700">
+                  {currentQ.difficulty}
+                </Badge>
+                <Badge variant="outline" className="text-[11px] font-medium border-slate-200 bg-slate-50 text-slate-600">
+                  {currentQ.provenance === "VERIFIED_PYQ" ? "Previous-Year Question" : t.practiceBadge}
+                </Badge>
+              </div>
+              <button
+                type="button"
+                aria-label="Bookmark question"
+                onClick={() => setBookmarked((b) => ({ ...b, [currentQ.id]: !b[currentQ.id] }))}
+                className={`p-2 rounded-lg border transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center ${
+                  bookmarked[currentQ.id]
+                    ? "border-amber-300 bg-amber-50 text-amber-600"
+                    : "border-slate-200 text-slate-400 hover:text-slate-700"
+                }`}
+              >
+                <Bookmark className={`h-4 w-4 ${bookmarked[currentQ.id] ? "fill-amber-500" : ""}`} />
+              </button>
             </div>
 
             {/* Question Stem */}
@@ -389,7 +502,7 @@ export default function ReasoningTestPage() {
               })}
             </div>
 
-            {/* Detailed Visual Solution Panel (Revealed Immediately in Practice Mode) */}
+            {/* Detailed Visual Solution Panel */}
             {isAnswered && (
               <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 space-y-4">
                 <div
@@ -405,7 +518,6 @@ export default function ReasoningTestPage() {
                   </span>
                 </div>
 
-                {/* Annotated Solution SVG Diagram */}
                 {currentQ.solutionDiagram && (
                   <div className="space-y-1.5">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -419,10 +531,8 @@ export default function ReasoningTestPage() {
                   </div>
                 )}
 
-                {/* Summary Explanation */}
                 <p className="text-sm text-[#0F172A] leading-relaxed">{currentQ.explanation[lang]}</p>
 
-                {/* Step-by-Step Breakdown */}
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">{t.stepsTitle}</h4>
                   <ol className="space-y-1.5">
@@ -437,7 +547,6 @@ export default function ReasoningTestPage() {
                   </ol>
                 </div>
 
-                {/* Exam Shortcut */}
                 {currentQ.shortcut && (
                   <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2.5">
                     <Lightbulb className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
@@ -448,43 +557,56 @@ export default function ReasoningTestPage() {
                   </div>
                 )}
 
-                {/* Incorrect Option Analysis */}
-                <div className="text-xs text-slate-600 bg-white rounded-xl border border-slate-200 p-3">
+                {currentQ.commonMistake && (
+                  <div className="rounded-xl bg-rose-50/70 border border-rose-200 p-3 flex items-start gap-2.5">
+                    <AlertTriangle className="h-4 w-4 text-[#D62927] shrink-0 mt-0.5" />
+                    <div className="text-xs sm:text-sm text-slate-800">
+                      <span className="font-bold text-[#0F172A]">{t.commonMistakeTitle}: </span>
+                      {currentQ.commonMistake[lang]}
+                    </div>
+                  </div>
+                )}
+
+                <div className="text-xs text-slate-700 bg-white rounded-xl border border-slate-200 p-3 leading-relaxed">
                   <span className="font-semibold text-[#0F172A]">{t.wrongAnalysisTitle}: </span>
                   {currentQ.incorrectOptionAnalysis[lang]}
                 </div>
 
-                {/* Official Syllabus Source Reference */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-[11px] text-slate-500">
-                  <span className="inline-flex items-center gap-1">
-                    <BookOpen className="h-3.5 w-3.5" /> {currentQ.sourceReference}
-                  </span>
-                  <span className="font-mono">{currentQ.provenance}</span>
+                <div className="flex items-center gap-1.5 pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                  <span>{currentQ.sourceReference}</span>
                 </div>
               </div>
             )}
 
-            {/* Navigation Footer */}
-            <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            {/* Navigation Footer: Previous, Skip, Next */}
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
               <Button
                 type="button"
                 variant="outline"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="min-h-[44px] px-4 rounded-xl"
+                className="min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm"
               >
                 <ChevronLeft className="h-4 w-4 mr-1" /> {t.prev}
               </Button>
 
-              <span className="text-xs font-semibold text-slate-500">
-                {currentIdx + 1} / {filtered.length}
-              </span>
+              {!isAnswered && currentIdx < sessionQuestions.length - 1 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setCurrentIdx((i) => Math.min(sessionQuestions.length - 1, i + 1))}
+                  className="min-h-[44px] px-3 text-xs text-slate-500 hover:text-[#0F172A]"
+                >
+                  {t.skip} <SkipForward className="h-3.5 w-3.5 ml-1" />
+                </Button>
+              )}
 
               <Button
                 type="button"
-                disabled={currentIdx >= filtered.length - 1}
-                onClick={() => setCurrentIdx((i) => Math.min(filtered.length - 1, i + 1))}
-                className="min-h-[44px] px-5 rounded-xl bg-[#D62927] hover:bg-[#B91C1C] text-white"
+                disabled={currentIdx >= sessionQuestions.length - 1}
+                onClick={() => setCurrentIdx((i) => Math.min(sessionQuestions.length - 1, i + 1))}
+                className="min-h-[44px] px-5 rounded-xl bg-[#D62927] hover:bg-[#B91C1C] text-white text-xs sm:text-sm"
               >
                 {t.next} <ChevronRight className="h-4 w-4 ml-1" />
               </Button>

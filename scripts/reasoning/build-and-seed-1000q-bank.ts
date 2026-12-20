@@ -1,11 +1,6 @@
-/**
- * Controlled Batched Verification & Cloud Staging Seeder for the 1,000-Question Reasoning V2 Bank.
- * Batches: Pilot (50) -> Batch 1 (+150 = 200) -> Batch 2 (+200 = 400) -> Batch 3 (+300 = 700) -> Batch 4 (+300 = 1,000).
- * Seeds ONLY `anjalkaran-staging/reasoningV2` via Firestore REST batchWrite (production `quizwiz-be479` untouched).
- */
-
 import * as fs from 'fs';
 import * as path from 'path';
+import * as crypto from 'crypto';
 import { execSync } from 'child_process';
 import { generateFull1000ReasoningBank } from '../../src/lib/reasoning/full-bank-generator';
 import { verifyReasoningBank } from '../../src/lib/reasoning/independent-verifier';
@@ -26,15 +21,24 @@ function toFsVal(v: unknown): Record<string, unknown> {
   return { stringValue: String(v) };
 }
 
-async function seedStagingBatchWrite(questions: ReturnType<typeof generateFull1000ReasoningBank>) {
+async function seedStagingClean(questions: ReturnType<typeof generateFull1000ReasoningBank>) {
   const STAGING_PROJECT = 'anjalkaran-staging';
   const token = execSync('gcloud auth print-access-token', { encoding: 'utf8' }).trim();
-  if (!token) throw new Error('Could not obtain gcloud access token');
-
   const url = `https://firestore.googleapis.com/v1/projects/${STAGING_PROJECT}/databases/(default)/documents:batchWrite`;
+
+  // 1. Delete stale RSN-PILOT-001..050 docs so staging reasoningV2 contains EXACTLY 1,000 clean RSN-V2-* docs
+  const delWrites = Array.from({ length: 50 }, (_, i) => ({
+    delete: `projects/${STAGING_PROJECT}/databases/(default)/documents/reasoningV2/RSN-PILOT-${String(i + 1).padStart(3, '0')}`,
+  }));
+  await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes: delWrites }),
+  });
+
+  // 2. Write all 1,000 revised RSN-V2-0001..1000 docs in 100-doc batches
   const CHUNK = 100;
   let written = 0;
-
   for (let i = 0; i < questions.length; i += CHUNK) {
     const slice = questions.slice(i, i + CHUNK);
     const writes = slice.map((q) => {
@@ -49,95 +53,100 @@ async function seedStagingBatchWrite(questions: ReturnType<typeof generateFull10
         },
       };
     });
-
     const res = await fetch(url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ writes }),
     });
-    if (!res.ok) {
-      throw new Error(`Staging batchWrite failed at chunk ${i}: ${res.status} ${(await res.text()).slice(0, 240)}`);
-    }
+    if (!res.ok) throw new Error(`Staging batchWrite failed at ${i}: ${res.status} ${(await res.text()).slice(0, 200)}`);
     written += slice.length;
-    console.log(`  Seeded ${written}/${questions.length} docs to ${STAGING_PROJECT}/reasoningV2`);
+    console.log(`  Seeded ${written}/${questions.length} revised docs to ${STAGING_PROJECT}/reasoningV2`);
   }
-  return written;
 }
 
 async function main() {
   const all = generateFull1000ReasoningBank();
-  console.log(`Generated full bank: ${all.length} canonical questions (${all.length * 3} trilingual variants)`);
+  const rep = verifyReasoningBank(all);
+  console.log(`Generated: ${all.length} canonical (${all.length * 3} trilingual) | Verified: ${rep.passed}/${rep.total} PASS | Failed=${rep.failed} | DupIDs=${rep.duplicateIds.length} | DupFP=${rep.duplicateFingerprints.length}`);
 
-  // Controlled batch checkpoints: 50, 200, 400, 700, 1000
-  const milestones = [
-    { label: 'PILOT-50', end: 50 },
-    { label: 'BATCH-1 (+150 -> 200)', end: 200 },
-    { label: 'BATCH-2 (+200 -> 400)', end: 400 },
-    { label: 'BATCH-3 (+300 -> 700)', end: 700 },
-    { label: 'BATCH-4 (+300 -> 1000)', end: all.length },
-  ];
-
-  const checkpointPath = path.join(process.cwd(), 'scratch', 'reasoning-1000-checkpoint.json');
-  fs.mkdirSync(path.dirname(checkpointPath), { recursive: true });
-  const batchSummaries: Array<Record<string, unknown>> = [];
-
-  for (const m of milestones) {
-    const slice = all.slice(0, m.end);
-    const rep = verifyReasoningBank(slice);
-    console.log(`[${m.label}] Verified: ${rep.passed}/${rep.total} PASS | Failed=${rep.failed} | DupIDs=${rep.duplicateIds.length} | DupFP=${rep.duplicateFingerprints.length}`);
-    if (rep.failed > 0 || rep.duplicateIds.length > 0 || rep.duplicateFingerprints.length > 0) {
-      for (const f of rep.results.filter((r) => !r.passed).slice(0, 10)) {
-        console.error(`  FAIL ${f.questionId} (${f.topic}):`, f.errors);
-      }
-      process.exit(1);
+  if (rep.failed > 0 || rep.duplicateIds.length > 0 || rep.duplicateFingerprints.length > 0) {
+    for (const f of rep.results.filter((r) => !r.passed).slice(0, 15)) {
+      console.error(`  FAIL ${f.questionId} (${f.topic}):`, f.errors);
     }
-    batchSummaries.push({
-      batch: m.label,
-      cumulativeCount: rep.total,
-      passed: rep.passed,
-      failed: rep.failed,
-      duplicateIds: rep.duplicateIds.length,
-      duplicateFingerprints: rep.duplicateFingerprints.length,
-      verifiedAt: new Date().toISOString(),
-    });
-    fs.writeFileSync(checkpointPath, JSON.stringify({ updatedAt: new Date().toISOString(), batchSummaries }, null, 2));
+    process.exit(1);
   }
 
-  // Compute exact distributions
+  // Compute exact distributions & first-50 balance
+  const first50Dist = { A: 0, B: 0, C: 0, D: 0 };
+  for (const q of all.slice(0, 50)) first50Dist[q.correctOptionId]++;
+
   const byTopic: Record<string, number> = {};
   const byDifficulty: Record<string, number> = {};
-  const byFormat: Record<string, number> = {};
   const byFamily: Record<string, number> = {};
+  let withCommonMistake = 0;
   for (const q of all) {
     byTopic[q.topic] = (byTopic[q.topic] || 0) + 1;
     byDifficulty[q.difficulty] = (byDifficulty[q.difficulty] || 0) + 1;
-    byFormat[q.questionType] = (byFormat[q.questionType] || 0) + 1;
     byFamily[q.generatorFamily || 'other'] = (byFamily[q.generatorFamily || 'other'] || 0) + 1;
+    if (q.commonMistake?.en) withCommonMistake++;
   }
 
-  const summary = {
+  const docsDir = path.join(process.cwd(), 'docs', 'academy-v2');
+  const bankPayload = JSON.stringify({
+    version: 2,
     generatedAt: new Date().toISOString(),
     canonicalCount: all.length,
     trilingualVariants: all.length * 3,
-    independentPass: all.length,
-    failed: 0,
-    duplicates: 0,
-    aiSpendUsd: 0,
+    independentVerificationPass: rep.passed,
+    answerDistribution: rep.answerDistribution,
     byTopic,
     byDifficulty,
-    byFormat,
-    generatorFamilyCount: Object.keys(byFamily).length,
-    byFamily,
-    batchSummaries,
-  };
+    questions: all,
+  });
+  const sha256 = crypto.createHash('sha256').update(bankPayload).digest('hex');
 
-  const docsDir = path.join(process.cwd(), 'docs', 'academy-v2');
-  fs.writeFileSync(path.join(docsDir, 'REASONING_1000_SUMMARY.json'), JSON.stringify(summary, null, 2));
-  fs.writeFileSync(path.join(docsDir, 'REASONING_1000_QUESTION_BANK.json'), JSON.stringify({ ...summary, questions: all }));
-  console.log('Summary:', JSON.stringify({ canonicalCount: summary.canonicalCount, trilingualVariants: summary.trilingualVariants, byDifficulty, byTopic }, null, 2));
+  fs.writeFileSync(path.join(docsDir, 'REASONING_1000_QUESTION_BANK_REVISED.json'), bankPayload);
+  fs.writeFileSync(
+    path.join(docsDir, 'REASONING_ANSWER_DISTRIBUTION_BEFORE_AFTER.json'),
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        bankSha256: sha256,
+        beforeAudit: {
+          full1000: { A: 317, B: 176, C: 220, D: 287 },
+          first50Pilot: { A: 0, B: 0, C: 0, D: 50 },
+          defect: 'Severe Option D bias in pilot (50/50) and skewed LCG distribution across 1,000Q.',
+        },
+        afterAuditV2: {
+          full1000: rep.answerDistribution,
+          first50: first50Dist,
+          method: '32-bit Murmur3-style avalanche hash Fisher-Yates shuffle + per-attempt server-side shuffling in formal exams.',
+        },
+        byDifficulty,
+        byTopic,
+        withCommonMistake,
+      },
+      null,
+      2
+    )
+  );
+
+  console.log(
+    JSON.stringify(
+      {
+        bankSha256: sha256,
+        answerDistribution: rep.answerDistribution,
+        first50Dist,
+        byDifficulty,
+        withCommonMistake,
+      },
+      null,
+      2
+    )
+  );
 
   if (process.argv.includes('--seed-staging')) {
-    await seedStagingBatchWrite(all);
+    await seedStagingClean(all);
   }
 }
 
