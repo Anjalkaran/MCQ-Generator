@@ -114,6 +114,20 @@ service cloud.firestore {
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
     }
 
+    // Automated MCQ Audit, Corrections & Versioning: strictly Admin-only
+    match /mcqAuditMeta/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditCorrections/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditGenerated/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /questionVersions/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     // Curriculum & learning catalog: authenticated read, admin-only write
     match /{catalogCollection}/{docId} {
       allow read: if isSignedIn() && catalogCollection in [

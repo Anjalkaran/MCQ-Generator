@@ -1,0 +1,2059 @@
+{
+  "generatedAt": "2026-12-20T12:11:07.437Z",
+  "productionProject": "quizwiz-be479",
+  "productionModified": false,
+  "totalBankQuestions": 14640,
+  "uniqueBankQuestions": 10982,
+  "fullBankAmendmentImpactedCount": 63,
+  "amendmentHitsByRule": {
+    "AMD-POA-2023-REPEAL-1898": 22,
+    "AMD-POR-2024-SUPERSEDE-1933": 1,
+    "AMD-POSB-MIS-LIMIT-2023": 16,
+    "AMD-POSB-SCSS-LIMIT-2023": 24
+  },
+  "pilotSampleSize": 100,
+  "pilotStatusCounts": {
+    "OUTDATED": 20,
+    "VERIFIED_HISTORICAL": 17,
+    "SOURCE_REQUIRED": 13,
+    "VERIFIED_CURRENT": 15,
+    "INCOMPLETE_EXPLANATION": 25,
+    "DUPLICATE_CANDIDATE": 10
+  },
+  "correctionProposalsCount": 25,
+  "generatedModelQuestionsCount": 5,
+  "pilotResults": [
+    {
+      "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::0",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "The Post Office Act, 2023 (Act No.43 of 2023)",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the official title of the new Act that replaces the Indian Post Office Act, 1898?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::12",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "The Post Office Act, 2023 (Act No.43 of 2023)",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What happens to the rules and notifications made under the repealed Indian Post Office Act, 1898?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::18",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "The Post Office Act, 2023 (Act No.43 of 2023)",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Examine the following statements concerning the procedural aspects of the Act:\nI. If a person refuses to pay charges for a service, the amou",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::CgPmdiRMb1rK6mLMidSc::9",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Annual Reports and Book of Information",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The new Post Office Act, 2023, which repealed the Indian Post Office Act, 1898, came into force on:",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::OhxtB5Rbccy9pSUcyjzj::12",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "topic": "TD and MIS",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum deposit limit for a single account in the Monthly Income Account (MIS) Scheme?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-MIS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::dT0O4MylMrzl0sbf9M9E::7",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Government Savings Promotion Act-1873",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "An Authorised Officer takes evidence on oath from a claimant to settle a deceased claim case. If the claimant provides a false statement, th",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::dT0O4MylMrzl0sbf9M9E::11",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Government Savings Promotion Act-1873",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The Finance Act, 2018, brought about a major change by repealing two other Acts and merging their provisions into the Government Savings Pro",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::uQuJbsu3CEPBFoJLcjjP::4",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "topic": "SCSS",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum amount that can be deposited in all SCSS accounts held by an individual, taken together?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::vCj9Ycase11uXPOGyGnn::38",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "topic": "Others",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "For an item to be eligible for Magazine Post, it must comply with all provisions of which Act?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::zcVVMqc35qGNnIP8fD7g::19",
+      "collection": "topicMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Basic understanding of DIGIPIN",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The \"Privacy by Design\" philosophy of DHRUVA is legally aligned with the principles of the Supreme Court's Puttaswamy judgment and which Act",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "syllabusMCQs::eKKtT8GOsePgPWWHdb3F::12",
+      "collection": "syllabusMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum deposit limit for a single account in the Monthly Income Account (MIS) Scheme?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-MIS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "syllabusMCQs::fCKVNE0vjyzLNxGXjcRK::4",
+      "collection": "syllabusMCQs",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum amount that can be deposited in all SCSS accounts held by an individual, taken together?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::Rnn3rUQGrkLGpOhLXByU::26",
+      "collection": "questionBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Andhra Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is the minimum amount of deposit to open an account under Senior Citizen Savings Scheme?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Authentic PYQ (2025) impacted by later amendment (AMD-POSB-SCSS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::VOsvbQYCQ4j94e5BD87O::31",
+      "collection": "questionBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Delhi",
+      "isPyq": true,
+      "examYear": "2024",
+      "questionSnippet": "What was the maximum investment limit in a Monthly Income Scheme (MIS) single account as of 31st December 2022?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-POSB-MIS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-MIS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::aj56QSux84yRKV8nbpoD::25",
+      "collection": "questionBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Bihar",
+      "isPyq": true,
+      "examYear": "2024",
+      "questionSnippet": "What is the maximum limit for investment in a Senior Citizen Savings Scheme (SCSS) account?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-POSB-SCSS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::bXpwYB0t0QM6zZAfVW8C::26",
+      "collection": "questionBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Andhra Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is the minimum amount of deposit to open an account under Senior Citizen Savings Scheme?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Authentic PYQ (2025) impacted by later amendment (AMD-POSB-SCSS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::yz5xmx2gAeLngmNKxEF1::2",
+      "collection": "questionBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Tamil Nadu",
+      "isPyq": true,
+      "examYear": "2024",
+      "questionSnippet": "Using for payment of postage or postal fees, with Intent to cause loss to the Central Government, of a stamp that has already been used for ",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Authentic PYQ (2024) impacted by later amendment (AMD-POA-2023-REPEAL-1898). Preserve original wording & official answer key; attach current-rule update banner.",
+      "matchedSourceIds": [
+        "SRC-POA-2023"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::0v0ilA8BL8ZrYmn7lHcy::4",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PO GUIDE PART 1 (Test 2 of 2)_merged_1782133404406.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Which Act governs the registration of Periodicals for transmission by post?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::3",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum limit of investment in Senior Citizen Savings Scheme (SCSS)?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::2Ytpsc36PAyhNF8cZfzJ::24",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "MTS"
+      ],
+      "topic": "Weekly Test 1_merged_1772350086535.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum limit of investment for a single account under the Post Office Monthly Income Scheme (MIS)?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-MIS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::34gciVrH0ZbkJsG0o41w::14",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "PO ACT RULE REGULATION_merged_1786802732716.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Section 16 of the Post Office Act, 2023 repeals which earlier enactment?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::34gciVrH0ZbkJsG0o41w::21",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "PO ACT RULE REGULATION_merged_1786802732716.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The Post Office Rules, 2024 suppress which earlier rules?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Rules, 2024 & Regulations, 2024 superseded IPO Rules, 1933, effective 2024-12-16).",
+      "matchedSourceIds": [
+        "SRC-POR-2024",
+        "SRC-POSB-GSPR",
+        "SRC-PM-VOL5-7"
+      ],
+      "amendmentIds": [
+        "AMD-POR-2024-SUPERSEDE-1933"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::34gciVrH0ZbkJsG0o41w::41",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "PO ACT RULE REGULATION_merged_1786802732716.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Regulation 9 states that fraudulent usage of a postage stamp shall be punishable under:",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+      "matchedSourceIds": [
+        "SRC-POA-2023",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POA-2023-REPEAL-1898"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::5",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum amount that can be deposited in a single Monthly Income Scheme (MIS) account?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-MIS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::7",
+      "collection": "liveTestBank",
+      "stratum": "AMENDMENT_IMPACTED",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum deposit limit in Senior Citizen Savings Scheme (SCSS)?",
+      "auditStatus": "OUTDATED",
+      "reason": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [
+        "AMD-POSB-SCSS-LIMIT-2023"
+      ],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::0",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "If a post box holder does not clear their box for a week, what action does the Postmaster take?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POREG-2024 (The Post Office Regulations, 2024) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POREG-2024"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::1",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "At the option of the sender, office files containing notes and orders or draft letters and fair copies exchanged between Government Officer ",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::2",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is the required superscription for articles posted when posted by all others (other than Government officials) authorized to use servic",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::3",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is the consequence of using an ordinary postage stamp instead of a service stamp on an official postal article?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::4",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "In children policy in PLI/RPLI the child should be:",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::5",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What are the charges for transfer of a PPF Account from one PO to another?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::6",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is the discount rate for corporate customer who is paying monthly Rs. 1 lakh for booking speed post articles?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::7",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "From the following, what type of items are typically sent using Magazine Post?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::8",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "POSA linkage with which of the following IPPB Account is not available?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::9",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "Which option is not correct regarding Transit Mail Office which is a branch of RMS?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-PM-VOL5-7 (Postal Manual Volume V, Volume VI (Part I–III), Volume VII & Volume VIII) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PM-VOL5-7"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::10",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "The office established at the Headquarters of a Postal Circle and deals with unclaimed and refused articles and articles without addresses o",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::11",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "'D' Section of the Postal Directorate which does not deal with any bags but only deals with the correspondence relating to procurement and d",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::12",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is a \"set\" in the context of a specific section?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-PM-VOL5-7 (Postal Manual Volume V, Volume VI (Part I–III), Volume VII & Volume VIII) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PM-VOL5-7"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::13",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "Which of the following is a due bag?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::14",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "What is the primary purpose of an insured bag?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POREG-2024 (The Post Office Regulations, 2024) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POREG-2024"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::15",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "Bag which is used to enclose correspondence of the high officer of Govt is called as-",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::16",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "Where is the Head Quarter of the Assam Postal Circle located?",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::17",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "Which of the following is not one of the three categories of Post Office?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::18",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "Post Offices in charge of Gramin Dak Sevaks are kept open for a maximum period of:",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011",
+        "SRC-CCS-GDS"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "questionBank::0DcjjC0jsGs1se3RFeau::19",
+      "collection": "questionBank",
+      "stratum": "AUTHENTIC_PYQ",
+      "examCategories": [
+        "POSTMAN"
+      ],
+      "topic": "Madhya Pradesh.json",
+      "isPyq": true,
+      "examYear": "2025",
+      "questionSnippet": "The delivery of registered, insured and V.P articles and payment of money orders at the window of the Post Office usually be attended to:",
+      "auditStatus": "VERIFIED_HISTORICAL",
+      "reason": "Matched official source SRC-POREG-2024 (The Post Office Regulations, 2024) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POREG-2024"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::0",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The Mail Network Optimization Project (MNOP) consolidated the previous complex mail network into which simplified two-tiered structure?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::1",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the primary operational reason for scheduling the sorting of NTD (National T-area Delivery) articles before TD (T-area Delivery) art",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::2",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the performance target for the KPI \"Share of duplicate barcodes\" under the MNOP framework?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::3",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "According to the MNOP KPI definitions, an article is treated as a \"TD Mis-sort\" under which specific condition?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::4",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the correct system-generated bag label format for a bag containing Registered Packets under MNOP?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::5",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "For an NTD (National T-area Delivery) article, what is the total number of scans tracked to measure Full Scan Compliance (KPI #10)?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::6",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The \"Inbound Operational Performance\" KPI for a sorting hub in a non-metro area requires that all TD articles received between which times m",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::7",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "For Bulk (BNPL) customers, how many scans are considered mandatory for an NTD category article to ensure proper tracking and compliance?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::8",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Which of the following is NOT one of the three overarching goals that drove the implementation of the MNOP?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::9",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What performance target has been set for Full Scan Compliance for TD articles (KPI #9)?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::10",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The redesign of Speed Post hub layouts to facilitate an \"assembly-line flow\" was part of which of the four pillars of MNOP's transformation?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::11",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "At a processing unit like a National Sorting Hub, what are the 4 mandatory scans that must be performed for both TD and NTD mail bags?",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::12",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the KPI that measures the percentage of articles booked at counters without a complete and valid 6-digit destination address?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::13",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The implementation of a unique, standardized mail routing design called \"PAN India Mail Routing\" falls under which MNOP transformation pilla",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::14",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "While MNOP formed the foundation, the current network, especially for e-commerce, is primarily managed under which evolved project?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::15",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The performance target for Full Scan Compliance is 90% for TD articles but only 80% for NTD articles. What is the most logical reason for th",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::16",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "A Post Office consistently fails to capture the complete 6-digit pin code for articles booked at its counter. This directly impacts KPI #7 (",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::17",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The overarching MNOP goal of \"Accountability\" is most directly realized and enforced through which specific project component?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-PLI-2011 (Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011",
+        "SRC-PM-VOL5-7"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::18",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the fundamental difference in how 'NTD Mis-sort' and 'TD Mis-sort' are identified by the system?",
+      "auditStatus": "VERIFIED_CURRENT",
+      "reason": "Matched official source SRC-POSB-GSPR (Government Savings Promotion General Rules, 2018 & Latest SB Orders) with complete 4 options and explanation.",
+      "matchedSourceIds": [
+        "SRC-POSB-GSPR",
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::0gMGcq2SXPexZdQgwCuA::19",
+      "collection": "topicMCQs",
+      "stratum": "TOPIC_POSTAL_KNOWLEDGE",
+      "examCategories": [
+        "IP"
+      ],
+      "topic": "Mail Network Optimization Project",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "All of the following are considered mandatory scans for a processing unit (e.g., a Sorting Hub) handling a regular mailbag EXCEPT:",
+      "auditStatus": "SOURCE_REQUIRED",
+      "reason": "Valid 4-option structure with explanation, but no structured official citation mapped yet (queued for retrieval-grounded verification).",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": true
+    },
+    {
+      "questionUid": "reasoningBank::0zLWSkc8Mnm9kmYzNatL::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Mirror Images",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Choose the alternative which is closely resembles the mirror image of the given combination.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::0zuoH1oDCfvbVW7i6ixe::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "POSTMAN",
+        "PA"
+      ],
+      "topic": "0zuoH1oDCfvbVW7i6ixe",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find the number of triangles in the given figure.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::11LC7iHwBwUv78dMdjQM::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Dot Situation",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Select the figure which satisfies the same conditions of placement of the dots as in Figure-X.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::15bYwT5lkq4eZEMLl9Iq::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Dot Situation",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Select the figure which satisfies the same conditions of placement of the dots as in Figure-X.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::1XOe7nwZGTRQTmZfBjRL::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Paper Folding",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find out from amongst the four alternatives as to how the pattern would appear when the transparent sheet is folded at the dotted line.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::28FTgKud4aUNtkPjh3Wr::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Mirror Images",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Choose the alternative which is closely resembles the mirror image of the given combination.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2GyfQkDedVYt2nPZ7Y4t::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Mirror Images",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Choose the alternative which is closely resembles the mirror image of the given combination.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2IcLqR84bbooKrq4LDPb::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Image Analysis",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find out which of the figures (1), (2), (3) and (4) can be formed from the pieces given in figure (X).",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2SHiALBHRQr22hL4ktw1::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Embedded Images",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find out the alternative figure which contains figure (X) as its part.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2U2Md2XJRyg4WycQhdmq::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Dot Situation",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Select the figure which satisfies the same conditions of placement of the dots as in Figure-X.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2YTI92mELIo3hf52DpLN::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Cubes and Dice",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Choose the box that is similar to the box formed from the given sheet of paper (X).",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2efqNU4PgVAZNbnLJN1z::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Figure Matrix",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Select a suitable figure from the four alternatives that would complete the figure matrix.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::2jNne7FmGzrgAj7JWszD::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "UNASSIGNED"
+      ],
+      "topic": "Paper Folding",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find out from amongst the four alternatives as to how the pattern would appear when the transparent sheet is folded at the dotted line.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::3FSuY1aHSqo6rOZeBYyw::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "POSTMAN",
+        "PA"
+      ],
+      "topic": "3FSuY1aHSqo6rOZeBYyw",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find the number of triangles in the given figure.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "reasoningBank::3bsA28EDKKYvpKgdqV3U::0",
+      "collection": "reasoningBank",
+      "stratum": "REASONING_APTITUDE",
+      "examCategories": [
+        "POSTMAN",
+        "PA"
+      ],
+      "topic": "3bsA28EDKKYvpKgdqV3U",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Find the number of triangles in the given figure.",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::0",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "The Memorandum of Distribution of Work (MDW) is applicable for all Post Offices EXCEPT:",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::1",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "In a Post Office with more than two Postal Assistants (PAs), a PA handling the Money Order branch should not also be designated as the:",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 3 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::2",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the maximum period a Sub-Account PA should hold charge in an office with three or more hands?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::3",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is a \"Nominal Roll\" (MS 12)?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [
+        "SRC-PM-VOL5-7"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::4",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "What is the preservation period for a Nominal Roll (MS 12)?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::5",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Who is responsible for preparing and supplying the \"Village Sorting List\" (M-52) to each office?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::6",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "How should villages that are part of an \"Unfixed Beat\" be entered in the Yearly Village Return (MS 88)?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::7",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "Under what circumstances can a Post Office official disclose information about articles passing through the post to a non-departmental perso",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::8",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "In a Head Office with a double lock system for its iron safe, who holds the two keys?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 3 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::5It4uUPYdjMUxqWB7p08::9",
+      "collection": "topicMCQs",
+      "stratum": "DUPLICATE_CANDIDATE",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "PM vol VI - Part I ",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "For what purpose are Leather Cash Bags used instead of Cloth Cash Bags?",
+      "auditStatus": "DUPLICATE_CANDIDATE",
+      "reason": "Exact/normalized match appears 2 times across production collections.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::0",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(RULE &REGULATION RELATING TO FOREIGN POST)\n\n\n\n1. Categories of Foreign postal articles are",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::1",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(1)\n\n\n\n2. The abbreviation ‘UPU’ stands for",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::2",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(3)\n\n\n\n3. Asian Oceanic Postal Union is having its head quarter at",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::3",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(4)\n\n\n\n4. India joined the AOPU in the year",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::4",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(4",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::5",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(7)\n\n\n\n6. AD means",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::6",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(7)\n\n\n\n7. Label size of foreign article is min & postage paid words should not be less than",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::7",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(11) \n\n\n\n8. The delivery of a foreign article in the country of destination",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::8",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(14)\n\n\n\n9. Mark the correct option:",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [
+        "SRC-PLI-2011"
+      ],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    },
+    {
+      "questionUid": "topicMCQs::GznNb9pbPv3nuUavKTzc::9",
+      "collection": "topicMCQs",
+      "stratum": "INVALID_OR_MISSING_EXPLANATION",
+      "examCategories": [
+        "PA"
+      ],
+      "topic": "Foreign Post Manual",
+      "isPyq": false,
+      "examYear": null,
+      "questionSnippet": "(16-18)\n\n\n\n10. Article except VP addressed as “ Postal Restante” are detained in the PO of delivery for the period not exceeding",
+      "auditStatus": "INCOMPLETE_EXPLANATION",
+      "reason": "Explanation is missing or too brief for exam-oriented learning.",
+      "matchedSourceIds": [],
+      "amendmentIds": [],
+      "requiresHumanReview": false
+    }
+  ],
+  "generatedModelQuestions": [
+    {
+      "questionId": "MDL-POA2023-001",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_CURRENT",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "part": "Part A",
+      "subject": "Post Office Guide Part I",
+      "topic": "Postal Legislation — Post Office Act, 2023",
+      "difficulty": "Moderate",
+      "importance": "HIGH",
+      "pattern": "Amendment-based",
+      "question": "From which date did the Post Office Act, 2023 (Act No. 43 of 2023) come into force, repealing the Indian Post Office Act, 1898?",
+      "options": [
+        "24 December 2023",
+        "1 April 2024",
+        "18 June 2024",
+        "16 December 2024"
+      ],
+      "correctAnswer": "18 June 2024",
+      "explanation": "Under Ministry of Communications Notification S.O. 2352(E), the Post Office Act, 2023 came into force on 18 June 2024, repealing the 126-year-old Indian Post Office Act, 1898. Distractors: 24 Dec 2023 is the date of Presidential assent/Gazette publication; 16 Dec 2024 is the effective date of Post Office Rules & Regulations 2024; 1 Apr 2024 is a financial-year distractor.",
+      "officialSource": "Gazette of India S.O. 2352(E) — Post Office Act, 2023 (Act 43 of 2023)",
+      "effectiveDate": "2024-06-18",
+      "generationReason": "Critical 2024 statutory amendment underrepresented in legacy 1898-based MCQ bank."
+    },
+    {
+      "questionId": "MDL-POA2023-002",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_CURRENT",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "part": "Part A",
+      "subject": "Post Office Guide Part I",
+      "topic": "Postal Legislation — Post Office Act, 2023",
+      "difficulty": "Moderate",
+      "importance": "HIGH",
+      "pattern": "Comparison / Examination-trap",
+      "question": "Which major statutory monopoly held by the Central Government under Section 4 of the repealed Indian Post Office Act, 1898 has been REMOVED in the Post Office Act, 2023?",
+      "options": [
+        "Issuing official postage stamps",
+        "Exclusive privilege of conveying letters by post",
+        "Operating Post Office Savings Bank accounts",
+        "Delivering international mail under UPU"
+      ],
+      "correctAnswer": "Exclusive privilege of conveying letters by post",
+      "explanation": "The Post Office Act, 2023 abolished the Central Government exclusive privilege over conveying letters, acknowledging modern courier and digital communications, while retaining the exclusive privilege to issue postage stamps.",
+      "officialSource": "Post Office Act, 2023 (Act 43 of 2023), Sections 3–4",
+      "effectiveDate": "2024-06-18",
+      "generationReason": "High-frequency exam-trap concept contrasting 1898 Act vs 2023 Act."
+    },
+    {
+      "questionId": "MDL-POR2024-003",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_CURRENT",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "part": "Part A",
+      "subject": "Post Office Guide Part I",
+      "topic": "Post Office Rules & Regulations, 2024",
+      "difficulty": "Easy",
+      "importance": "HIGH",
+      "pattern": "Direct factual",
+      "question": "The Post Office Rules, 2024 (G.S.R. 768(E)) and the Post Office Regulations, 2024 came into force on:",
+      "options": [
+        "18 June 2024",
+        "15 August 2024",
+        "16 December 2024",
+        "1 January 2025"
+      ],
+      "correctAnswer": "16 December 2024",
+      "explanation": "The Post Office Rules, 2024 (G.S.R. 768(E)) and Post Office Regulations, 2024 came into force on 16 December 2024, superseding the Indian Post Office Rules, 1933. 18 June 2024 is the commencement date of the parent Post Office Act, 2023.",
+      "officialSource": "Gazette of India G.S.R. 768(E) & Post Office Regulations, 2024",
+      "effectiveDate": "2024-12-16",
+      "generationReason": "Latest 2024 subordinate legislation replacing 1933 Rules."
+    },
+    {
+      "questionId": "MDL-POSB-004",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_CURRENT",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "part": "Part A",
+      "subject": "Products and Services (POSB)",
+      "topic": "Post Office Monthly Income Scheme (POMIS)",
+      "difficulty": "Easy",
+      "importance": "HIGH",
+      "pattern": "Numerical / Amendment-based",
+      "question": "What is the current maximum deposit limit in the Post Office Monthly Income Scheme (POMIS) for a Single account and a Joint account respectively (effective 01 April 2023)?",
+      "options": [
+        "₹4.5 lakh (Single) and ₹9 lakh (Joint)",
+        "₹9 lakh (Single) and ₹15 lakh (Joint)",
+        "₹15 lakh (Single) and ₹30 lakh (Joint)",
+        "₹6 lakh (Single) and ₹12 lakh (Joint)"
+      ],
+      "correctAnswer": "₹9 lakh (Single) and ₹15 lakh (Joint)",
+      "explanation": "Effective 01 April 2023, the Government of India enhanced POMIS maximum deposit limits from ₹4.5 lakh / ₹9 lakh to ₹9 lakh (Single) and ₹15 lakh (Joint). ₹15 lakh / ₹30 lakh is the old vs new limit of SCSS, not POMIS.",
+      "officialSource": "MoF (DEA) GSPR 2018 Amendment & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+      "effectiveDate": "2023-04-01",
+      "generationReason": "Directly addresses outdated ₹4.5L/₹9L POMIS questions found in legacy bank."
+    },
+    {
+      "questionId": "MDL-POSB-005",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_CURRENT",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "part": "Part A",
+      "subject": "Products and Services (POSB)",
+      "topic": "Senior Citizen Savings Scheme (SCSS)",
+      "difficulty": "Easy",
+      "importance": "HIGH",
+      "pattern": "Numerical / Amendment-based",
+      "question": "Following the April 2023 amendment, what is the maximum aggregate deposit limit permissible across all Senior Citizen Savings Scheme (SCSS) accounts held by an individual?",
+      "options": [
+        "₹15 lakh",
+        "₹20 lakh",
+        "₹30 lakh",
+        "₹50 lakh"
+      ],
+      "correctAnswer": "₹30 lakh",
+      "explanation": "Effective 01 April 2023, the maximum deposit limit under SCSS was doubled from ₹15 lakh to ₹30 lakh. ₹15 lakh was the superseded pre-2023 limit; ₹50 lakh is the PLI maximum sum assured.",
+      "officialSource": "MoF (DEA) GSPR 2018 Amendment & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+      "effectiveDate": "2023-04-01",
+      "generationReason": "High-yield numerical amendment replacing outdated ₹15 lakh questions."
+    }
+  ]
+}

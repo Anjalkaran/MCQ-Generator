@@ -18,6 +18,7 @@ import { SubscriptionManagement } from '@/components/admin/subscription-manageme
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
+import { McqAuditPanel } from '@/components/admin/mcq-audit-panel';
 import { AdminOverview, type LessonSummaryItem } from '@/components/admin/admin-overview';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -212,15 +213,19 @@ function AdminContent(props: any) {
       case 'question-hub':
         return (
           <Tabs defaultValue="mcq" className="space-y-4">
-            <TabsList className="bg-slate-100 p-1 rounded-xl">
+            <TabsList className="bg-slate-100 p-1 rounded-xl flex-wrap h-auto">
               <TabsTrigger value="mcq">Topic MCQ Bank</TabsTrigger>
               <TabsTrigger value="custom">Custom Question Bank</TabsTrigger>
+              <TabsTrigger value="ai-audit">AI Audit &amp; Updates</TabsTrigger>
             </TabsList>
             <TabsContent value="mcq">
               <TopicMCQManagement initialTopics={topics} initialTopicMCQs={topicMCQs} onUpdate={fetchAdminData} />
             </TabsContent>
             <TabsContent value="custom">
               <QuestionBankManagement initialBankedQuestions={bankedQuestions} />
+            </TabsContent>
+            <TabsContent value="ai-audit">
+              <McqAuditPanel />
             </TabsContent>
           </Tabs>
         );
