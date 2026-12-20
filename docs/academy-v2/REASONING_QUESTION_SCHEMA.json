@@ -1,0 +1,158 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AnjalkaranReasoningQuestionV2",
+  "description": "Canonical Trilingual (EN/TA/HI) Reasoning Question Schema with Programmatic SVG Diagrams (RRB99 Standard)",
+  "type": "object",
+  "required": [
+    "id",
+    "examCategories",
+    "subject",
+    "topic",
+    "subtopic",
+    "difficulty",
+    "questionType",
+    "question",
+    "options",
+    "correctOptionId",
+    "explanation",
+    "incorrectOptionAnalysis",
+    "solutionSteps",
+    "provenance",
+    "sourceReference",
+    "verificationStatus",
+    "independentProof",
+    "status",
+    "version",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^RSN-[A-Z0-9-]+$"
+    },
+    "examCategories": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "PA",
+          "IP",
+          "GROUP B",
+          "MTS",
+          "POSTMAN"
+        ]
+      },
+      "minItems": 1
+    },
+    "subject": {
+      "const": "Reasoning & Analytical Ability"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "subtopic": {
+      "type": "string"
+    },
+    "difficulty": {
+      "enum": [
+        "EASY",
+        "MEDIUM",
+        "HARD"
+      ]
+    },
+    "questionType": {
+      "enum": [
+        "PICTORIAL_2X2",
+        "DIAGRAM_TEXT_OPTIONS",
+        "TEXT_WITH_VISUAL_SOLUTION"
+      ]
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "en",
+        "ta",
+        "hi"
+      ]
+    },
+    "options": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "correctOptionId": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "explanation": {
+      "type": "object",
+      "required": [
+        "en",
+        "ta",
+        "hi"
+      ]
+    },
+    "incorrectOptionAnalysis": {
+      "type": "object",
+      "required": [
+        "en",
+        "ta",
+        "hi"
+      ]
+    },
+    "solutionSteps": {
+      "type": "array",
+      "minItems": 2
+    },
+    "shortcut": {
+      "type": "object",
+      "required": [
+        "en",
+        "ta",
+        "hi"
+      ]
+    },
+    "questionDiagram": {
+      "type": "object"
+    },
+    "solutionDiagram": {
+      "type": "object"
+    },
+    "provenance": {
+      "enum": [
+        "MODEL_QUESTION",
+        "VERIFIED_PYQ"
+      ]
+    },
+    "sourceReference": {
+      "type": "string"
+    },
+    "verificationStatus": {
+      "enum": [
+        "VERIFIED_INDEPENDENT",
+        "PENDING_REVIEW"
+      ]
+    },
+    "independentProof": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "PUBLISHED",
+        "ARCHIVED"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

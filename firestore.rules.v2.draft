@@ -134,13 +134,13 @@ service cloud.firestore {
         'categories', 'topics', 'syllabi', 'videoClasses', 'lessons',
         'studyMaterials', 'syllabusMaterials', 'syllabusMCQs', 'topicMCQs',
         'weeklyTests', 'dailyTests', 'liveTests', 'liveTestBank',
-        'questionBank', 'reasoningBank', 'amendments', 'pyqPapers'
+        'questionBank', 'reasoningBank', 'reasoningV2', 'amendments', 'pyqPapers'
       ];
       allow write: if isAdmin() && catalogCollection in [
         'categories', 'topics', 'syllabi', 'videoClasses', 'lessons',
         'studyMaterials', 'syllabusMaterials', 'syllabusMCQs', 'topicMCQs',
         'weeklyTests', 'dailyTests', 'liveTests', 'liveTestBank',
-        'questionBank', 'reasoningBank', 'amendments', 'pyqPapers'
+        'questionBank', 'reasoningBank', 'reasoningV2', 'amendments', 'pyqPapers'
       ];
     }
 

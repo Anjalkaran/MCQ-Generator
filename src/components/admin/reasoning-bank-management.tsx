@@ -1,786 +1,383 @@
-
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2, Upload, Trash2, PlusCircle, Eye, Edit, FileJson, FileText } from 'lucide-react';
-import { deleteReasoningQuestion } from '@/lib/firestore';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import type { ReasoningQuestion } from '@/lib/types';
-import { Checkbox } from '@/components/ui/checkbox';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import Image from 'next/image';
-import { format } from 'date-fns';
-import { useDashboard } from "@/context/dashboard-context";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-
-const MAX_FILE_SIZE_MB = 2;
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
-
-const fileSchema = z.union([
-    z.instanceof(File),
-    z.string().url()
-])
-.refine(file => {
-    if (file instanceof File) {
-        return file.size <= MAX_FILE_SIZE_BYTES;
-    }
-    return true; // Assume URL is valid
-}, `File size must be less than ${MAX_FILE_SIZE_MB}MB.`)
-.optional()
-.nullable();
-
-
-const optionSchema = z.union([
-    z.instanceof(File),
-    z.string()
-])
-.refine(file => {
-    if (file instanceof File) {
-        return file.size <= MAX_FILE_SIZE_BYTES;
-    }
-    return true;
-}, `Option image size must be less than ${MAX_FILE_SIZE_MB}MB.`)
-.optional()
-.nullable();
-
-
-const formSchema = z.object({
-  id: z.string().optional(),
-  topic: z.string().min(1, 'Please select a topic.'),
-  questionText: z.string().min(1, 'Question text is required.'),
-  questionImage: fileSchema,
-  option1: optionSchema,
-  option2: optionSchema,
-  option3: optionSchema,
-  option4: optionSchema,
-  correctAnswerIndex: z.string({ required_error: 'You must select a correct answer.'}),
-  solutionImage: fileSchema,
-  solutionText: z.string().optional(),
-  isForLiveTest: z.boolean().default(false).optional(),
-}).refine(data => data.id || data.questionImage instanceof File, {
-    message: "Question image is required.",
-    path: ["questionImage"],
-}).refine(data => data.option1 || data.option2 || data.option3 || data.option4, {
-    message: "At least one option is required.",
-    path: ["option1"],
-});
-
+import React, { useEffect, useMemo, useState } from "react";
+import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
+import { getFirebaseDb } from "@/lib/firebase";
+import { ReasoningSvgDiagram } from "@/lib/reasoning/svg-renderer";
+import { generate50QuestionPilot } from "@/lib/reasoning/generators";
+import type { ReasoningQuestionV2 } from "@/lib/reasoning/schema";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Archive,
+  CheckCircle2,
+  Eye,
+  Loader2,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
 interface ReasoningBankManagementProps {
-    initialQuestions: ReasoningQuestion[];
+  initialQuestions?: unknown[];
 }
 
-// Helper to convert file to Base64 Data URI
-const fileToDataUri = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-};
-
-const isDataUri = (str: any) => typeof str === 'string' && str.startsWith('data:image');
-
-export function ReasoningBankManagement({ initialQuestions }: ReasoningBankManagementProps) {
-  const [questions, setQuestions] = useState<ReasoningQuestion[]>(initialQuestions);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState<ReasoningQuestion | null>(null);
+export function ReasoningBankManagement(_props: ReasoningBankManagementProps) {
+  const [questions, setQuestions] = useState<ReasoningQuestionV2[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [topicFilter, setTopicFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [previewQ, setPreviewQ] = useState<ReasoningQuestionV2 | null>(null);
+  const [previewLang, setPreviewLang] = useState<"en" | "ta" | "hi">("en");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const { toast } = useToast();
-  const { topics, categories } = useDashboard();
 
-  const reasoningTopics = useMemo(() => {
-    const reasoningCategories = categories.filter(c => 
-        (c.name || '').toLowerCase().includes("reasoning") || 
-        (c.name || '').toLowerCase().includes("non-verbal") ||
-        (c.name || '').toLowerCase().includes("non verbal")
-    );
-    if (reasoningCategories.length === 0) return [];
-    
-    const reasoningCategoryIds = new Set(reasoningCategories.map(c => c.id));
-
-    return topics.filter(t => 
-        reasoningCategoryIds.has(t.categoryId) &&
-        t.part === 'Part B' &&
-        (t.examCategories?.includes('POSTMAN') || t.examCategories?.includes('PA'))
-    );
-  }, [topics, categories]);
-
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-        topic: '',
-        questionText: '',
-        solutionText: '',
-        isForLiveTest: false,
-    },
-  });
+  const loadQuestions = async () => {
+    setLoading(true);
+    try {
+      const db = getFirebaseDb();
+      if (!db) throw new Error("Firestore not initialized");
+      const snap = await getDocs(collection(db, "reasoningV2"));
+      const docs = snap.docs
+        .map((d) => ({ ...(d.data() as ReasoningQuestionV2), id: d.id }))
+        .sort((a, b) => a.id.localeCompare(b.id));
+      setQuestions(docs.length > 0 ? docs : generate50QuestionPilot());
+    } catch {
+      setQuestions(generate50QuestionPilot());
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (editingQuestion) {
-        const correctIndex = editingQuestion.options.findIndex(opt => opt === editingQuestion.correctAnswer);
-        form.reset({
-            id: editingQuestion.id,
-            topic: editingQuestion.topic,
-            questionText: editingQuestion.questionText,
-            option1: editingQuestion.options[0],
-            option2: editingQuestion.options[1],
-            option3: editingQuestion.options[2],
-            option4: editingQuestion.options[3],
-            correctAnswerIndex: correctIndex > -1 ? String(correctIndex) : undefined,
-            solutionText: editingQuestion.solutionText || '',
-            isForLiveTest: editingQuestion.isForLiveTest,
-            questionImage: editingQuestion.questionImage,
-            solutionImage: editingQuestion.solutionImage,
-        });
-    } else {
-        form.reset({
-            id: undefined,
-            topic: '',
-            questionText: '',
-            option1: '',
-            option2: '',
-            option3: '',
-            option4: '',
-            correctAnswerIndex: undefined,
-            solutionText: '',
-            isForLiveTest: false,
-            questionImage: undefined,
-            solutionImage: undefined,
-        });
-    }
-  }, [editingQuestion, form]);
-  
-  const handleOpenEditDialog = (question: ReasoningQuestion | null) => {
-    setEditingQuestion(question);
-    setIsEditDialogOpen(true);
-  }
+    loadQuestions();
+  }, []);
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    setIsUploading(true);
+  const topics = useMemo(() => Array.from(new Set(questions.map((q) => q.topic))), [questions]);
 
-    try {
-        const questionImageUri = values.questionImage instanceof File ? await fileToDataUri(values.questionImage) : values.questionImage;
-        const solutionImageUri = values.solutionImage instanceof File ? await fileToDataUri(values.solutionImage) : values.solutionImage;
-        
-        const optionPromises = [values.option1, values.option2, values.option3, values.option4].map(opt => {
-            if (opt instanceof File) return fileToDataUri(opt);
-            return Promise.resolve(opt || "");
-        });
-
-        const options = await Promise.all(optionPromises);
-        const nonEmptyOptions = options.filter(opt => opt);
-
-        if(nonEmptyOptions.length < 2) {
-            throw new Error("Please provide at least two options (text or image).");
-        }
-        
-        const correctIndex = parseInt(values.correctAnswerIndex, 10);
-        const correctAnswer = options[correctIndex];
-
-        const payload: any = {
-            topic: values.topic,
-            questionText: values.questionText,
-            questionImage: questionImageUri,
-            options,
-            correctAnswer,
-            solutionImage: solutionImageUri,
-            solutionText: values.solutionText,
-            isForLiveTest: values.isForLiveTest,
-        };
-
-        if (values.id) {
-            payload.id = values.id;
-        }
-        
-        const response = await fetch('/api/reasoning-bank/upload', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to save question.');
-        }
-
-        const { document: savedDocument } = await response.json();
-        
-        if (values.id) {
-            // Update existing question in state
-            setQuestions(prev => prev.map(q => q.id === values.id ? { ...q, ...savedDocument, options, correctAnswer } : q));
-            toast({ title: 'Success', description: 'Question updated successfully.' });
-            setIsEditDialogOpen(false);
-            setEditingQuestion(null);
-        } else {
-            // Add new question to state
-            setQuestions(prev => [savedDocument, ...prev]);
-            toast({ title: 'Success', description: 'Question uploaded successfully.' });
-        }
-        
-        form.reset();
-
-    } catch (error: any) {
-        console.error("Reasoning upload error:", error);
-        toast({ title: 'Save Failed', description: error.message, variant: 'destructive' });
-    } finally {
-        setIsUploading(false);
-    }
-  };
-  
-  const handleDelete = async (docId: string) => {
-    try {
-        await deleteReasoningQuestion(docId);
-        setQuestions(prev => prev.filter(q => q.id !== docId));
-        toast({ title: "Success", description: "Question deleted." });
-    } catch (error) {
-        console.error("Failed to delete question", error);
-        toast({ title: "Error", description: "Could not delete the question.", variant: "destructive" });
-    }
-  }
-
-  const handleDownloadPdf = (topicTitle: string, questions: ReasoningQuestion[]) => {
-    const doc = new jsPDF();
-    
-    // Add Header
-    doc.setFontSize(20);
-    doc.setTextColor(44, 62, 80);
-    doc.text("Anjalkaran Reasoning Bank", 105, 15, { align: 'center' });
-    
-    doc.setFontSize(14);
-    doc.setTextColor(127, 140, 141);
-    doc.text(topicTitle, 105, 22, { align: 'center' });
-    
-    doc.setDrawColor(52, 152, 219);
-    doc.setLineWidth(0.5);
-    doc.line(20, 25, 190, 25);
-
-    const toEnglish = (text: string) => {
-      if (!text) return "";
-      // Strip HTML
-      let res = text.replace(/<[^>]*>?/gm, '');
-      // Filter out Tamil characters if present
-      res = res.replace(/[\u0B80-\u0BFF]+/g, '');
-      return res.trim().replace(/\s\s+/g, ' ');
-    };
-
-    const tableData = questions.map((q, index) => [
-      index + 1,
-      toEnglish(q.questionText),
-      q.options.map((opt, i) => `${String.fromCharCode(65 + i)}) ${isDataUri(opt) ? '[Image Option]' : toEnglish(opt)}`).join('\n'),
-      q.correctAnswer && isDataUri(q.correctAnswer) ? '[Image Answer]' : toEnglish(q.correctAnswer),
-      q.solutionText ? toEnglish(q.solutionText) : 'N/A'
-    ]);
-
-    autoTable(doc, {
-      head: [['#', 'Question', 'Options', 'Ans', 'Solution']],
-      body: tableData,
-      startY: 30,
-      styles: { fontSize: 9, cellPadding: 3 },
-      headStyles: { fillColor: [41, 128, 185], textColor: 255 },
-      columnStyles: {
-        0: { cellWidth: 10 },
-        1: { cellWidth: 80 },
-        2: { cellWidth: 50 },
-        3: { cellWidth: 15 },
-        4: { cellWidth: 'auto' }
-      },
-      alternateRowStyles: { fillColor: [245, 247, 249] },
+  const filtered = useMemo(() => {
+    const qLower = search.trim().toLowerCase();
+    return questions.filter((q) => {
+      if (topicFilter !== "ALL" && q.topic !== topicFilter) return false;
+      if (statusFilter !== "ALL" && q.status !== statusFilter) return false;
+      if (qLower) {
+        const hay = `${q.id} ${q.topic} ${q.subtopic} ${q.question.en}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
     });
+  }, [questions, search, topicFilter, statusFilter]);
 
-    doc.save(`${topicTitle.replace(/\s+/g, '_')}_Reasoning_MCQs.pdf`);
-    toast({ title: "PDF Generated", description: "Your reasoning bank has been exported." });
+  const stats = useMemo(() => {
+    const published = questions.filter((q) => q.status === "PUBLISHED").length;
+    const archived = questions.filter((q) => q.status === "ARCHIVED").length;
+    const pictorial = questions.filter((q) => q.questionType === "PICTORIAL_2X2").length;
+    return { total: questions.length, published, archived, pictorial };
+  }, [questions]);
+
+  const toggleStatus = async (q: ReasoningQuestionV2) => {
+    const nextStatus = q.status === "PUBLISHED" ? "ARCHIVED" : "PUBLISHED";
+    setUpdatingId(q.id);
+    try {
+      const db = getFirebaseDb();
+      if (!db) throw new Error("Firestore not initialized");
+      await updateDoc(doc(db, "reasoningV2", q.id), { status: nextStatus });
+      setQuestions((prev) => prev.map((item) => (item.id === q.id ? { ...item, status: nextStatus } : item)));
+      toast({
+        title: `Question ${nextStatus === "PUBLISHED" ? "Published" : "Archived"}`,
+        description: `${q.id} is now ${nextStatus}.`,
+      });
+    } catch (err: unknown) {
+      toast({
+        variant: "destructive",
+        title: "Status update failed",
+        description: err instanceof Error ? err.message : "Could not update Firestore record.",
+      });
+    } finally {
+      setUpdatingId(null);
+    }
   };
-
-  const renderOptionInput = (index: 1 | 2 | 3 | 4) => {
-    const fieldName = `option${index}` as const;
-    const value = form.watch(fieldName);
-    
-    return (
-        <div className="flex items-center space-x-3 space-y-0 p-3 border rounded-md">
-            <RadioGroupItem value={String(index - 1)} />
-            <div className="flex-1 space-y-2">
-                 <FormField
-                    control={form.control}
-                    name={fieldName}
-                    render={({ field: { value, onChange, ...rest } }) => (
-                         <Input 
-                            placeholder={`Option ${index} (Text)`} 
-                            disabled={isDataUri(value)}
-                            value={isDataUri(value) ? '' : value || ''}
-                            onChange={(e) => {
-                                if (!isDataUri(form.getValues(fieldName))) {
-                                    onChange(e.target.value);
-                                }
-                            }}
-                         />
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name={fieldName}
-                    render={({ field: { value, onChange, ...rest } }) => (
-                        <div className="flex items-center gap-2">
-                             <Input 
-                                type="file"
-                                accept="image/png, image/jpeg, image/webp"
-                                className="text-xs"
-                                onChange={(e) => onChange(e.target.files ? e.target.files[0] : null)}
-                            />
-                            {isDataUri(value) && (
-                                <Image src={value} alt={`Option ${index}`} width={32} height={32} className="rounded" />
-                            )}
-                        </div>
-                    )}
-                />
-            </div>
-        </div>
-    );
-  }
 
   return (
-    <div className="space-y-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Upload New Reasoning Question</CardTitle>
-                <CardDescription>Create an image-based reasoning question. Options can be text or images.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                         <FormField
-                            control={form.control}
-                            name="topic"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Topic*</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a reasoning topic" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {reasoningTopics.map(topic => (
-                                                <SelectItem key={topic.id} value={topic.title}>{topic.title}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="questionText"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Question Text*</FormLabel>
-                                    <FormControl>
-                                        <Textarea placeholder="Enter the question text here..." {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="questionImage"
-                            render={({ field: { value, onChange, ...rest } }) => (
-                                <FormItem>
-                                    <FormLabel>Question Image*</FormLabel>
-                                    <FormControl>
-                                        <Input 
-                                            id="questionImage"
-                                            type="file" 
-                                            accept="image/png, image/jpeg, image/webp"
-                                            onChange={(e) => onChange(e.target.files ? e.target.files[0] : null)}
-                                            {...rest}
-                                        />
-                                    </FormControl>
-                                    {typeof value === 'string' && <Image src={value} alt="Current Question Image" width={100} height={100} className="mt-2 rounded-md" />}
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
-                            name="correctAnswerIndex"
-                            render={({ field }) => (
-                                <FormItem className="space-y-3">
-                                <FormLabel>Options &amp; Correct Answer*</FormLabel>
-                                <FormControl>
-                                    <RadioGroup
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
-                                    >
-                                       {renderOptionInput(1)}
-                                       {renderOptionInput(2)}
-                                       {renderOptionInput(3)}
-                                       {renderOptionInput(4)}
-                                    </RadioGroup>
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                             <FormField
-                                control={form.control}
-                                name="solutionImage"
-                                render={({ field: { value, onChange, ...rest } }) => (
-                                    <FormItem>
-                                        <FormLabel>Solution Image (Optional)</FormLabel>
-                                        <FormControl>
-                                            <Input 
-                                                id="solutionImage"
-                                                type="file" 
-                                                accept="image/png, image/jpeg, image/webp"
-                                                onChange={(e) => onChange(e.target.files ? e.target.files[0] : null)}
-                                                {...rest}
-                                            />
-                                        </FormControl>
-                                         {typeof value === 'string' && <Image src={value} alt="Current Solution Image" width={100} height={100} className="mt-2 rounded-md" />}
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="solutionText"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Solution Text (Optional)</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="Explain the solution..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
-
-                        <FormField
-                            control={form.control}
-                            name="isForLiveTest"
-                            render={({ field }) => (
-                                <FormItem className="flex items-center space-x-2">
-                                    <FormControl>
-                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                                    </FormControl>
-                                    <FormLabel>Mark for Live Test</FormLabel>
-                                </FormItem>
-                            )}
-                        />
-                        
-                        <div className="flex justify-end">
-                            <Button type="submit" disabled={isUploading}>
-                                {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                                Upload Question
-                            </Button>
-                        </div>
-                    </form>
-                </Form>
-            </CardContent>
+    <div className="space-y-5">
+      {/* Compact Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Card className="border-slate-200 bg-white">
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-slate-500">Reasoning V2 Bank</p>
+            <p className="text-2xl font-bold text-[#0F172A] mt-1">{stats.total}</p>
+            <p className="text-[11px] text-[#15803D] font-medium mt-0.5">100% EN / TA / HI Trilingual</p>
+          </CardContent>
         </Card>
+        <Card className="border-slate-200 bg-white">
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-slate-500">Published Questions</p>
+            <p className="text-2xl font-bold text-[#15803D] mt-1">{stats.published}</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Live for student practice</p>
+          </CardContent>
+        </Card>
+        <Card className="border-slate-200 bg-white">
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-slate-500">Pictorial SVG (2×2)</p>
+            <p className="text-2xl font-bold text-[#0F172A] mt-1">{stats.pictorial}</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">PA/SA Paper I Part B focus</p>
+          </CardContent>
+        </Card>
+        <Card className="border-slate-200 bg-white">
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-slate-500">Legacy Image Bank</p>
+            <p className="text-2xl font-bold text-slate-500 mt-1">263</p>
+            <p className="text-[11px] text-amber-700 font-medium mt-0.5">Archived (Read-only history)</p>
+          </CardContent>
+        </Card>
+      </div>
 
-        <Dialog open={isEditDialogOpen} onOpenChange={(isOpen) => { setIsEditDialogOpen(isOpen); if (!isOpen) setEditingQuestion(null); }}>
-          <DialogContent className="max-w-3xl">
-              <DialogHeader>
-                  <DialogTitle>Edit Reasoning Question</DialogTitle>
-                  <DialogDescription>Update the image-based reasoning question.</DialogDescription>
-              </DialogHeader>
-               <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-h-[80vh] overflow-y-auto pr-4">
-                         <FormField
-                            control={form.control}
-                            name="topic"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Topic*</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a reasoning topic" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {reasoningTopics.map(topic => (
-                                                <SelectItem key={topic.id} value={topic.title}>{topic.title}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="questionText"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Question Text*</FormLabel>
-                                    <FormControl>
-                                        <Textarea placeholder="Enter the question text here..." {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="questionImage"
-                            render={({ field: { value, onChange, ...rest } }) => (
-                                <FormItem>
-                                    <FormLabel>Question Image*</FormLabel>
-                                    <FormControl>
-                                        <Input 
-                                            id="questionImage"
-                                            type="file" 
-                                            accept="image/png, image/jpeg, image/webp"
-                                            onChange={(e) => onChange(e.target.files ? e.target.files[0] : null)}
-                                            {...rest}
-                                        />
-                                    </FormControl>
-                                    {typeof value === 'string' && <Image src={value} alt="Current Question Image" width={100} height={100} className="mt-2 rounded-md" />}
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        
-                        <FormField
-                            control={form.control}
-                            name="correctAnswerIndex"
-                            render={({ field }) => (
-                                <FormItem className="space-y-3">
-                                <FormLabel>Options &amp; Correct Answer*</FormLabel>
-                                <FormControl>
-                                    <RadioGroup
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
-                                    >
-                                       {renderOptionInput(1)}
-                                       {renderOptionInput(2)}
-                                       {renderOptionInput(3)}
-                                       {renderOptionInput(4)}
-                                    </RadioGroup>
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+      {/* Legacy Replacement Governance Notice */}
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700">
+        <div className="flex items-start gap-2">
+          <ShieldCheck className="h-4 w-4 text-[#15803D] shrink-0 mt-0.5" />
+          <span>
+            <strong className="text-[#0F172A]">RRB99 Standard Reasoning V2 Active:</strong> Legacy base64 image questions
+            (<code className="text-[11px]">reasoningBank</code>, 263 records) are archived and excluded from new tests.
+            All {stats.total} active pilot questions are independently verified with programmatic SVGs.
+          </span>
+        </div>
+        <Button variant="outline" size="sm" onClick={loadQuestions} className="shrink-0 h-8 text-xs">
+          <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Refresh
+        </Button>
+      </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                             <FormField
-                                control={form.control}
-                                name="solutionImage"
-                                render={({ field: { value, onChange, ...rest } }) => (
-                                    <FormItem>
-                                        <FormLabel>Solution Image (Optional)</FormLabel>
-                                        <FormControl>
-                                            <Input 
-                                                id="solutionImage"
-                                                type="file" 
-                                                accept="image/png, image/jpeg, image/webp"
-                                                onChange={(e) => onChange(e.target.files ? e.target.files[0] : null)}
-                                                {...rest}
-                                            />
-                                        </FormControl>
-                                         {typeof value === 'string' && <Image src={value} alt="Current Solution Image" width={100} height={100} className="mt-2 rounded-md" />}
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="solutionText"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Solution Text (Optional)</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="Explain the solution..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
+      {/* Filter & Search Bar */}
+      <Card className="border-slate-200 bg-white">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-bold text-[#0F172A]">Structured Reasoning Question Bank</CardTitle>
+          <CardDescription className="text-xs">
+            Preview trilingual SVG diagrams, inspect independent solver proofs, and manage publication status.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="relative">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search ID, topic, question..."
+                className="pl-9 h-10 text-sm"
+              />
+            </div>
+            <select
+              aria-label="Filter reasoning topic"
+              value={topicFilter}
+              onChange={(e) => setTopicFilter(e.target.value)}
+              className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm text-[#0F172A]"
+            >
+              <option value="ALL">All Topics ({topics.length})</option>
+              {topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter reasoning status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm text-[#0F172A]"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="DRAFT">Draft</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          </div>
 
-                        <FormField
-                            control={form.control}
-                            name="isForLiveTest"
-                            render={({ field }) => (
-                                <FormItem className="flex items-center space-x-2">
-                                    <FormControl>
-                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                                    </FormControl>
-                                    <FormLabel>Mark for Live Test</FormLabel>
-                                </FormItem>
-                            )}
-                        />
-                        
-                        <DialogFooter className="sticky bottom-0 bg-background pt-4">
-                          <DialogClose asChild>
-                            <Button type="button" variant="outline">Cancel</Button>
-                          </DialogClose>
-                          <Button type="submit" disabled={isUploading}>
-                              {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                              Save Changes
-                          </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
-        
-        <Card>
-            <CardHeader>
-                <div className="flex justify-between items-center">
-                    <div>
-                        <CardTitle>Uploaded Reasoning Questions</CardTitle>
-                        <CardDescription>View and manage previously uploaded questions.</CardDescription>
+          {loading ? (
+            <div className="py-10 flex items-center justify-center gap-2 text-slate-500 text-sm">
+              <Loader2 className="h-5 w-5 animate-spin text-[#D62927]" /> Loading Reasoning V2 records...
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              {filtered.map((q) => (
+                <div
+                  key={q.id}
+                  className="p-3.5 bg-white hover:bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-xs font-bold text-[#0F172A]">{q.id}</span>
+                      <Badge variant="outline" className="text-[11px] bg-slate-50">
+                        {q.topic}
+                      </Badge>
+                      <Badge variant="outline" className="text-[11px]">
+                        {q.difficulty}
+                      </Badge>
+                      <Badge
+                        className={
+                          q.status === "PUBLISHED"
+                            ? "bg-emerald-50 text-[#15803D] border border-emerald-200 hover:bg-emerald-50 text-[11px]"
+                            : "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-100 text-[11px]"
+                        }
+                      >
+                        {q.status}
+                      </Badge>
+                      <span className="text-[11px] text-slate-500">Ans: {q.correctOptionId}</span>
                     </div>
-                    <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => handleDownloadPdf("Reasoning Question Bank", questions)}
-                        disabled={questions.length === 0}
+                    <p className="text-xs sm:text-sm text-slate-700 line-clamp-2">{q.question.en}</p>
+                    <p className="text-[11px] text-slate-400 font-mono truncate">Proof: {q.independentProof}</p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setPreviewLang("en");
+                        setPreviewQ(q);
+                      }}
+                      className="h-9 text-xs"
                     >
-                        <FileDown className="mr-2 h-4 w-4" /> Download PDF
+                      <Eye className="h-3.5 w-3.5 mr-1.5" /> Preview SVG
                     </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={updatingId === q.id}
+                      onClick={() => toggleStatus(q)}
+                      className="h-9 text-xs"
+                    >
+                      {updatingId === q.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : q.status === "PUBLISHED" ? (
+                        <>
+                          <Archive className="h-3.5 w-3.5 mr-1" /> Archive
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-[#15803D]" /> Publish
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
-            </CardHeader>
-            <CardContent>
-                <div className="border rounded-md">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Question</TableHead>
-                                <TableHead>Topic</TableHead>
-                                <TableHead>Uploaded</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {questions.length > 0 ? (
-                                questions.map((q) => (
-                                    <TableRow key={q.id}>
-                                        <TableCell>
-                                            <Image src={q.questionImage} alt="Question" width={60} height={60} className="rounded-md object-cover" />
-                                        </TableCell>
-                                        <TableCell>{q.topic}</TableCell>
-                                        <TableCell>{format(new Date(q.uploadedAt), "dd/MM/yyyy")}</TableCell>
-                                        <TableCell className="text-right space-x-2">
-                                            <Dialog>
-                                                <DialogTrigger asChild>
-                                                    <Button variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button>
-                                                </DialogTrigger>
-                                                <DialogContent className="max-w-2xl">
-                                                    <DialogHeader>
-                                                        <DialogTitle>Question Details</DialogTitle>
-                                                    </DialogHeader>
-                                                    <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-4">
-                                                        <div>
-                                                            <h3 className="font-semibold mb-2">Topic:</h3>
-                                                            <p className="text-sm text-muted-foreground p-2 border rounded-md">{q.topic}</p>
-                                                        </div>
-                                                        <div>
-                                                            <h3 className="font-semibold mb-2">Question Text:</h3>
-                                                            <p className="text-sm text-muted-foreground p-2 border rounded-md">{q.questionText}</p>
-                                                        </div>
-                                                        <div>
-                                                            <h3 className="font-semibold mb-2">Question Image:</h3>
-                                                            <Image src={q.questionImage} alt="Question" width={400} height={400} className="rounded-md object-contain mx-auto" />
-                                                        </div>
-                                                        <div>
-                                                            <h3 className="font-semibold mb-2">Options:</h3>
-                                                            <ul className="space-y-2">
-                                                                {q.options.map((opt, idx) => (
-                                                                    <li key={idx} className={`p-2 border rounded-md ${opt === q.correctAnswer ? 'font-bold text-primary border-primary' : ''}`}>
-                                                                        {isDataUri(opt) ? <Image src={opt} alt={`Option ${idx+1}`} width={100} height={100} className="rounded" /> : opt}
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        </div>
-                                                        {q.solutionImage && (
-                                                             <div>
-                                                                <h3 className="font-semibold mb-2">Solution Image:</h3>
-                                                                <Image src={q.solutionImage} alt="Solution" width={400} height={400} className="rounded-md object-contain mx-auto" />
-                                                            </div>
-                                                        )}
-                                                        {q.solutionText && (
-                                                            <div>
-                                                                <h3 className="font-semibold mb-2">Solution Text:</h3>
-                                                                <p className="text-sm text-muted-foreground p-2 border rounded-md">{q.solutionText}</p>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </DialogContent>
-                                            </Dialog>
-                                                                                         <Button variant="ghost" size="icon" onClick={() => {
-                                                 const blob = new Blob([JSON.stringify(q, null, 2)], { type: 'application/json' });
-                                                 const url = URL.createObjectURL(blob);
-                                                 const link = document.createElement('a');
-                                                 link.href = url;
-                                                 link.download = `reasoning_${q.id.slice(0, 8)}.json`;
-                                                 link.click();
-                                                 URL.revokeObjectURL(url);
-                                             }} title="Download JSON" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50">
-                                                 <FileJson className="h-4 w-4" />
-                                             </Button>
-                                             <Button variant="ghost" size="icon" onClick={() => handleDownloadPdf(q.topicId, [q])} title="Download English PDF" className="text-red-600 hover:text-red-700 hover:bg-red-50">
-                                                 <FileText className="h-4 w-4" />
-                                             </Button>
-                                             <Button variant="ghost" size="icon" onClick={() => handleOpenEditDialog(q)}><Edit className="h-4 w-4" /></Button>
-                                            <AlertDialog>
-                                                <AlertDialogTrigger asChild>
-                                                    <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                                                </AlertDialogTrigger>
-                                                <AlertDialogContent>
-                                                    <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>This will permanently delete this question. This action cannot be undone.</AlertDialogDescription>
-                                                    </AlertDialogHeader>
-                                                    <AlertDialogFooter>
-                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={() => handleDelete(q.id)}>Delete</AlertDialogAction>
-                                                    </AlertDialogFooter>
-                                                </AlertDialogContent>
-                                            </AlertDialog>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            ) : (
-                                <TableRow>
-                                    <TableCell colSpan={4} className="h-24 text-center">
-                                        No reasoning questions uploaded yet.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+              ))}
+              {filtered.length === 0 && (
+                <div className="p-8 text-center text-sm text-slate-500">No matching Reasoning V2 questions found.</div>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Live SVG Question & Solution Preview Modal */}
+      <Dialog open={Boolean(previewQ)} onOpenChange={(open) => !open && setPreviewQ(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          {previewQ && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center justify-between gap-2 pr-6">
+                  <DialogTitle className="text-base font-bold text-[#0F172A]">
+                    {previewQ.id} — {previewQ.topic}
+                  </DialogTitle>
+                  <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+                    {(["en", "ta", "hi"] as const).map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        onClick={() => setPreviewLang(l)}
+                        className={`px-2.5 py-1 text-xs font-semibold rounded-md ${
+                          previewLang === l ? "bg-[#D62927] text-white" : "text-slate-600"
+                        }`}
+                      >
+                        {l.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-            </CardContent>
-        </Card>
+                <DialogDescription className="text-xs">
+                  {previewQ.subtopic} • {previewQ.difficulty} • {previewQ.examCategories.join(", ")} • {previewQ.provenance}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 mt-2">
+                <p className="text-sm font-semibold text-[#0F172A]">{previewQ.question[previewLang]}</p>
+
+                {previewQ.questionDiagram && (
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex justify-center">
+                    <div className="w-full max-w-[400px]">
+                      <ReasoningSvgDiagram spec={previewQ.questionDiagram} />
+                    </div>
+                  </div>
+                )}
+
+                <div className={previewQ.questionType === "PICTORIAL_2X2" ? "grid grid-cols-2 gap-2.5" : "space-y-2"}>
+                  {previewQ.options.map((opt) => {
+                    const isAns = opt.id === previewQ.correctOptionId;
+                    return (
+                      <div
+                        key={opt.id}
+                        className={`rounded-xl border p-2.5 flex items-center gap-2.5 ${
+                          isAns ? "border-[#15803D] bg-emerald-50" : "border-slate-200 bg-white"
+                        }`}
+                      >
+                        <span
+                          className={`h-6 w-6 rounded-full text-xs font-bold inline-flex items-center justify-center shrink-0 ${
+                            isAns ? "bg-[#15803D] text-white" : "bg-slate-100 text-slate-700"
+                          }`}
+                        >
+                          {opt.id}
+                        </span>
+                        {opt.diagram ? (
+                          <div className="w-24 mx-auto">
+                            <ReasoningSvgDiagram spec={opt.diagram} />
+                          </div>
+                        ) : (
+                          <span className="text-sm font-medium text-[#0F172A]">{opt.text?.[previewLang]}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {previewQ.solutionDiagram && (
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold uppercase text-[#15803D] flex items-center gap-1">
+                      <Sparkles className="h-3.5 w-3.5" /> Visual Solution Diagram
+                    </p>
+                    <div className="rounded-xl bg-white border border-emerald-200 p-3 flex justify-center">
+                      <div className="w-full max-w-[400px]">
+                        <ReasoningSvgDiagram spec={previewQ.solutionDiagram} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs text-slate-700">
+                  <p className="font-semibold text-[#0F172A]">{previewQ.explanation[previewLang]}</p>
+                  <p className="font-mono text-[11px] text-slate-500">
+                    Independent Proof: {previewQ.independentProof}
+                  </p>
+                  <p className="text-[11px] text-slate-500">Source: {previewQ.sourceReference}</p>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-

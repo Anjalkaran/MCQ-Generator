@@ -216,6 +216,7 @@ function AdminContent(props: any) {
             <TabsList className="bg-slate-100 p-1 rounded-xl flex-wrap h-auto">
               <TabsTrigger value="mcq">Topic MCQ Bank</TabsTrigger>
               <TabsTrigger value="custom">Custom Question Bank</TabsTrigger>
+              <TabsTrigger value="reasoning">Reasoning</TabsTrigger>
               <TabsTrigger value="ai-audit">AI Audit &amp; Updates</TabsTrigger>
             </TabsList>
             <TabsContent value="mcq">
@@ -223,6 +224,9 @@ function AdminContent(props: any) {
             </TabsContent>
             <TabsContent value="custom">
               <QuestionBankManagement initialBankedQuestions={bankedQuestions} />
+            </TabsContent>
+            <TabsContent value="reasoning">
+              <ReasoningBankManagement initialQuestions={reasoningQuestions} />
             </TabsContent>
             <TabsContent value="ai-audit">
               <McqAuditPanel />

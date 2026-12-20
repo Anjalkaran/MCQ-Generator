@@ -1,0 +1,100 @@
+{
+  "capturedAt": "2026-12-20T13:11:02.965Z",
+  "gitCommit": "ed2af146",
+  "baseUrl": "https://anjalkaran-staging.web.app",
+  "checks": [
+    {
+      "name": "Programmatic SVG Rendering & Zero Legacy Images",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "SVGs=18, legacyBase64Pngs=0"
+    },
+    {
+      "name": "Practice Mode Immediate Visual Solution (EN)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Solution panel + annotated SVG rendered"
+    },
+    {
+      "name": "Trilingual Switch — Tamil (TA)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Tamil heading, question & visual solution verified"
+    },
+    {
+      "name": "Trilingual Switch — Hindi (HI)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Hindi heading, question & visual solution verified"
+    },
+    {
+      "name": "7-Viewport Zero Horizontal Overflow (320px–1920px)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "maxOverflow=0px across 7 viewports"
+    },
+    {
+      "name": "Admin Question Bank -> Reasoning Tab Integration",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Reasoning V2 manager rendered inside Question Bank"
+    },
+    {
+      "name": "Admin Live SVG Preview Modal",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "Question SVG + Solution SVG + Independent Proof visible"
+    },
+    {
+      "name": "Zero Uncaught Runtime Page Errors",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "pageErrors=0"
+    }
+  ],
+  "viewportsChecked": [
+    {
+      "width": 320,
+      "height": 640,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 412,
+      "height": 915,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflowPx": 0,
+      "pass": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflowPx": 0,
+      "pass": true
+    }
+  ],
+  "shots": [
+    "01_student_pictorial_360px.png",
+    "02_student_solution_en_360px.png",
+    "03_student_solution_ta_360px.png",
+    "04_student_solution_hi_360px.png",
+    "05_student_pictorial_1366px.png",
+    "06_admin_question_bank_reasoning_1366px.png",
+    "07_admin_svg_preview_modal_1366px.png"
+  ]
+}
