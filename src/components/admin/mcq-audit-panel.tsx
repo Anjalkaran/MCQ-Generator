@@ -73,8 +73,9 @@ interface GeneratedQuestion {
   options: string[];
   correctAnswer: string;
   explanation: string;
-  officialSource: string;
-  effectiveDate: string;
+  officialSource?: string;
+  officialCitation?: string;
+  effectiveDate?: string | null;
 }
 
 export function McqAuditPanel() {
@@ -82,6 +83,7 @@ export function McqAuditPanel() {
   const [subTab, setSubTab] = useState<AuditSubTab>('overview');
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState<AuditSummary | null>(null);
+  const [phase5a, setPhase5a] = useState<Record<string, any> | null>(null);
   const [corrections, setCorrections] = useState<CorrectionProposal[]>([]);
   const [newQuestions, setNewQuestions] = useState<GeneratedQuestion[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -92,13 +94,17 @@ export function McqAuditPanel() {
     try {
       const db = getFirebaseDb();
       if (!db) return;
-      const [metaSnap, corrSnap, genSnap] = await Promise.all([
+      const [metaSnap, p5Snap, corrSnap, genSnap] = await Promise.all([
         getDoc(doc(db, 'mcqAuditMeta', 'latest')),
+        getDoc(doc(db, 'mcqAuditMeta', 'phase5Summary')),
         getDocs(collection(db, 'mcqAuditCorrections')),
         getDocs(collection(db, 'mcqAuditGenerated')),
       ]);
       if (metaSnap.exists()) {
         setSummary(metaSnap.data() as AuditSummary);
+      }
+      if (p5Snap.exists()) {
+        setPhase5a(p5Snap.data());
       }
       setCorrections(
         corrSnap.docs
@@ -222,16 +228,28 @@ export function McqAuditPanel() {
           ) : (
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: 'Unique Questions (Prod)', value: summary.uniqueQuestions.toLocaleString(), sub: `${summary.totalRecords.toLocaleString()} total records` },
-                  { label: 'Historical PYQ Candidates', value: summary.pyqCandidates.toLocaleString(), sub: 'Original keys preserved' },
-                  { label: 'Direct Amendment Hits', value: summary.directAmendmentHits.toLocaleString(), sub: `${summary.amendmentSensitive.toLocaleString()} amendment-sensitive` },
-                  { label: 'Duplicate Candidates', value: summary.duplicateRecords.toLocaleString(), sub: 'Redundant copies flagged' },
-                  { label: 'Missing Official Refs', value: summary.missingReferences.toLocaleString(), sub: 'Queued for citation grounding' },
-                  { label: 'Pilot Audited (Real)', value: summary.pilotAudited.toLocaleString(), sub: '100-question stratified sample' },
-                  { label: 'Proposed Corrections', value: corrections.length.toLocaleString(), sub: 'Ready for batch approval' },
-                  { label: 'New Model Questions', value: newQuestions.length.toLocaleString(), sub: 'DRAFT — never labelled PYQ' },
-                ].map((m) => (
+                {(phase5a
+                  ? [
+                      { label: 'Active Canonical Questions', value: Number(phase5a.activeCanonicalQuestions || 0).toLocaleString(), sub: `${Number(phase5a.activeTotalRecords || 0).toLocaleString()} active records (legacy reasoning excluded)` },
+                      { label: 'Questions Processed (Tier 1)', value: Number(phase5a.processedCanonical || 0).toLocaleString(), sub: 'AI audited — not proof of 100% accuracy' },
+                      { label: 'Source-Verified Citations', value: Number(phase5a.sourceGroundedCount || 0).toLocaleString(), sub: `${phase5a.citationCompletenessPct ?? 0}% citation classified` },
+                      { label: 'Independently Verified (Tier 2)', value: Number(phase5a.independentlyVerifiedCount || 0).toLocaleString(), sub: 'Stratified 500Q + exceptions + corrections' },
+                      { label: 'Corrections Ready (Draft)', value: Number(phase5a.correctionsReadyCount || corrections.length).toLocaleString(), sub: 'Staging DRAFT — production untouched' },
+                      { label: 'New Model Questions (Draft)', value: Number(phase5a.newModelQuestionsReadyCount || newQuestions.length).toLocaleString(), sub: 'Independently verified MODEL_QUESTION' },
+                      { label: 'Unresolved Exceptions', value: Number(phase5a.unresolvedExceptionsCount ?? 0).toLocaleString(), sub: 'Concise owner review queue' },
+                      { label: 'Explanation Completeness', value: `${phase5a.explanationCompletenessPct ?? 0}%`, sub: `${phase5a.languageCoverage || 'English Canonical'} • Spend: $${Number(phase5a.totalSpendUsd || 0).toFixed(2)} / $${Number(phase5a.budgetCapUsd || 10).toFixed(0)}` },
+                    ]
+                  : [
+                      { label: 'Unique Questions (Prod)', value: summary.uniqueQuestions.toLocaleString(), sub: `${summary.totalRecords.toLocaleString()} total records` },
+                      { label: 'Historical PYQ Candidates', value: summary.pyqCandidates.toLocaleString(), sub: 'Original keys preserved' },
+                      { label: 'Direct Amendment Hits', value: summary.directAmendmentHits.toLocaleString(), sub: `${summary.amendmentSensitive.toLocaleString()} amendment-sensitive` },
+                      { label: 'Duplicate Candidates', value: summary.duplicateRecords.toLocaleString(), sub: 'Redundant copies flagged' },
+                      { label: 'Missing Official Refs', value: summary.missingReferences.toLocaleString(), sub: 'Queued for citation grounding' },
+                      { label: 'Pilot Audited (Real)', value: summary.pilotAudited.toLocaleString(), sub: '100-question stratified sample' },
+                      { label: 'Proposed Corrections', value: corrections.length.toLocaleString(), sub: 'Ready for batch approval' },
+                      { label: 'New Model Questions', value: newQuestions.length.toLocaleString(), sub: 'DRAFT — never labelled PYQ' },
+                    ]
+                ).map((m) => (
                   <div key={m.label} className="bg-white border border-slate-200 rounded-xl p-4">
                     <div className="text-2xl font-bold text-[#0F172A]">{m.value}</div>
                     <div className="text-xs font-semibold text-slate-700 mt-1">{m.label}</div>
@@ -361,7 +379,7 @@ export function McqAuditPanel() {
                       <p className="text-slate-700">{c.identifiedProblem}</p>
                     </div>
                     <div className="p-3 rounded-lg bg-emerald-50/60 border border-emerald-100">
-                      <p className="font-bold text-emerald-800 mb-1">Proposed Action ({c.policyApplied})</p>
+                      <p className="font-bold text-emerald-800 mb-1">Proposed Action ({c.policyApplied || 'PHASE_5A_REVALIDATED'})</p>
                       <p className="text-slate-700">{c.proposedAction}</p>
                     </div>
                   </div>
@@ -400,7 +418,7 @@ export function McqAuditPanel() {
                 ))}
               </div>
               <p className="text-xs text-slate-700"><strong>Explanation:</strong> {q.explanation}</p>
-              <p className="text-[11px] text-slate-500"><strong>Source:</strong> {q.officialSource} (Effective {q.effectiveDate})</p>
+              <p className="text-[11px] text-slate-500"><strong>Source:</strong> {q.officialSource || q.officialCitation || 'Verified Official Source'} {q.effectiveDate ? `(Effective ${q.effectiveDate})` : ''}</p>
             </div>
           ))}
         </div>

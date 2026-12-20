@@ -121,6 +121,13 @@ service cloud.firestore {
     match /mcqAuditCorrections/{docId} {
       allow read, write: if isAdmin();
     }
+    match /mcqAuditCorrectionsArchive/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /reasoningExamAttempts/{attemptId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
     match /mcqAuditGenerated/{docId} {
       allow read, write: if isAdmin();
     }
