@@ -343,12 +343,46 @@ export function MCQClient({ topicId }: MCQClientProps) {
 
   const localizedVariant =
     displayLang !== 'en' ? (currentQuestion as any)?.translations?.[displayLang] : null;
+  const hasTranslatedQuestion = Boolean(localizedVariant?.question);
   const displayQuestionHtml = localizedVariant?.question || currentQuestion.question;
   const displayOptions: string[] =
     Array.isArray(localizedVariant?.options) && localizedVariant.options.length === currentQuestion.options.length
       ? localizedVariant.options
       : currentQuestion.options;
   const displaySolutionHtml = localizedVariant?.solution || currentQuestion.solution;
+
+  const uiLabels = {
+    en: {
+      mode: isFormalExam ? 'Formal Mock Exam' : 'Practice Mode',
+      qOf: `Question ${currentQuestionIndex + 1} of ${quizMcqs.length}`,
+      navigator: 'Navigator',
+      explanation: isArithmeticQuestion ? 'View Solution' : 'View Explanation',
+      prev: 'Previous',
+      next: 'Next',
+      finish: isFormalExam ? 'Submit Exam' : 'Finish Practice',
+      fallback: '',
+    },
+    ta: {
+      mode: isFormalExam ? 'முழு மாதிரித் தேர்வு' : 'பயிற்சி முறை',
+      qOf: `கேள்வி ${currentQuestionIndex + 1} / ${quizMcqs.length}`,
+      navigator: 'வழிகாட்டி',
+      explanation: isArithmeticQuestion ? 'தீர்வைக் காண்க' : 'விளக்கத்தைக் காண்க',
+      prev: 'முந்தைய',
+      next: 'அடுத்து',
+      finish: isFormalExam ? 'தேர்வை சமர்ப்பி' : 'பயிற்சியை முடி',
+      fallback: 'தமிழ் மொழிபெயர்ப்பு இல்லை — ஆங்கிலம் காட்டப்படுகிறது',
+    },
+    hi: {
+      mode: isFormalExam ? 'मॉक परीक्षा' : 'अभ्यास मोड',
+      qOf: `प्रश्न ${currentQuestionIndex + 1} / ${quizMcqs.length}`,
+      navigator: 'नेविगेटर',
+      explanation: isArithmeticQuestion ? 'हल देखें' : 'व्याख्या देखें',
+      prev: 'पिछला',
+      next: 'अगला',
+      finish: isFormalExam ? 'परीक्षा जमा करें' : 'अभ्यास समाप्त करें',
+      fallback: 'हिंदी अनुवाद उपलब्ध नहीं — अंग्रेजी प्रदर्शित है',
+    },
+  }[displayLang];
 
   return (
     <Card className="w-full shadow-sm border-slate-200 bg-white">
@@ -364,10 +398,10 @@ export function MCQClient({ topicId }: MCQClientProps) {
                   : 'bg-emerald-50 text-[#15803D] border border-emerald-200'
               )}
             >
-              {isFormalExam ? 'Formal Mock Exam' : 'Practice Mode'}
+              {uiLabels.mode}
             </Badge>
             <span className="text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
-              Question {currentQuestionIndex + 1} of {quizMcqs.length}
+              {uiLabels.qOf}
             </span>
           </div>
 
@@ -410,7 +444,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
               className="min-h-[36px] text-xs gap-1.5"
             >
               <Grid className="h-3.5 w-3.5" />
-              <span>Navigator</span>
+              <span>{uiLabels.navigator}</span>
             </Button>
             {timeLeft !== null && (
               <Button
@@ -502,6 +536,11 @@ export function MCQClient({ topicId }: MCQClientProps) {
       </AlertDialog>
 
       <CardContent>
+        {displayLang !== 'en' && !hasTranslatedQuestion && (
+          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900">
+            {uiLabels.fallback}
+          </div>
+        )}
         <div className="font-semibold text-base sm:text-lg mb-4 text-[#0F172A] leading-relaxed break-words" dangerouslySetInnerHTML={{ __html: displayQuestionHtml }} />
         {quizData.isMockTest && currentQuestion.topic && (
             <Badge variant="outline" className="mb-4">Topic: {currentQuestion.topic}</Badge>
@@ -575,7 +614,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
                     <AccordionTrigger>
                         <div className="flex items-center gap-2 text-primary">
                             <Lightbulb className="w-5 h-5" />
-                            <span className="font-semibold">{explanationLabel}</span>
+                            <span className="font-semibold">{uiLabels.explanation}</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
@@ -588,7 +627,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
       </CardContent>
       <CardFooter className="justify-between gap-2 border-t pt-4">
         <Button onClick={handlePrevious} variant="outline" disabled={isFirstQuestion || isSubmitting} className="min-h-[44px]">
-            Previous
+            {uiLabels.prev}
         </Button>
         <div className="flex gap-2">
             {isLastQuestion ? (
@@ -598,7 +637,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
               className="min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] text-white font-semibold"
             >
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
-                Submit Exam
+                {uiLabels.finish}
             </Button>
             ) : (
                 <Button
@@ -606,7 +645,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
                   disabled={(!isFormalExam && !isQuestionAnswered) || isSubmitting}
                   className="min-h-[44px] bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
                 >
-                Next
+                {uiLabels.next}
                 </Button>
             )}
         </div>

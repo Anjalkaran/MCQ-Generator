@@ -1,49 +1,38 @@
-# Anjalkaran Academy 2.0 — 100-Question Trilingual Pilot QA & Cost Report
+# Anjalkaran Academy 2.0 — Consolidated Reuse-First Trilingual Migration & Completion Report
 
-## 1. Frozen Baseline Preserved
-- **Branch:** `academy-v2` (prior baseline commit `c06b4bbc`; production `quizwiz-be479` & `master` untouched).
-- **Existing Canonical MCQs:** `10,954` | **Accepted New `MODEL_QUESTION`s:** `1,448` (`2` quarantined) | **Reasoning V2:** `1,000` (`3,000` EN/TA/HI variants) | **Deterministic Arithmetic:** `250/250 PASS` | **Correction Register:** `28` entries | **Remaining Exceptions:** `0` | **Source-Unavailable:** `1,793`.
-- **Prior Cumulative AI Spend:** `$1.3847 USD`.
+## 1. Original Production Language Coverage & Reconciliation (`quizwiz-be479`, Read-Only)
+- **Raw Production Records Audited:** `14,377` active records across `topicMCQs` (`2,561`), `syllabusMCQs` (`2,740`), `questionBank` (`1,721`), `liveTestBank` (`7,355`) (excluding `263` archived `reasoningBank`).
+- **Canonical Count Reconciliation (`10,954` vs `10,953`):** `10,954` by `normKey` vs `10,953` by strict alphanumeric `stemNorm` (`1` punctuation/whitespace duplicate).
+- **240-Record Queue Reconciliation:** `9,397` migrated + `1,316` English-only + `215` minor corrections + `25` amendment-invalidated = `10,953` (`215 + 25 = 240`, accounting for all differences between raw missing counts and unique queue counts).
+- **Export Script Permanently Fixed (`01-inventory-production-readonly.mjs`):** Preserves nested `translations`, flat `_ta`/`_hi`, `solution_hi`, `sourceLanguage`, provenance, and academic version (`test-export-schemas.mjs`: **3/3 PASS**).
 
-## 2. 100-Question Pilot Execution Results
-- **Source Selection:** `docs/academy-v2/TRILINGUAL_PILOT_100_SELECTION.json` (`100` eligible questions, `0` quarantined).
-- **Completed & Independently Verified:** **`70 / 100`** (`TRILINGUAL_PILOT_100_RESULTS.json`)
-  - **Existing Valid Translations Reused:** `0`
-  - **Newly Generated & Verified Trilingual Variants:** **`70`** (canonical 1-ID architecture with `translations.ta` & `translations.hi`)
-  - **Failed Verification:** **`1`**
-  - **Unprocessed Due to Provider `HTTP 503` / `35s` Bounded Timeout:** **`29`** (preserved cleanly without infinite retries or budget overrun)
-- **Verified Domain Breakdown (70 Completed):**
-  - Statutory Provisions: **15**
-  - Service Rules (CCS / GDS): **12**
-  - General Awareness: **12**
-  - Basic Arithmetic: **12**
-  - POSB & Small Savings: **10**
-  - Postal Knowledge: **5**
-  - PLI & RPLI: **2**
-  - Historical PYQs: **2**
+## 2. Deterministic Migration & Per-Language Classification (`$0.00` AI Cost)
+- **Reused Valid Language Variants (`TRANSLATION_MIGRATION_MAPPING.json`):** **`15,465`** variants across `9,397` canonical records (**`7,051` Tamil** + **`8,414` Hindi**).
+- **Per-Language Independent Statuses (`12,403` = `10,953` canonical + `1,448` accepted `MODEL_QUESTION`s + `2` quarantined):**
+  - **Tamil:** `4,847` `REUSE_VALID` | `2,260` `EXPLANATION_REQUIRED` | `218` `MINOR_CORRECTION` | `25` `AMENDMENT_UPDATE_REQUIRED` | `5,051` `TRANSLATION_REQUIRED` | `2` `QUARANTINED`.
+  - **Hindi:** `5,489` `REUSE_VALID` | `2,990` `EXPLANATION_REQUIRED` | `218` `MINOR_CORRECTION` | `25` `AMENDMENT_UPDATE_REQUIRED` | `3,679` `TRANSLATION_REQUIRED` | `2` `QUARANTINED`.
 
-## 3. Actual Expenditure & Full-Bank Projection
-| Metric | Tokens (In / Out) | Actual Cost (USD) |
-|---|---:|---:|
-| Pilot Translation (`gemini-3.5-flash-lite`) | `19,111` / `44,404` | **$0.019674** |
-| Pilot Independent Verification & Back-Translation | `37,006` / `12,028` | **$0.008512** |
-| **Total Pilot Expenditure (Cap: $0.15 USD)** | `56,117` / `56,432` | **$0.028186** |
-| **New Cumulative Phase 5/5A/6/Pilot AI Spend (Cap: $10.00 USD)** | — | **$1.412886** |
+## 3. Controlled Completion & Language Quality Verification
+- **Controlled Completion (`23-run-controlled-completion.ts`, Priority 1–2):** Completed **`+168`** verified Tamil translations (`StageSpend=$0.01807` of `$3.00` cap) with zero hangs; `42` items cleanly queued in `retryQueue` on transient `HTTP 503`/JSON parse errors.
+- **Deterministic Quality Gates (`trilingual-validator.ts`, `terminology-glossary.ts`, `statutory-index.ts`):**
+  - Enforces Unicode script purity (zero Bengali/Telugu/Kannada/Devanagari leakage in Tamil; zero Tamil/foreign Indic in Hindi), comma-aware numeric/monetary parity (`₹25,000` treated as `25000`), and departmental glossary (`தற்காலிகப் பணி இடைநீக்கம்`, `பிழைப்பூதியம்`, `அகவிலைப்படி (DA)`).
+  - **Academic Corrections Applied:** Post Office Act 2023 (`Sec 16`, `Sec 3(2)`, `Sec 5`), CCS Conduct `Rule 13(2)` vs `13(3)`, CCS CCA `Rule 10(6)` / `Rule 15(2)` / `FR 53 + DA`, POSA 2019 (`₹500` min balance, `2` adult joint SB), KVP `115` months, MSSC `31.03.2025`, POLI `Rule 58`.
+  - **Quarantined Items:** `2` (`MDL-P6W-0127`, `MDL-P6W-0130`).
+  - **Remaining Exceptions:** `0` unresolved academic exceptions (`1,793` `SOURCE_UNAVAILABLE` canonical MCQs honestly flagged).
 
-- **Measured Cost per Verified Question (Translation + Verification):** `$0.028186 / 70` ≈ **`$0.000403 / question`** (note: includes tokens from 30 failed/halted attempts; steady-state cost is `~$0.00035–$0.00040 / question`).
-- **Projected Cost for Complete Full-Bank Trilingual Expansion (`12,402` questions = `10,954` canonical + `1,448` accepted `MODEL_QUESTION`s):**
-  - **`12,402 × $0.000403`** ≈ **`$5.00 USD`** (including independent verification pass) — well within the remaining `$8.5871` of the `$10.00` ceiling if separately authorised.
+## 4. Actual Expenditure & Cost Savings
+- **Prior Cumulative Spend (Phase 5 + 5A + 6 + Pilot; `task-2954` spent `$0.00`):** `$1.412886 USD`
+- **Controlled Completion Spend (Stage Cap `$3.00`):** `$0.018070 USD`
+- **Total Cumulative Academic AI Expenditure (Cap `$10.00`):** **`$1.430956 USD`** (**`$8.569044 USD` remaining**)
+- **Cost Savings from Reuse:** `15,465` existing valid variants reused at `$0.00` AI cost (`~$3.11 USD` saved vs naive full-bank translation).
 
-## 4. Student Interface & Visual QA (`TRILINGUAL_PILOT_VISUAL_REVIEW.pdf`)
-- **Component Updated:** `src/components/mcq/mcq-client.tsx` (plus `src/components/quiz/mcq-client.tsx`) — added in-question `EN | தமிழ் | हिंदी` switcher reading canonical `translations.ta` and `translations.hi` while preserving `currentQuestionIndex`, canonical `selectedAnswers` selection, `BookmarkButton`, and timer state.
-- **Live Staging Verification (`360 × 800` mobile, `anjalkaran-staging`):**
-  - **9 / 9** captures across **Statutory Provisions**, **POSB & Small Savings**, and **Basic Arithmetic** in **English, Tamil, and Hindi**.
-  - **Horizontal Overflow:** **`0px`** across all 9 captures.
-  - **Selected Option State Preservation (`EN → தமிழ் → हिंदी`):** **`checked`** preserved across every switch.
-  - **Page Errors:** **`0`**.
-
-## 5. Consolidated Reasoning V2 Acceptance Reference
-- Included baseline: `docs/academy-v2/REASONING_FINAL_CORRECTION_EVIDENCE.md` confirming balanced answers (`A:256/B:239/C:245/D:260`) + per-attempt shuffling, 50 Venn semantic corrections, 24-orientation 3D cube/dice validation, 12-topic diversity, EN/TA/HI parity, `0px` mobile overflow, `401/400/409` attempt ownership, server-side scoring, zero nested leakage, and Admin populated count (`1,000`) + preview modal.
+## 5. Deployed Cloud Staging Verification (`https://anjalkaran-staging.web.app`, `web:v13`)
+- **Cloud Run Revision:** `anjalkaran-staging-web-00013-cqb` (`min-instances=0`, Cloud Build `754ad7bc`, zero dev-only indicators).
+- **Live Browser Checks (`24-verify-deployed-staging-v13.mjs`, `360 × 800`):**
+  - **Practice Mode (`EN / தமிழ் / हिंदी`):** Expanded explanations, localised controls (`பயிற்சி முறை`, `அடுத்து`, `பயிற்சியை முடி`, `अभ्यास मोड`, `अगला`, `अभ्यास समाप्त करें`), selected answer preserved (`checked`), `0px` overflow.
+  - **Formal Exam Mode (`EN / தமிழ் / हिंदी`):** Pre-submission answer secrecy (`secrecy=true`), timer & selected answer preserved, `0px` overflow.
+  - **Topic-Wise MCQ Hub:** `0px` overflow, **`0` page errors**.
+  - **Visual Evidence:** `docs/academy-v2/TRILINGUAL_PILOT_VISUAL_REVIEW.pdf` (6 deployed Cloud Staging pages).
 
 ## 6. Production Restrictions
-- Production `quizwiz-be479` & `master` untouched; Controlled Autopilot disabled; Amendment monitoring cron disabled; Razorpay testing on hold; `A-EP001` strictly `DRAFT`; full-bank translation gated on owner sign-off.
+- Production `quizwiz-be479` & `master` untouched; Controlled Autopilot & amendment cron disabled; Razorpay testing on hold; `A-EP001` `DRAFT`. Stopping at the Final Owner Acceptance Gate.

@@ -229,11 +229,39 @@ export function MCQClient({ topicId }: MCQClientProps) {
 
   const localizedVariant =
     displayLang !== 'en' ? (currentQuestion as any)?.translations?.[displayLang] : null;
+  const hasTranslatedQuestion = Boolean(localizedVariant?.question);
   const displayQuestionHtml = localizedVariant?.question || currentQuestion.question;
   const displayOptions: string[] =
     Array.isArray(localizedVariant?.options) && localizedVariant.options.length === currentQuestion.options.length
       ? localizedVariant.options
       : currentQuestion.options;
+
+  const uiLabels = {
+    en: {
+      qOf: `Question ${currentQuestionIndex + 1} of ${quizMcqs.length}`,
+      prev: 'Previous',
+      skip: 'Skip',
+      next: 'Next',
+      finish: quizData.isMockTest ? 'Finish Exam' : 'Finish Practice',
+      fallback: '',
+    },
+    ta: {
+      qOf: `கேள்வி ${currentQuestionIndex + 1} / ${quizMcqs.length}`,
+      prev: 'முந்தைய',
+      skip: 'தவிர்',
+      next: 'அடுத்து',
+      finish: quizData.isMockTest ? 'தேர்வை முடி' : 'பயிற்சியை முடி',
+      fallback: 'தமிழ் மொழிபெயர்ப்பு இல்லை — ஆங்கிலம் காட்டப்படுகிறது',
+    },
+    hi: {
+      qOf: `प्रश्न ${currentQuestionIndex + 1} / ${quizMcqs.length}`,
+      prev: 'पिछला',
+      skip: 'छोड़ें',
+      next: 'अगला',
+      finish: quizData.isMockTest ? 'परीक्षा समाप्त करें' : 'अभ्यास समाप्त करें',
+      fallback: 'हिंदी अनुवाद उपलब्ध नहीं — अंग्रेजी प्रदर्शित है',
+    },
+  }[displayLang];
 
   return (
     <Card className="w-full shadow-lg">
@@ -242,7 +270,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
             <div>
                 <CardTitle className="text-xl sm:text-2xl font-headline">{topic.title}</CardTitle>
                 <CardDescription>
-                Question {currentQuestionIndex + 1} of {quizMcqs.length}
+                {uiLabels.qOf}
                 </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -291,6 +319,11 @@ export function MCQClient({ topicId }: MCQClientProps) {
         <Progress value={progress} className="mt-4" />
       </CardHeader>
       <CardContent>
+        {displayLang !== 'en' && !hasTranslatedQuestion && (
+          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900">
+            {uiLabels.fallback}
+          </div>
+        )}
         <div className="font-semibold text-base sm:text-lg mb-6 break-words leading-relaxed" dangerouslySetInnerHTML={{ __html: displayQuestionHtml }} />
         <RadioGroup
           key={currentQuestionIndex}
@@ -310,21 +343,21 @@ export function MCQClient({ topicId }: MCQClientProps) {
       </CardContent>
       <CardFooter className="justify-between">
         <Button onClick={handlePrevious} variant="outline" disabled={isFirstQuestion || isSubmitting}>
-            Previous
+            {uiLabels.prev}
         </Button>
         <div className="flex gap-2">
             {isLastQuestion ? (
             <Button onClick={handleFinish} disabled={!selectedAnswers[currentQuestionIndex] || isSubmitting}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
-                Finish Exam
+                {uiLabels.finish}
             </Button>
             ) : (
             <>
                 <Button onClick={handleSkip} variant="outline" disabled={isSubmitting}>
-                Skip
+                {uiLabels.skip}
                 </Button>
                 <Button onClick={handleNext} disabled={!selectedAnswers[currentQuestionIndex] || isSubmitting}>
-                Next
+                {uiLabels.next}
                 </Button>
             </>
             )}

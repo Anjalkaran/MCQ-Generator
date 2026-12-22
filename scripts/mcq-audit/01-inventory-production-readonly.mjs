@@ -139,8 +139,26 @@ function extractQuestionsFromCollection(colName, docs, topicMap) {
     arr.forEach((q, idx) => {
       if (!q || typeof q !== 'object') return;
       const qText = String(q.question || q.question_en || q.questionEn || q.questionText || q.text || '').trim();
-      const qTa = String(q.question_ta || q.questionTa || q.tamil?.question || '').trim();
-      const qHi = String(q.question_hi || q.questionHi || q.hindi?.question || '').trim();
+      const extractNormalizedLang = (rawQ, code) => {
+        const longName = code === 'ta' ? 'Tamil' : 'Hindi';
+        const tr = rawQ.translations || rawQ.languages || {};
+        const nested = tr[code] || tr[longName] || rawQ[longName.toLowerCase()] || null;
+        const cap = code === 'ta' ? 'Ta' : 'Hi';
+        const question = String(nested?.question || nested?.questionText || rawQ[`question_${code}`] || rawQ[`question${cap}`] || '').trim();
+        const rawOptArr = nested?.options || rawQ[`options_${code}`] || rawQ[`options${cap}`] || null;
+        const options = Array.isArray(rawOptArr) ? rawOptArr.map((x) => String(x || '').trim()) : [];
+        const correctAnswer = String(nested?.correctAnswer || rawQ[`correctAnswer_${code}`] || rawQ[`correctAnswer${cap}`] || '').trim();
+        const solution = String(
+          nested?.solution || nested?.explanation || rawQ[`explanation_${code}`] || rawQ[`solution_${code}`] || rawQ[`explanation${cap}`] || rawQ[`solution${cap}`] || ''
+        ).trim();
+        if (!question && options.length === 0 && !solution) return undefined;
+        return { question, options, correctAnswer, solution };
+      };
+
+      const normTa = extractNormalizedLang(q, 'ta');
+      const normHi = extractNormalizedLang(q, 'hi');
+      const qTa = normTa?.question || '';
+      const qHi = normHi?.question || '';
       const rawOpts = Array.isArray(q.options)
         ? q.options
         : Array.isArray(q.options_en)
@@ -187,12 +205,16 @@ function extractQuestionsFromCollection(colName, docs, topicMap) {
         topicId: String(d.topicId || ''),
         topic: String(docTopic),
         language: String(q.sourceLanguage || q.language || docLang),
+        sourceLanguage: String(q.sourceLanguage || q.language || docLang),
         hasTamil: Boolean(qTa || String(q.sourceLanguage || q.language || docLang).toLowerCase().includes('tam')),
         hasHindi: Boolean(qHi || String(q.sourceLanguage || q.language || docLang).toLowerCase().includes('hin')),
         hasImage: Boolean(q.questionImage),
         question: qText,
         questionTa: qTa || undefined,
         questionHi: qHi || undefined,
+        translations: (normTa || normHi) ? { ...(normTa ? { ta: normTa } : {}), ...(normHi ? { hi: normHi } : {}) } : undefined,
+        provenance: isPyq ? 'PYQ' : (q.provenance || 'CANONICAL'),
+        academicVersion: q.academicVersion || q.version || 'v1',
         options: opts,
         correctAnswer: ans,
         explanation: exp,
