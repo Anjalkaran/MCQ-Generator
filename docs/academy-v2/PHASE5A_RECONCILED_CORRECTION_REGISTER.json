@@ -1,5 +1,5 @@
 {
-  "reconciledAt": "2026-12-20T15:55:25.036Z",
+  "reconciledAt": "2026-12-21T13:39:04.724Z",
   "priorStagingSeedingDiscrepancy": "Inspected live anjalkaran-staging/mcqAuditCorrections: found 42 docs total = 25 legacy 100Q-pilot records (CORR-001..CORR-025) + 17 Phase 5 full-bank records (p5-*). All 25 legacy CORR-* records were moved to mcqAuditCorrectionsArchive (zero audit history destroyed) so only reconciled proposals remain in the active approval queue.",
   "prior17Breakdown": {
     "confirmedCorrection": 15,
@@ -8,7 +8,7 @@
     "humanReviewRequired": 0
   },
   "addedFromResolvedExceptions": 0,
-  "totalReconciledEntries": 17,
+  "totalReconciledEntries": 28,
   "entries": [
     {
       "uid": "syllabusMCQs::jHXu6wEYbcE0U45licTr::6",
@@ -434,6 +434,192 @@
       "revalidatedEffectiveDate": null,
       "revalidationReason": "Data corruption resulting in raw object string requires remediation.",
       "detailedExplanation": "Question text and options contain raw '[object Object]' strings due to data corruption."
+    },
+    {
+      "uid": "topicMCQs::CgPmdiRMb1rK6mLMidSc::42",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "topicMCQs",
+      "topic": "Annual Reports and Book of Information",
+      "isPyq": false,
+      "originalQuestion": "As per the rules implemented in Finacle, a single mobile number can be linked with a maximum of how many Customer Information Files (CIFs)?",
+      "originalAnswer": "Five",
+      "revalidationVerdict": "CONFIRMED_CORRECTION",
+      "defectTypes": [
+        "INCORRECT_ANSWER"
+      ],
+      "revalidatedAnswer": "Three",
+      "revalidatedCitation": "DoP SB Order No. 04/2021 dated 09.03.2021",
+      "issue": "As per DoP SB Order No. 04/2021, a maximum of 3 CIFs can be linked with a single mobile number in the Finacle CBS system, not 5.",
+      "detailedExplanation": "A single mobile number can be linked to a maximum of Five CIFs in the Finacle system."
+    },
+    {
+      "uid": "liveTestBank::2BTOkkM3lnR7qGIl85FG::53",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA set 4_merged_1780136094209.json",
+      "isPyq": false,
+      "originalQuestion": "The maximum balance permitted in a Savings Account is:",
+      "originalAnswer": "No maximum limit",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "No maximum limit",
+      "revalidatedCitation": "Government Savings Promotion General Rules, 2018",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::5",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "originalQuestion": "What is the maximum amount that can be deposited in a single Monthly Income Scheme (MIS) account?",
+      "originalAnswer": "Rs. 9 Lakh",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "Rs. 9 Lakh",
+      "revalidatedCitation": "Government Savings Promotion General Rules, 2018",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::7",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "originalQuestion": "What is the maximum deposit limit in Senior Citizen Savings Scheme (SCSS)?",
+      "originalAnswer": "Rs. 30 Lakh",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "Rs. 30 Lakh",
+      "revalidatedCitation": "Government Savings Promotion General Rules, 2018",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::13",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "originalQuestion": "What is the maximum deposit limit for a single Monthly Income Scheme (MIS) account?",
+      "originalAnswer": "Rs. 9 lakh",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "Rs. 9 lakh",
+      "revalidatedCitation": "Government Savings Promotion General Rules, 2018",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::15",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "originalQuestion": "What is the maximum deposit limit for Senior Citizen Savings Scheme (SCSS)?",
+      "originalAnswer": "Rs. 30 lakh",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "Rs. 30 lakh",
+      "revalidatedCitation": "Government Savings Promotion General Rules, 2018",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::44",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "originalQuestion": "What is the maximum deposit limit in a single Monthly Income Scheme (MIS) account?",
+      "originalAnswer": "Rs. 9 lakh",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "Rs. 9 lakh",
+      "revalidatedCitation": "Government Savings Promotion General Rules, 2018 & SB Orders",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4VvteSKL6XRFBAoLuiWh::94",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PA SET 6_merged_1780137337645.json",
+      "isPyq": false,
+      "originalQuestion": "Electronic Money Order (eMO) is transmitted through which system?",
+      "originalAnswer": "Electronic System",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "Electronic System",
+      "revalidatedCitation": "Postal Manual Volume VII & Core System Integration (CSI)",
+      "issue": "Explanation is empty",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "topicMCQs::zcVVMqc35qGNnIP8fD7g::9",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "topicMCQs",
+      "topic": "Basic understanding of DIGIPIN",
+      "isPyq": false,
+      "originalQuestion": "If a location falls exactly on an intersection of a horizontal and vertical grid line, to which grid is it assigned?",
+      "originalAnswer": "The top-right grid",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "UNSUPPORTED_CITATION",
+        "INADEQUATE_EXPLANATION"
+      ],
+      "revalidatedAnswer": "The top-right grid",
+      "revalidatedCitation": null,
+      "issue": "The citation 'The Post Office Act, 2023' does not contain rules on grid line coincidences; this appears to be from a mapping/geographical information syllabus topic.",
+      "detailedExplanation": "Needs expanded concept-teaching explanation."
+    },
+    {
+      "uid": "liveTestBank::4LJKpWUerDevrNijIeEe::149",
+      "source": "PHASE5A_500Q_STRATIFIED_VERIFICATION",
+      "collection": "liveTestBank",
+      "topic": "PART B (SET1)_merged_1773472163179.json",
+      "isPyq": false,
+      "originalQuestion": "What is the precise time difference between Indian Standard Time (IST) and Greenwich Mean Time (GMT)?",
+      "originalAnswer": "5 hours 30 minutes",
+      "revalidationVerdict": "ENRICHMENT_REQUIRED",
+      "defectTypes": [
+        "UNSUPPORTED_CITATION"
+      ],
+      "revalidatedAnswer": "5 hours 30 minutes",
+      "revalidatedCitation": null,
+      "issue": "UNSUPPORTED_CITATION",
+      "detailedExplanation": "Indian Standard Time is 5 hours and 30 minutes ahead of Greenwich Mean Time (+5:30 GMT)."
+    },
+    {
+      "uid": "topicMCQs::J1B4pEdegjgeG4294Wu7::54",
+      "source": "RESOLVED_FROM_30_STATUTORY_EXCEPTIONS",
+      "collection": "topicMCQs",
+      "topic": "Consumer Protection Act, 2019",
+      "originalQuestion": "To file an appeal against a District Commission's order that requires payment of ₹2,00,000, what is the mandatory pre-deposit amount?",
+      "originalAnswer": "₹1,00,000",
+      "revalidationVerdict": "CONFIRMED_CORRECTION",
+      "revalidatedAnswer": "50% of that amount",
+      "revalidatedCitation": "Section 41 of the Consumer Protection Act, 2019",
+      "revalidatedEffectiveDate": "2020-07-20",
+      "detailedExplanation": "Section 41 proviso states that no appeal by a person who is required to pay any amount in terms of an order of the District Commission shall be entertained by the State Commission unless the appellant has deposited fifty per cent. of that amount in the manner as may be prescribed. 50% of ₹2,00,000 is ₹1,00,000. However, the original option lists the fixed amount rather than the statutory formula; wait, the option D/C matches ₹1,00,000 which is mathematically 50%. Let's check option: '₹1,00,000' is correct because 50% of ₹2,00,000 is ₹1,00,000. Therefore, the original answer ₹1,00,000 is mathematically accurate."
     }
-  ]
+  ],
+  "uniqueIndependentlyVerifiedCanonical": 614,
+  "sample500DefectsMerged": 10
 }

@@ -263,6 +263,11 @@ export function McqAuditPanel() {
                   <p className="font-semibold text-slate-800">
                     Active Mode: <span className="text-[#D62927]">{summary.automationMode}</span> ({summary.paused ? 'Paused' : 'Monitoring Ready'})
                   </p>
+                  {phase5a && (
+                    <p className="text-slate-600">
+                      Latest Amendment Check: {phase5a.latestAmendmentCheckAt ? new Date(phase5a.latestAmendmentCheckAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Manual Ready'} • Cumulative AI Spend: <strong>${Number(phase5a.totalSpendUsd || 0).toFixed(4)}</strong> / ${Number(phase5a.budgetCapUsd || 10).toFixed(2)} USD
+                    </p>
+                  )}
                   <p>Last Read-Only Audit: {new Date(summary.lastAuditAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST • Production (`quizwiz-be479`) Untouched</p>
                 </div>
                 <div className="flex gap-2">

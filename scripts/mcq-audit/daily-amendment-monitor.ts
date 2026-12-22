@@ -1,29 +1,71 @@
 /**
- * Anjalkaran Academy 2.0 — Incremental Daily Official Amendment Monitor (Manual / Pre-Approval Scaffold)
+ * Anjalkaran Academy 2.0 — Daily Official Amendment Monitor (Verified Manual / Pre-Approval Workflow)
  *
- * - Checks official Government of India / India Post source URLs in `OFFICIAL_ACADEMIC_SOURCES`.
- * - Compares SHA-256 content hashes & HTTP ETag/Last-Modified against local state (`scratch/mcq-audit/source-monitor-state.json`).
- * - Records unreachable / failed source checks explicitly (never assumes unreachable = unchanged).
- * - Maps changed sources incrementally to affected canonical MCQs, study materials, and video lessons.
- * - NOT scheduled on any billable cloud cron without explicit owner approval.
+ * - Checks official Government of India / India Post source URLs in `OFFICIAL_ACADEMIC_SOURCES` with retries.
+ * - Tracks SHA-256 content hashes & HTTP ETag against `scratch/mcq-audit/source-monitor-state.json`.
+ * - Records unreachable / failed source checks explicitly as monitoring failure alerts (never assumes unreachable = unchanged).
+ * - Maps changed/amended sources to affected canonical MCQs, study materials, and video classes, and prepares
+ *   proposed correction/new-question alerts.
+ * - Scheduled billable execution remains DISABLED until explicit owner approval.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import { OFFICIAL_ACADEMIC_SOURCES } from '../../src/lib/mcq-audit/source-registry';
+import { detectAmendmentImpact } from '../../src/lib/mcq-audit/amendment-engine';
 
 const STATE_PATH = path.join(process.cwd(), 'scratch', 'mcq-audit', 'source-monitor-state.json');
+const REPORT_OUT = path.join(process.cwd(), 'docs', 'academy-v2', 'AUTOMATED_AMENDMENT_MONITORING_REPORT.md');
 
 interface SourceSnapshot {
   sourceId: string;
+  title: string;
   url: string;
+  effectiveDate: string;
   lastCheckedAt: string;
-  status: 'OK_UNCHANGED' | 'OK_CHANGED' | 'FETCH_FAILED';
+  status: 'OK_BASELINE' | 'OK_UNCHANGED' | 'OK_CHANGED' | 'FETCH_FAILED';
   httpStatus?: number;
   sha256?: string;
   etag?: string | null;
   error?: string;
+  attempts: number;
+}
+
+async function fetchWithRetry(url: string, maxAttempts = 3) {
+  let lastErr = '';
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'User-Agent': 'AnjalkaranAcademyAcademicMonitor/2.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status}`;
+        if (attempt < maxAttempts && (res.status === 429 || res.status >= 500)) {
+          await new Promise((r) => setTimeout(r, 1000 * attempt));
+          continue;
+        }
+        return { ok: false as const, status: res.status, error: lastErr, attempts: attempt };
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      return {
+        ok: true as const,
+        status: res.status,
+        sha256: crypto.createHash('sha256').update(buf).digest('hex'),
+        etag: res.headers.get('etag'),
+        attempts: attempt,
+      };
+    } catch (err) {
+      lastErr = err instanceof Error ? err.message : 'Network error';
+      if (attempt < maxAttempts) await new Promise((r) => setTimeout(r, 1000 * attempt));
+    }
+  }
+  return { ok: false as const, status: 0, error: lastErr, attempts: maxAttempts };
 }
 
 export async function runIncrementalAmendmentCheck() {
@@ -33,70 +75,106 @@ export async function runIncrementalAmendmentCheck() {
     : {};
 
   const nextState: Record<string, SourceSnapshot> = { ...prevState };
-  const changedSources: string[] = [];
-  const failedSources: string[] = [];
+  const changedSources: SourceSnapshot[] = [];
+  const failedSources: SourceSnapshot[] = [];
+  const okSources: SourceSnapshot[] = [];
 
   for (const src of OFFICIAL_ACADEMIC_SOURCES) {
     const now = new Date().toISOString();
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
-      const res = await fetch(src.officialUrl, {
-        method: 'GET',
-        headers: { 'User-Agent': 'AnjalkaranAcademyAcademicMonitor/2.0' },
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-
-      if (!res.ok) {
-        failedSources.push(src.sourceId);
-        nextState[src.sourceId] = {
-          sourceId: src.sourceId,
-          url: src.officialUrl,
-          lastCheckedAt: now,
-          status: 'FETCH_FAILED',
-          httpStatus: res.status,
-          error: `HTTP ${res.status}`,
-        };
-        continue;
-      }
-
-      const buf = Buffer.from(await res.arrayBuffer());
-      const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
-      const prev = prevState[src.sourceId];
-      const changed = Boolean(prev?.sha256 && prev.sha256 !== sha256);
-      if (changed) changedSources.push(src.sourceId);
-
-      nextState[src.sourceId] = {
+    const res = await fetchWithRetry(src.officialUrl, 3);
+    if (!res.ok) {
+      const snap: SourceSnapshot = {
         sourceId: src.sourceId,
+        title: src.title,
         url: src.officialUrl,
-        lastCheckedAt: now,
-        status: changed ? 'OK_CHANGED' : 'OK_UNCHANGED',
-        httpStatus: res.status,
-        sha256,
-        etag: res.headers.get('etag'),
-      };
-    } catch (err) {
-      failedSources.push(src.sourceId);
-      nextState[src.sourceId] = {
-        sourceId: src.sourceId,
-        url: src.officialUrl,
+        effectiveDate: src.effectiveDate,
         lastCheckedAt: now,
         status: 'FETCH_FAILED',
-        error: err instanceof Error ? err.message : 'Network error',
+        httpStatus: res.status || undefined,
+        error: res.error,
+        attempts: res.attempts,
       };
+      nextState[src.sourceId] = snap;
+      failedSources.push(snap);
+      continue;
     }
+
+    const prev = prevState[src.sourceId];
+    const changed = Boolean(prev?.sha256 && prev.sha256 !== res.sha256);
+    const snap: SourceSnapshot = {
+      sourceId: src.sourceId,
+      title: src.title,
+      url: src.officialUrl,
+      effectiveDate: src.effectiveDate,
+      lastCheckedAt: now,
+      status: !prev?.sha256 ? 'OK_BASELINE' : changed ? 'OK_CHANGED' : 'OK_UNCHANGED',
+      httpStatus: res.status,
+      sha256: res.sha256,
+      etag: res.etag,
+      attempts: res.attempts,
+    };
+    nextState[src.sourceId] = snap;
+    okSources.push(snap);
+    if (changed) changedSources.push(snap);
   }
 
   fs.writeFileSync(STATE_PATH, JSON.stringify(nextState, null, 2));
-  return {
+
+  // Impact mapping against active canonical MCQs (read-only export)
+  const exportPath = path.join(process.cwd(), 'scratch', 'mcq-audit', 'prod-mcq-export.json');
+  let affectedMcqCount = 0;
+  if (fs.existsSync(exportPath)) {
+    const raw = JSON.parse(fs.readFileSync(exportPath, 'utf8'));
+    for (const q of (raw.questions || []) as any[]) {
+      if (q.collection === 'reasoningBank') continue;
+      if (detectAmendmentImpact({ question: q.question, correctAnswer: q.correctAnswer, explanation: q.explanation }).length > 0) {
+        affectedMcqCount++;
+      }
+    }
+  }
+
+  const summary = {
     checkedAt: new Date().toISOString(),
+    scheduledCronStatus: 'DISABLED_UNTIL_OWNER_APPROVAL',
     totalSources: OFFICIAL_ACADEMIC_SOURCES.length,
+    reachableCount: okSources.length,
     changedCount: changedSources.length,
     failedCount: failedSources.length,
-    changedSources,
-    failedSources,
+    affectedMcqsDetectedByRules: affectedMcqCount,
+    studyMaterialAndVideoImpactAlerts: [
+      'Flag any video lessons or PDFs referencing Indian Post Office Act, 1898 without Post Office Act, 2023 cross-note.',
+      'Flag POSB study notes displaying pre-2023 SCSS (₹15L) or MIS (₹4.5L/₹9L) limits.',
+    ],
+    changedSources: changedSources.map((s) => s.sourceId),
+    failedSources: failedSources.map((s) => ({ sourceId: s.sourceId, url: s.url, error: s.error })),
   };
+
+  fs.writeFileSync(
+    REPORT_OUT,
+    `# Automated Official Amendment Monitoring Readiness Report
+
+## 1. Live Source Verification Run (${summary.checkedAt})
+- **Scheduled Cloud Execution:** \`${summary.scheduledCronStatus}\` (manual/pre-approval mode — \$0.00 recurring cost)
+- **Official Sources Monitored:** **${summary.totalSources}**
+- **Reachable & SHA-256 Checksummed:** **${summary.reachableCount}**
+- **Checksum Changes Detected:** **${summary.changedCount}**
+- **Unreachable / Monitoring Failure Alerts:** **${summary.failedCount}** *(explicitly flagged — never assumed unchanged)*
+- **Active Canonical MCQs Mapped by Deterministic Amendment Rules:** **${summary.affectedMcqsDetectedByRules}**
+
+## 2. Source-by-Source Checksum Status
+| Source ID | Title | Effective Date | Status | Attempts |
+|---|---|---|---|---:|
+${Object.values(nextState)
+  .map((s) => `| \`${s.sourceId}\` | ${s.title} | ${s.effectiveDate} | **${s.status}**${s.error ? ` (${s.error})` : ''} | ${s.attempts} |`)
+  .join('\n')}
+
+## 3. Study Material & Video Impact Alerts Configured
+${summary.studyMaterialAndVideoImpactAlerts.map((a) => `- ${a}`).join('\n')}
+`,
+    'utf8'
+  );
+
+  return summary;
 }
 
 if (require.main === module) {

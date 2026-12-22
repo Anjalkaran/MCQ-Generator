@@ -1,0 +1,37 @@
+{
+  "verifiedAt": "2026-12-22T03:00:53.205Z",
+  "gitCommit": "f95d5c5d",
+  "baseUrl": "https://anjalkaran-staging.web.app",
+  "checks": [
+    {
+      "name": "Admin Simplified 6-Category Dashboard & Quick Actions",
+      "status": "PASS — CLOUD STAGING v12",
+      "detail": "quickVideo=true, quickPdf=true"
+    },
+    {
+      "name": "Admin AI Audit & Updates Live Phase 5A Metrics",
+      "status": "PASS — CLOUD STAGING v12",
+      "detail": "Displayed 10,954 canonical + Cumulative AI Spend + Latest Amendment Check"
+    },
+    {
+      "name": "Admin Reasoning V2 Populated Count",
+      "status": "PASS — CLOUD STAGING v12",
+      "detail": "count=1,000"
+    },
+    {
+      "name": "Admin Video & Study Material Hub Non-Regression",
+      "status": "PASS — CLOUD STAGING v12",
+      "detail": "Video Classes & Study Materials sections rendered cleanly"
+    },
+    {
+      "name": "Student Reasoning Mobile 360px Non-Regression",
+      "status": "PASS — CLOUD STAGING v12",
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Zero Uncaught Runtime Errors",
+      "status": "PASS — CLOUD STAGING v12",
+      "detail": "pageErrors=0"
+    }
+  ]
+}
