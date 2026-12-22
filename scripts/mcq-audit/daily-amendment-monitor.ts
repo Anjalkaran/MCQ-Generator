@@ -14,9 +14,17 @@ import * as path from 'path';
 import * as crypto from 'crypto';
 import { OFFICIAL_ACADEMIC_SOURCES } from '../../src/lib/mcq-audit/source-registry';
 import { detectAmendmentImpact } from '../../src/lib/mcq-audit/amendment-engine';
+import { fetchBufferWithAbort, runWithWatchdog } from '../../src/lib/mcq-audit/execution-standard';
 
 const STATE_PATH = path.join(process.cwd(), 'scratch', 'mcq-audit', 'source-monitor-state.json');
 const REPORT_OUT = path.join(process.cwd(), 'docs', 'academy-v2', 'AUTOMATED_AMENDMENT_MONITORING_REPORT.md');
+const HEALTH_REPORT_OUT = path.join(process.cwd(), 'docs', 'academy-v2', 'AMENDMENT_MONITOR_SOURCE_HEALTH_REPORT.md');
+
+const CONNECT_RESPONSE_TIMEOUT_MS = 15_000;
+const BODY_DOWNLOAD_TIMEOUT_MS = 15_000;
+const PER_SOURCE_TIMEOUT_MS = 35_000;
+const JOB_MAX_RUNTIME_MS = 90_000;
+const CONCURRENCY = 4;
 
 interface SourceSnapshot {
   sourceId: string;
@@ -36,33 +44,33 @@ async function fetchWithRetry(url: string, maxAttempts = 3) {
   let lastErr = '';
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: { 'User-Agent': 'AnjalkaranAcademyAcademicMonitor/2.0' },
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (!res.ok) {
+      const res = await fetchBufferWithAbort(
+        url,
+        {
+          method: 'GET',
+          headers: { 'User-Agent': 'AnjalkaranAcademyAcademicMonitor/2.0', Connection: 'close' },
+        },
+        CONNECT_RESPONSE_TIMEOUT_MS,
+        BODY_DOWNLOAD_TIMEOUT_MS
+      );
+      if (res.status < 200 || res.status >= 300) {
         lastErr = `HTTP ${res.status}`;
         if (attempt < maxAttempts && (res.status === 429 || res.status >= 500)) {
-          await new Promise((r) => setTimeout(r, 1000 * attempt));
+          await new Promise((r) => setTimeout(r, 800 * attempt));
           continue;
         }
         return { ok: false as const, status: res.status, error: lastErr, attempts: attempt };
       }
-      const buf = Buffer.from(await res.arrayBuffer());
       return {
         ok: true as const,
         status: res.status,
-        sha256: crypto.createHash('sha256').update(buf).digest('hex'),
+        sha256: crypto.createHash('sha256').update(res.buffer).digest('hex'),
         etag: res.headers.get('etag'),
         attempts: attempt,
       };
     } catch (err) {
       lastErr = err instanceof Error ? err.message : 'Network error';
-      if (attempt < maxAttempts) await new Promise((r) => setTimeout(r, 1000 * attempt));
+      if (attempt < maxAttempts) await new Promise((r) => setTimeout(r, 800 * attempt));
     }
   }
   return { ok: false as const, status: 0, error: lastErr, attempts: maxAttempts };
@@ -79,43 +87,73 @@ export async function runIncrementalAmendmentCheck() {
   const failedSources: SourceSnapshot[] = [];
   const okSources: SourceSnapshot[] = [];
 
-  for (const src of OFFICIAL_ACADEMIC_SOURCES) {
-    const now = new Date().toISOString();
-    const res = await fetchWithRetry(src.officialUrl, 3);
-    if (!res.ok) {
+  for (let i = 0; i < OFFICIAL_ACADEMIC_SOURCES.length; i += CONCURRENCY) {
+    const chunk = OFFICIAL_ACADEMIC_SOURCES.slice(i, i + CONCURRENCY);
+    const settled = await Promise.allSettled(
+      chunk.map((src) =>
+        runWithWatchdog(async () => {
+          const now = new Date().toISOString();
+          const res = await fetchWithRetry(src.officialUrl, 3);
+          return { src, now, res };
+        }, PER_SOURCE_TIMEOUT_MS, src.sourceId)
+      )
+    );
+
+    for (let j = 0; j < settled.length; j++) {
+      const outcome = settled[j];
+      const src = chunk[j];
+      const now = new Date().toISOString();
+      if (outcome.status === 'rejected') {
+        const snap: SourceSnapshot = {
+          sourceId: src.sourceId,
+          title: src.title,
+          url: src.officialUrl,
+          effectiveDate: src.effectiveDate,
+          lastCheckedAt: now,
+          status: 'FETCH_FAILED',
+          error: outcome.reason instanceof Error ? outcome.reason.message : 'Source timeout',
+          attempts: 3,
+        };
+        nextState[src.sourceId] = snap;
+        failedSources.push(snap);
+        continue;
+      }
+      const { res } = outcome.value;
+      if (!res.ok) {
+        const snap: SourceSnapshot = {
+          sourceId: src.sourceId,
+          title: src.title,
+          url: src.officialUrl,
+          effectiveDate: src.effectiveDate,
+          lastCheckedAt: outcome.value.now,
+          status: 'FETCH_FAILED',
+          httpStatus: res.status || undefined,
+          error: res.error,
+          attempts: res.attempts,
+        };
+        nextState[src.sourceId] = snap;
+        failedSources.push(snap);
+        continue;
+      }
+
+      const prev = prevState[src.sourceId];
+      const changed = Boolean(prev?.sha256 && prev.sha256 !== res.sha256);
       const snap: SourceSnapshot = {
         sourceId: src.sourceId,
         title: src.title,
         url: src.officialUrl,
         effectiveDate: src.effectiveDate,
-        lastCheckedAt: now,
-        status: 'FETCH_FAILED',
-        httpStatus: res.status || undefined,
-        error: res.error,
+        lastCheckedAt: outcome.value.now,
+        status: !prev?.sha256 ? 'OK_BASELINE' : changed ? 'OK_CHANGED' : 'OK_UNCHANGED',
+        httpStatus: res.status,
+        sha256: res.sha256,
+        etag: res.etag,
         attempts: res.attempts,
       };
       nextState[src.sourceId] = snap;
-      failedSources.push(snap);
-      continue;
+      okSources.push(snap);
+      if (changed) changedSources.push(snap);
     }
-
-    const prev = prevState[src.sourceId];
-    const changed = Boolean(prev?.sha256 && prev.sha256 !== res.sha256);
-    const snap: SourceSnapshot = {
-      sourceId: src.sourceId,
-      title: src.title,
-      url: src.officialUrl,
-      effectiveDate: src.effectiveDate,
-      lastCheckedAt: now,
-      status: !prev?.sha256 ? 'OK_BASELINE' : changed ? 'OK_CHANGED' : 'OK_UNCHANGED',
-      httpStatus: res.status,
-      sha256: res.sha256,
-      etag: res.etag,
-      attempts: res.attempts,
-    };
-    nextState[src.sourceId] = snap;
-    okSources.push(snap);
-    if (changed) changedSources.push(snap);
   }
 
   fs.writeFileSync(STATE_PATH, JSON.stringify(nextState, null, 2));
@@ -174,9 +212,23 @@ ${summary.studyMaterialAndVideoImpactAlerts.map((a) => `- ${a}`).join('\n')}
     'utf8'
   );
 
+  fs.writeFileSync(
+    HEALTH_REPORT_OUT,
+    fs.readFileSync(REPORT_OUT, 'utf8'),
+    'utf8'
+  );
+
   return summary;
 }
 
 if (require.main === module) {
-  runIncrementalAmendmentCheck().then((res) => console.log(JSON.stringify(res, null, 2)));
+  runWithWatchdog(() => runIncrementalAmendmentCheck(), JOB_MAX_RUNTIME_MS, 'AMENDMENT_MONITOR')
+    .then((res) => {
+      console.log(JSON.stringify(res, null, 2));
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error('Amendment monitor failed:', err);
+      process.exit(1);
+    });
 }

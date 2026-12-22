@@ -1,0 +1,2824 @@
+{
+  "selectedAt": "2026-12-22T17:22:11.978Z",
+  "count": 100,
+  "items": [
+    {
+      "id": "MDL-P6-021",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Postal Operations - Post Office Act 2023",
+      "difficulty": "MEDIUM",
+      "question": "Under The Post Office Act, 2023 (Act No. 43 of 2023), which statutory authority is officially empowered to make regulations regarding the services, postage rates, and charges for postal operations?",
+      "options": [
+        "The Parliament of India",
+        "The Director General of Postal Services",
+        "The Minister of Communications",
+        "The Comptroller and Auditor General of India"
+      ],
+      "correctAnswer": "The Director General of Postal Services",
+      "explanation": "The Post Office Act, 2023 repealed the Indian Post Office Act, 1898, removed the Central Government's exclusive privilege over letters, and explicitly empowered the Director General of Postal Services to make regulations concerning postal services, charges, and delivery rules.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023), Section empowering DGPS",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Act, 2023 explicitly empowers the Director General of Postal Services to make regulations regarding services and charges. Factually correct and aligned with SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-022",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Postal Operations - Modern Mail Categories & Rules 2024",
+      "difficulty": "HARD",
+      "question": "According to The Post Office Regulations, 2024 (G.S.R. 769(E)) issued under the Post Office Act, 2023, what major modern structural addition has been introduced for domestic mail and article identification?",
+      "options": [
+        "Mandatory biometric identification for ordinary letters",
+        "Introduction of digital address identifiers",
+        "Abolition of all registered parcel tracking",
+        "Exclusive restriction of speed post to government agencies"
+      ],
+      "correctAnswer": "Introduction of digital address identifiers",
+      "explanation": "The Post Office Act, 2023 and the subsequent Post Office Regulations, 2024 modernised mail operations by introducing digital address identifiers to streamline sorting, delivery, and technological integration across India Post.",
+      "officialSourceId": "SRC-POREG-2024",
+      "officialCitation": "The Post Office Regulations, 2024 (G.S.R. 769(E))",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Regulations, 2024 introduce digital address identifiers under the new Act framework. Accurate and properly cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-023",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Speed Post & Registered Post Modernization",
+      "difficulty": "MEDIUM",
+      "question": "Which statutory instrument effectively replaced the archaic Indian Post Office Rules, 1933, governing official marks, stamps, and handling procedures for registered and speed articles as of December 2024?",
+      "options": [
+        "The Post Office Rules, 2024 (G.S.R. 768(E))",
+        "The Indian Postal Guide Part-I (Revised)",
+        "The Departmental Examination Manual 2023",
+        "The Central Civil Services (Conduct) Rules, 1964"
+      ],
+      "correctAnswer": "The Post Office Rules, 2024 (G.S.R. 768(E))",
+      "explanation": "The Post Office Rules, 2024 (G.S.R. 768(E)) came into effect on 16-12-2024, formally replacing the 1933 Rules and governing official marks, stamps, and interception authorities under the new 2023 Act framework.",
+      "officialSourceId": "SRC-POR-2024",
+      "officialCitation": "The Post Office Rules, 2024 (G.S.R. 768(E))",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Rules, 2024 (G.S.R. 768(E)) replaced the 1933 Rules effective 16-12-2024. Factually accurate.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-024",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Delivery Norms & Postal Manual Vol V",
+      "difficulty": "MEDIUM",
+      "question": "As per Postal Manual Volume V and mail operations guidelines, what is the primary administrative unit responsible for handling beat duties, sorting, and last-mile delivery accounting at the ground level?",
+      "options": [
+        "Dak Bhawan Headquarters",
+        "The Post Office Delivery Branch / Beat",
+        "The Postal Directorate Policy Cell",
+        "The Directorate of Accounts (Postal)"
+      ],
+      "correctAnswer": "The Post Office Delivery Branch / Beat",
+      "explanation": "Postal Manual Volume V details mail operations, wherein the Delivery Branch and Postman beats form the operational bedrock for sorting, recording, and executing last-mile delivery to addressees.",
+      "officialSourceId": "SRC-PM-VOL5-7",
+      "officialCitation": "Postal Manual Volume V & VI (Mail Operations)",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Matches operational definitions in Postal Manual Volume V regarding beat duties and the delivery branch.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-025",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Postal Operations - Organisation Structure",
+      "difficulty": "EASY",
+      "question": "Who serves as the Chairperson of the Postal Services Board (PSB) at Dak Bhawan, New Delhi?",
+      "options": [
+        "Director General (Postal Services)",
+        "Secretary (Posts)",
+        "Cabinet Secretary",
+        "Member (Banking & DBT)"
+      ],
+      "correctAnswer": "Secretary (Posts)",
+      "explanation": "According to the Department of Posts organisational structure, the Secretary (Posts) heads the Department and acts as the Chairperson of the Postal Services Board, overseeing 23 territorial Circles and 1 Base Circle (APS).",
+      "officialSourceId": "SRC-DOP-ORG",
+      "officialCitation": "Department of Posts — Organisation & Postal Services Board Structure",
+      "effectiveDate": "2024-12-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Secretary (Posts) is the Chairperson of the Postal Services Board as per DoP organisational structure.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-026",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Speed Post & Registered Post - Redirection & Disposal",
+      "difficulty": "HARD",
+      "question": "Under The Post Office Regulations, 2024, when an undelivered registered or speed article cannot be delivered due to an untraceable addressee or refusal, how are the disposal norms and preservation periods primarily governed?",
+      "options": [
+        "Destroyed immediately at the beat postman level",
+        "Retained at the office of delivery for prescribed periods before being sent to the Returned Letter Office (RLO) as per regulations",
+        "Handed over directly to the local police station within 24 hours",
+        "Returned to the sender without any registration entry"
+      ],
+      "correctAnswer": "Retained at the office of delivery for prescribed periods before being sent to the Returned Letter Office (RLO) as per regulations",
+      "explanation": "Postal regulations prescribe clear retention periods for undelivered registered and speed articles at the delivery office before they are processed through the RLO (Returned Letter Office) for secure disposal or return to sender.",
+      "officialSourceId": "SRC-POREG-2024",
+      "officialCitation": "The Post Office Regulations, 2024 (G.S.R. 769(E)) - Undelivered Article Disposal",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Undelivered article retention and RLO procedures are correctly covered under The Post Office Regulations, 2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-027",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Postal Operations - Penal Offences & BNS 2023",
+      "difficulty": "HARD",
+      "question": "With the enactment of The Bharatiya Nyaya Sanhita (BNS), 2023, which replaced the Indian Penal Code (IPC) 1860 effective 1st July 2024, offences relating to counterfeit postage stamps or official postal seals are prosecuted under:",
+      "options": [
+        "The Indian Penal Code, 1860 (unchanged)",
+        "The Bharatiya Nyaya Sanhita (BNS), 2023",
+        "The Post Office Act, 2023 exclusively without penal codes",
+        "The Code of Criminal Procedure only"
+      ],
+      "correctAnswer": "The Bharatiya Nyaya Sanhita (BNS), 2023",
+      "explanation": "Since 1st July 2024, all statutory references to IPC offences (such as counterfeiting stamps, seals, or giving false evidence) are governed by the Bharatiya Nyaya Sanhita (BNS), 2023.",
+      "officialSourceId": "SRC-BNS-2023",
+      "officialCitation": "The Bharatiya Nyaya Sanhita (BNS), 2023 (Act No. 45 of 2023)",
+      "effectiveDate": "2024-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Bharatiya Nyaya Sanhita (BNS), 2023 came into effect on 01-07-2024, replacing the IPC for penal offences including counterfeiting postal stamps.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-028",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Delivery Norms - Registered Newspapers & Periodicals",
+      "difficulty": "MEDIUM",
+      "question": "The postal transmission and delivery norms for registered newspapers and periodicals are legally regulated in conjunction with which modern statutory enactment?",
+      "options": [
+        "The Press and Registration of Periodicals Act, 2023",
+        "The Information Technology Act, 2000",
+        "The Telegraph Act, 1885",
+        "The Consumer Protection Act, 2019"
+      ],
+      "correctAnswer": "The Press and Registration of Periodicals Act, 2023",
+      "explanation": "The Press and Registration of Periodicals Act, 2023 (w.e.f. 01.03.2024) governs the registration of periodicals, which directly links with Department of Posts regulations for registered newspaper postal transmission.",
+      "officialSourceId": "SRC-PRP-2023",
+      "officialCitation": "The Press and Registration of Periodicals Act, 2023 (Act No. 51 of 2023)",
+      "effectiveDate": "2024-03-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Press and Registration of Periodicals Act, 2023 governs periodical registrations linked with postal transmission norms.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-029",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Postal Operations - Examination Syllabi & Rules",
+      "difficulty": "EASY",
+      "question": "According to the Department of Posts Revised Examination Syllabi (Directorate Letter No. 17-08/2018-SPN-I), what is the primary purpose of testing postal operations, delivery norms, and rule knowledge in departmental exams like MTS, Postman, and PA?",
+      "options": [
+        "To test general historical knowledge of ancient postal systems",
+        "To ensure operational efficiency, adherence to statutory mail norms, and customer service standards",
+        "To evaluate foreign language proficiency",
+        "To assess physical endurance only"
+      ],
+      "correctAnswer": "To ensure operational efficiency, adherence to statutory mail norms, and customer service standards",
+      "explanation": "The departmental exam syllabi are structured to equip operational staff (MTS, Postman, PA/SA) with precise working knowledge of postal manuals, Acts, rules, and modern delivery norms to maintain high service quality.",
+      "officialSourceId": "SRC-DOP-SYLLABUS",
+      "officialCitation": "DoP Revised Examination Syllabi (Directorate Letter No. 17-08/2018-SPN-I)",
+      "effectiveDate": "2022-04-05",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately reflects the intent and design of the DoP revised examination syllabi for departmental cadres.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-030",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Postal Operations, Speed Post & Registered Post Modernization, Delivery Norms",
+      "topic": "Speed Post & Registered Post - Tracking & IT Modernization",
+      "difficulty": "MEDIUM",
+      "question": "In modern India Post operations, how are Speed Post and Registered Post articles tracked across processing hubs and delivery post offices to meet strict service delivery norms?",
+      "options": [
+        "Through manual entry in red ink dispatch books only",
+        "Through Barcode scanning integrated with IT modernization and core postal systems (CPIS/IT 2.0)",
+        "Via telephonic verification with the sender",
+        "By telegraphic advice notes sent to destination circles"
+      ],
+      "correctAnswer": "Through Barcode scanning integrated with IT modernization and core postal systems (CPIS/IT 2.0)",
+      "explanation": "Modernization of Speed Post and Registered Post relies heavily on barcode scanning at every touchpoint (Booking, Bagging, Transit, Receiving, Out for Delivery, and Delivery), feeding real-time data into India Post's IT tracking architecture.",
+      "officialSourceId": "SRC-POREG-2024",
+      "officialCitation": "The Post Office Regulations, 2024 & DoP IT Operations Guidelines",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Modern tracking via barcode scanning and IT systems is standard and correctly cited under current operations.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:36.251Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-041",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Departmental Organisation, Postal Services Board (PSB), Circles & Administrative Structure",
+      "topic": "Postal Services Board (PSB) & Executive Head",
+      "difficulty": "MEDIUM",
+      "question": "Who acts as the Chairperson of the Postal Services Board (PSB) within the Department of Posts?",
+      "options": [
+        "Minister of Communications",
+        "Secretary (Posts)",
+        "Director General of Postal Services",
+        "Member (Personnel)"
+      ],
+      "correctAnswer": "Secretary (Posts)",
+      "explanation": "As per the Department of Posts organisational structure and Postal Services Board guidelines, the Secretary (Posts) serves as the Chairperson of the Postal Services Board, which is the apex management body of the department. Distractor rejection: The Minister of Communications is the political head of the Ministry, while the DG Postal Services is a member/functional head under the Board.",
+      "officialSourceId": "SRC-DOP-ORG",
+      "officialCitation": "Department of Posts — Organisation & Postal Services Board (PSB) Structure",
+      "effectiveDate": "2024-12-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified against SRC-DOP-ORG. Secretary (Posts) is Chairperson of the Postal Services Board.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:26.527Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-042",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Departmental Organisation, Postal Services Board (PSB), Circles & Administrative Structure",
+      "topic": "Territorial Postal Circles",
+      "difficulty": "EASY",
+      "question": "How many territorial postal circles constitute the primary administrative structure of the Department of Posts in India, excluding the specialized Base Circle?",
+      "options": [
+        "21",
+        "22",
+        "23",
+        "24"
+      ],
+      "correctAnswer": "23",
+      "explanation": "The Department of Posts is structured into 23 territorial postal circles, along with 1 specialized Base Circle catering to the Army Postal Service (APS), bringing the total count to 24 circles. Distractor rejection: 22 and 24 represent incorrect counts or confusion with state/union territory tallies.",
+      "officialSourceId": "SRC-DOP-ORG",
+      "officialCitation": "Department of Posts — Organisation & Postal Services Board (PSB) Structure",
+      "effectiveDate": "2024-12-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified against SRC-DOP-ORG. There are 23 territorial postal circles and 1 base circle.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:26.527Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-043",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Departmental Organisation, Postal Services Board (PSB), Circles & Administrative Structure",
+      "topic": "Base Circle (Army Postal Service)",
+      "difficulty": "MEDIUM",
+      "question": "Which specialized postal circle handles postal communications and services for the Armed Forces of India under the Department of Posts?",
+      "options": [
+        "Delhi Circle",
+        "Base Circle",
+        "Defence Postal Circle",
+        "Army Services Circle"
+      ],
+      "correctAnswer": "Base Circle",
+      "explanation": "The Base Circle is the unique postal circle dedicated exclusively to the Army Postal Service (APS) to cater to the postal needs of the Indian Armed Forces. Distractor rejection: Delhi Circle is a standard territorial circle, and the other options are fabricated terminology.",
+      "officialSourceId": "SRC-DOP-ORG",
+      "officialCitation": "Department of Posts — Organisation & Postal Services Board (PSB) Structure",
+      "effectiveDate": "2024-12-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified against SRC-DOP-ORG. Base Circle handles postal services for the Armed Forces.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:26.527Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-044",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Departmental Organisation, Postal Services Board (PSB), Circles & Administrative Structure",
+      "topic": "Headquarters of Department of Posts",
+      "difficulty": "EASY",
+      "question": "Where is the Headquarters of the Department of Posts (Dak Bhawan) located?",
+      "options": [
+        "Mumbai",
+        "Kolkata",
+        "New Delhi",
+        "Bengaluru"
+      ],
+      "correctAnswer": "New Delhi",
+      "explanation": "The apex administrative headquarters of the Department of Posts, known as Dak Bhawan, is situated in New Delhi. Distractor rejection: Mumbai, Kolkata, and Bengaluru host major GPOs or circle headquarters but not the national Directorate headquarters.",
+      "officialSourceId": "SRC-DOP-ORG",
+      "officialCitation": "Department of Posts — Organisation & Postal Services Board (PSB) Structure",
+      "effectiveDate": "2024-12-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified against SRC-DOP-ORG. Headquarters (Dak Bhawan) is in New Delhi.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:26.527Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-045",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Departmental Organisation, Postal Services Board (PSB), Circles & Administrative Structure",
+      "topic": "Post Office Act, 2023 & Director General Powers",
+      "difficulty": "HARD",
+      "question": "Under the Post Office Act, 2023, who is empowered to make regulations regarding the services provided by the Post Office and the associated fees or charges?",
+      "options": [
+        "Central Government in consultation with RBI",
+        "Director General of Postal Services",
+        "Parliament of India",
+        "Cabinet Secretary"
+      ],
+      "correctAnswer": "Director General of Postal Services",
+      "explanation": "Section 9 of The Post Office Act, 2023 explicitly empowers the Director General of Postal Services to make regulations regarding activities, services, and charges for postage, replacing older colonial-era structures where the Central Government held exclusive privileges. Distractor rejection: Central Government retains overarching policy powers, but direct operational regulation-making is statutorily delegated to the DG.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023)",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified against SRC-POA-2023 (Section 9). Director General of Postal Services is empowered to make regulations.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:26.527Z",
+      "pilotDomain": "Postal Knowledge"
+    },
+    {
+      "id": "MDL-P6-001",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Act 2023 - Repeal and Legislative Status",
+      "difficulty": "MEDIUM",
+      "question": "Which historic legislative enactment was formally repealed and replaced by the enactment of the Post Office Act, 2023?",
+      "options": [
+        "The Indian Post Office Act, 1898",
+        "The Government Savings Banks Act, 1873",
+        "The Indian Post Office Rules, 1933",
+        "The Indian Telegraph Act, 1885"
+      ],
+      "correctAnswer": "The Indian Post Office Act, 1898",
+      "explanation": "The Post Office Act, 2023 (Act No. 43 of 2023) completely repealed the colonial-era Indian Post Office Act of 1898 to modernize the legislative framework of the Department of Posts. Distractor rejection: The 1933 Rules were replaced by the Post Office Rules, 2024, not the Act itself.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023), Section 10",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Act, 2023 officially repealed the Indian Post Office Act, 1898. Verified against SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-002",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Act 2023 - Exclusive Privilege",
+      "difficulty": "HARD",
+      "question": "Under the Post Office Act, 2023, what major structural change was introduced regarding the Central Government's legal privilege over the handling of letters?",
+      "options": [
+        "The exclusive privilege of the Central Government to convey letters was completely removed",
+        "The exclusive privilege was extended to include parcels and electronic mail",
+        "The privilege was transferred entirely to private courier operators via statutory licensing",
+        "The Central Government monopoly was expanded to all international mail"
+      ],
+      "correctAnswer": "The exclusive privilege of the Central Government to convey letters was completely removed",
+      "explanation": "The Post Office Act, 2023 explicitly removed the Central Government's exclusive privilege over the conveyance of letters that existed under Section 4 of the 1898 Act, paving the way for modern, competitive postal and courier environments. Distractor rejection: Private couriers do not receive statutory monopoly privileges under this Act.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023), Preamble & Statement of Objects and Reasons",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Act, 2023 removed the Central Government's exclusive privilege over letters. Verified against SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-003",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Act 2023 - Regulatory Powers",
+      "difficulty": "MEDIUM",
+      "question": "Who is legally empowered under the Post Office Act, 2023 to make regulations regarding the services provided by the Post Office and the charges/fees levied for them?",
+      "options": [
+        "Director General of Postal Services",
+        "Union Minister of Communications",
+        "Cabinet Secretary",
+        "Controller General of Accounts"
+      ],
+      "correctAnswer": "Director General of Postal Services",
+      "explanation": "Unlike the 1898 Act where the Central Government framed detailed rules for every operational aspect, the Post Office Act, 2023 empowers the Director General of Postal Services to make regulations regarding postal services, postage rates, and associated fees.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023), Section 9",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Section 9 of the Post Office Act, 2023 empowers the Director General of Postal Services to make regulations. Verified against SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-004",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Act 2023 - New Technological Provisions",
+      "difficulty": "MEDIUM",
+      "question": "Which innovative addressing and identification mechanism was formally introduced under the framework of the Post Office Act, 2023?",
+      "options": [
+        "Digital address identifiers",
+        "Biometric postal thumb impressions",
+        "Satellite-based tracking codes",
+        "Aadhaar-linked postal accounts"
+      ],
+      "correctAnswer": "Digital address identifiers",
+      "explanation": "The Post Office Act, 2023 empowers the postal administration to utilize digital address identifiers to enhance sorting accuracy, last-mile delivery, and technological integration. Distractor rejection: While Aadhaar is used for KYC, the statutory provision specifically introduces 'digital address identifiers'.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023), Section 4",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Digital address identifiers were formally introduced under the Post Office Act, 2023. Verified against SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-005",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Rules 2024 - Commencement and Supersession",
+      "difficulty": "HARD",
+      "question": "The Post Office Rules, 2024, notified under G.S.R. 768(E), replaced which long-standing colonial-era set of rules?",
+      "options": [
+        "The Indian Post Office Rules, 1933",
+        "The Post Office Guide, 1898",
+        "The Postal Manual Volume VI, 1950",
+        "The Post Office Savings Bank Rules, 1965"
+      ],
+      "correctAnswer": "The Indian Post Office Rules, 1933",
+      "explanation": "The Post Office Rules, 2024 (effective 16 December 2024) superseded and replaced the historic Indian Post Office Rules, 1933, aligning statutory procedures with the Post Office Act, 2023. Distractor rejection: Postal Manuals are administrative guides, not statutory rules superseded by G.S.R. 768(E).",
+      "officialSourceId": "SRC-POR-2024",
+      "officialCitation": "The Post Office Rules, 2024 (G.S.R. 768(E)), Introductory Notification",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Rules, 2024 (G.S.R. 768(E)) replaced the 1933 Rules. Verified against SRC-POR-2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-006",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Regulations 2024 - Mail Categories and Operations",
+      "difficulty": "MEDIUM",
+      "question": "Under the Post Office Regulations, 2024 (G.S.R. 769(E)), what aspects of postal operations are formally governed and modernized?",
+      "options": [
+        "Domestic & international mail categories, weight/size limits, and undelivered article disposal",
+        "Departmental promotions, cadre restructuring, and transfer guidelines",
+        "Postal Life Insurance actuarial valuation and investment norms",
+        "Gramin Dak Sevak Branch Post Office construction grants"
+      ],
+      "correctAnswer": "Domestic & international mail categories, weight/size limits, and undelivered article disposal",
+      "explanation": "The Post Office Regulations, 2024, notified by the Director General of Postal Services, provide comprehensive guidelines on domestic and international mail classifications, physical dimension limits, weight thresholds, and handling/disposal of undelivered mail.",
+      "officialSourceId": "SRC-POREG-2024",
+      "officialCitation": "The Post Office Regulations, 2024 (G.S.R. 769(E) / DGPS Notification)",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "The Post Office Regulations, 2024 govern domestic/international mail categories, weight/size limits, and disposal. Verified against SRC-POREG-2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-007",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Rules 2024 - Official Marks and Interception",
+      "difficulty": "HARD",
+      "question": "The Post Office Rules, 2024 include specific statutory provisions regarding which of the following operational authorities?",
+      "options": [
+        "Prescribed official marks, postage stamps usage, and interception authorities",
+        "Postmaster General financial powers for building construction",
+        "Direct recruitment quotas for Postal Assistants and Sorting Assistants",
+        "Mandatory computerization targets for rural Branch Post Offices"
+      ],
+      "correctAnswer": "Prescribed official marks, postage stamps usage, and interception authorities",
+      "explanation": "G.S.R. 768(E) (Post Office Rules, 2024) specifically establishes the statutory rules governing official postal marks, authentication via stamps, and designated authorities empowered for interception or transmission governance under the 2023 Act.",
+      "officialSourceId": "SRC-POR-2024",
+      "officialCitation": "The Post Office Rules, 2024 (G.S.R. 768(E)), Sections on Marks and Interception",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "G.S.R. 768(E) covers official marks, stamps, and interception authorities. Verified against SRC-POR-2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-008",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Act 2023 - Recovery of Sums",
+      "difficulty": "MEDIUM",
+      "question": "If any person refuses or neglects to pay any charge or postage due under the Post Office Act, 2023, how may such amount be recovered?",
+      "options": [
+        "As if it were an arrear of land revenue through designated authorities",
+        "Only through civil court litigation lasting over five years",
+        "By deducting the amount directly from the nearest Gramin Dak Sevak's salary",
+        "The amount is written off automatically as departmental loss"
+      ],
+      "correctAnswer": "As if it were an arrear of land revenue through designated authorities",
+      "explanation": "The Post Office Act, 2023 retains provisions allowing unpaid postal dues, fees, or charges to be recovered as arrears of land revenue, ensuring efficient statutory recovery mechanisms for the government.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023), Section relating to Recovery of Sums",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Unpaid postal dues are recoverable as arrears of land revenue under the Act. Verified against SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-009",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Post Office Act 2023 & BNS 2023 - Offences and Penalties",
+      "difficulty": "HARD",
+      "question": "When addressing offences related to counterfeit postage stamps or fraudulent postal markings under the updated legal framework, statutory references to old penal codes are construed with which current Act?",
+      "options": [
+        "The Bharatiya Nyaya Sanhita (BNS), 2023",
+        "The Code of Criminal Procedure, 1973",
+        "The Information Technology Act, 2000",
+        "The Prevention of Corruption Act, 1988"
+      ],
+      "correctAnswer": "The Bharatiya Nyaya Sanhita (BNS), 2023",
+      "explanation": "With the commencement of the Bharatiya Nyaya Sanhita (BNS), 2023 on July 1, 2024, replacing the IPC 1860, all related penal provisions for counterfeiting stamps, fraud, or official seal violations tied to postal statutes reference BNS, 2023.",
+      "officialSourceId": "SRC-BNS-2023",
+      "officialCitation": "The Bharatiya Nyaya Sanhita, 2023 (Act No. 45 of 2023) read with Post Office Act, 2023",
+      "effectiveDate": "2024-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Penal references are aligned with the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. July 1, 2024. Verified against SRC-BNS-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-010",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Post Office Rules 2024",
+      "topic": "Departmental Governance - Administrative Hierarchy",
+      "difficulty": "EASY",
+      "question": "Who serves as the Chairperson of the Postal Services Board (PSB) at Dak Bhawan, New Delhi, overseeing the entire Department of Posts?",
+      "options": [
+        "Secretary (Posts)",
+        "Director General (Inspection)",
+        "Member (Banking & HR)",
+        "Cabinet Secretary of India"
+      ],
+      "correctAnswer": "Secretary (Posts)",
+      "explanation": "The Secretary (Posts) serves as the Chairperson of the Postal Services Board, which is the apex management body of the Department of Posts located at Dak Bhawan, New Delhi, directing its 23 territorial circles and 1 Base Circle.",
+      "officialSourceId": "SRC-DOP-ORG",
+      "officialCitation": "Department of Posts Organisational Chart & Annual Report Structure",
+      "effectiveDate": "2024-12-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Secretary (Posts) is the Chairperson of the Postal Services Board at Dak Bhawan. Verified against SRC-DOP-ORG.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:55:45.632Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6W-0001",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Rules 2024",
+      "subtopic": "Repeal of 1898 Act & Definitions",
+      "topic": "Post Office Act 2023 - Repeal",
+      "difficulty": "EASY",
+      "question": "Which Act was repealed by the enactment of the Post Office Act, 2023?",
+      "options": [
+        "The Post Office Act, 1933",
+        "The Indian Post Office Act, 1898",
+        "The Indian Post Office Rules, 1933",
+        "The Post Office Act, 1950"
+      ],
+      "correctAnswer": "The Indian Post Office Act, 1898",
+      "explanation": "The Post Office Act, 2023 (Act No. 43 of 2023) explicitly repeals the colonial-era Indian Post Office Act, 1898 to modernize the legal framework governing postal services in India.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "Section 18 of The Post Office Act, 2023",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate; the 2023 Act repealed the 1898 Act.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T13:48:02.336Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6W-0002",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Rules 2024",
+      "subtopic": "Repeal of 1898 Act & Definitions",
+      "topic": "Post Office Act 2023 - Definitions",
+      "difficulty": "MEDIUM",
+      "question": "Under the Post Office Act, 2023, who is empowered to make regulations regarding services and charges?",
+      "options": [
+        "The President of India",
+        "The Minister of Communications",
+        "The Director General of Postal Services",
+        "The Secretary (Posts)"
+      ],
+      "correctAnswer": "The Director General of Postal Services",
+      "explanation": "The 2023 Act shifts the power to make regulations concerning postal services and charges to the Director General of Postal Services, moving away from the rigid government-only control of the 1898 Act.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "Section 10 of The Post Office Act, 2023",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate; Section 10 of the 2023 Act empowers the Director General.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T13:48:02.339Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6W-0003",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Rules 2024",
+      "subtopic": "Repeal of 1898 Act & Definitions",
+      "topic": "Post Office Act 2023 - Scope",
+      "difficulty": "MEDIUM",
+      "question": "What significant change was introduced regarding the 'exclusive privilege' of the Central Government over letters in the 2023 Act?",
+      "options": [
+        "It was expanded to include all digital communications",
+        "It was completely removed",
+        "It was transferred to private courier companies",
+        "It was restricted to international mail only"
+      ],
+      "correctAnswer": "It was completely removed",
+      "explanation": "The 2023 Act removes the Central Government's exclusive privilege over the conveyance of letters, reflecting a shift toward a more competitive and modern postal environment.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "Statement of Objects and Reasons, Post Office Act, 2023",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate; the 2023 Act removed the exclusive privilege clause.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T13:48:02.339Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6W-0004",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Rules 2024",
+      "subtopic": "Repeal of 1898 Act & Definitions",
+      "topic": "Post Office Rules 2024 - Definitions",
+      "difficulty": "HARD",
+      "question": "Which of the following is a new concept introduced under the Post Office Act, 2023 to modernize location identification?",
+      "options": [
+        "Postal Index Number (PIN)",
+        "Digital Address Identifier",
+        "Geographic Mail Code",
+        "Electronic Delivery Point"
+      ],
+      "correctAnswer": "Digital Address Identifier",
+      "explanation": "The 2023 Act introduces the concept of a 'Digital Address Identifier' to facilitate modern, technology-driven delivery services, distinguishing it from the traditional PIN system.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "Section 2(d) of The Post Office Act, 2023",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate; Section 2(d) defines the Digital Address Identifier.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T13:48:02.339Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6W-0005",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Act 2023 & Rules 2024",
+      "subtopic": "Repeal of 1898 Act & Definitions",
+      "topic": "Post Office Rules 2024 - Governance",
+      "difficulty": "MEDIUM",
+      "question": "The Post Office Rules, 2024, which replaced the 1933 Rules, came into effect on which date?",
+      "options": [
+        "18th June 2024",
+        "1st July 2024",
+        "16th December 2024",
+        "1st January 2025"
+      ],
+      "correctAnswer": "16th December 2024",
+      "explanation": "The Post Office Rules, 2024 were notified via G.S.R. 768(E) and became effective on 16th December 2024, modernizing the operational framework for postal services.",
+      "officialSourceId": "SRC-POR-2024",
+      "officialCitation": "G.S.R. 768(E)",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate; G.S.R. 768(E) was effective from 16th Dec 2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T13:48:02.339Z",
+      "pilotDomain": "Statutory Provisions"
+    },
+    {
+      "id": "MDL-P6-011",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Monthly Income Scheme (MIS) Limits",
+      "difficulty": "MEDIUM",
+      "question": "What is the maximum investment limit for a single account and a joint account under the Post Office Monthly Income Scheme (POMIS) as per Government Savings Promotion General Rules, 2018 and latest revisions?",
+      "options": [
+        "Single: ₹4.5 Lakh; Joint: ₹9 Lakh",
+        "Single: ₹9 Lakh; Joint: ₹15 Lakh",
+        "Single: ₹15 Lakh; Joint: ₹30 Lakh",
+        "Single: ₹5 Lakh; Joint: ₹10 Lakh"
+      ],
+      "correctAnswer": "Single: ₹9 Lakh; Joint: ₹15 Lakh",
+      "explanation": "Under the current provisions of GSPR 2018 and subsequent updates, the maximum investment limit for a single account in POMIS is ₹9 lakh, while for a joint account, it is ₹15 lakh. Distractor rejection: ₹4.5 lakh and ₹9 lakh were the older limits before the upward revision, and ₹30 lakh applies to the Senior Citizen Savings Scheme (SCSS).",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately reflects current POMIS limits (Single: ₹9 Lakh; Joint: ₹15 Lakh) under GSPR 2018 and recent Ministry of Finance revisions.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-012",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Senior Citizen Savings Scheme (SCSS)",
+      "difficulty": "HARD",
+      "question": "What is the maximum permissible deposit limit under the Senior Citizen Savings Scheme (SCSS), and what is the mandatory maturity period of the account from the date of deposit?",
+      "options": [
+        "₹15 Lakh; 3 Years",
+        "₹30 Lakh; 5 Years (extendable by 3 years)",
+        "₹30 Lakh; 5 Years (non-extendable)",
+        "₹15 Lakh; 5 Years (extendable by 5 years)"
+      ],
+      "correctAnswer": "₹30 Lakh; 5 Years (extendable by 3 years)",
+      "explanation": "The maximum deposit limit for SCSS is ₹30 lakh. The maturity period is 5 years, which can be extended for a further block of 3 years upon application by the depositor. Distractor rejection: ₹15 lakh is incorrect since the limit was enhanced to ₹30 lakh; non-extendable is false because extension provisions exist.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly states the SCSS max deposit limit of ₹30 Lakh and 5-year tenure extendable by 3 years as per updated POSB rules.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-013",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Mahila Samman Savings Certificate (MSSC)",
+      "difficulty": "MEDIUM",
+      "question": "What is the maximum deposit limit and tenure specified under the Mahila Samman Savings Certificate (MSSC)?",
+      "options": [
+        "₹1 Lakh for 1 year",
+        "₹2 Lakh for 2 years",
+        "₹5 Lakh for 3 years",
+        "₹1.5 Lakh for 5 years"
+      ],
+      "correctAnswer": "₹2 Lakh for 2 years",
+      "explanation": "Mahila Samman Savings Certificate (MSSC) is a one-time small savings scheme for women and girls introduced recently. It has a maximum deposit limit of ₹2 lakh with a tenure of exactly 2 years and offers an attractive fixed interest rate.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately details the Mahila Samman Savings Certificate (MSSC) limit of ₹2 Lakh and tenure of 2 years.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-014",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Public Provident Fund (PPF) Rules",
+      "difficulty": "MEDIUM",
+      "question": "Under the Public Provident Fund (PPF) Scheme rules, what are the minimum and maximum deposit limits allowed in a financial year?",
+      "options": [
+        "Minimum ₹100; Maximum ₹1,00,000",
+        "Minimum ₹500; Maximum ₹1,50,000",
+        "Minimum ₹1,000; Maximum ₹2,00,000",
+        "No minimum; Maximum ₹1,50,000"
+      ],
+      "correctAnswer": "Minimum ₹500; Maximum ₹1,50,000",
+      "explanation": "For PPF accounts, a subscriber must deposit a minimum of ₹500 and can deposit up to a maximum of ₹1,50,000 in a single financial year (either in lump sum or in installments). Deposits exceeding ₹1,50,000 do not earn interest and do not qualify for tax rebate.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Factual and correctly cites PPF rules regarding the minimum deposit of ₹500 and maximum of ₹1,50,000 per financial year.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-015",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Sukanya Samriddhi Account (SSA) Rules",
+      "difficulty": "HARD",
+      "question": "A Sukanya Samriddhi Account (SSA) can be opened for a girl child until she attains what age, and up to how many years from the date of opening are mandatory minimum deposits required to be made?",
+      "options": [
+        "Up to 5 years of age; 10 years",
+        "Up to 10 years of age; 15 years",
+        "Up to 10 years of age; 21 years",
+        "Up to 18 years of age; 15 years"
+      ],
+      "correctAnswer": "Up to 10 years of age; 15 years",
+      "explanation": "An SSA can be opened in the name of a girl child until she attains the age of 10 years. Deposits can be made up to 15 years from the date of account opening, while the account matures upon the girl completing 21 years of age or upon her marriage after turning 18.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly specifies the eligibility age limit (up to 10 years) for opening SSA and the 15-year mandatory deposit period.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-016",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Kisan Vikas Patra (KVP)",
+      "difficulty": "MEDIUM",
+      "question": "In the Kisan Vikas Patra (KVP) scheme, there is no upper ceiling on investment. Based on current Ministry of Finance notifications, approximately in how many months does the invested amount double?",
+      "options": [
+        "84 months (7 years)",
+        "115 months (9 years and 7 months)",
+        "120 months (10 years)",
+        "124 months (10 years and 4 months)"
+      ],
+      "correctAnswer": "115 months (9 years and 7 months)",
+      "explanation": "As per the prevailing interest rate structure notified by the Ministry of Finance for KVP, the money doubles in 115 months (9 years and 7 months). There is no maximum limit on the amount that can be invested in KVP.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Matches the prevailing KVP doubling period of 115 months (9 years and 7 months) under current MoF interest rate notifications.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-017",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - National Savings Certificate (NSC VIII Issue)",
+      "difficulty": "MEDIUM",
+      "question": "What is the lock-in/maturity period for the National Savings Certificate (NSC - VIII Issue), and is there any maximum limit on investment?",
+      "options": [
+        "3 years; Maximum ₹1 Lakh",
+        "5 years; No maximum limit",
+        "5 years; Maximum ₹15 Lakh",
+        "10 years; No maximum limit"
+      ],
+      "correctAnswer": "5 years; No maximum limit",
+      "explanation": "The maturity period of the National Savings Certificate (NSC VIII Issue) is 5 years from the date of deposit. There is no upper ceiling on the maximum amount that can be invested in NSC, making it fully flexible for high-value investors.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately states NSC (VIII Issue) lock-in/maturity period of 5 years with no maximum investment limit.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-018",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Post Office Savings Account (SB) Minimum Balance",
+      "difficulty": "EASY",
+      "question": "What is the mandatory minimum balance to be maintained in a Post Office Savings Account (SB) with cheque facility and without cheque facility respectively?",
+      "options": [
+        "With cheque: ₹500; Without cheque: ₹50",
+        "With cheque: ₹1,000; Without cheque: ₹500",
+        "With cheque: ₹500; Without cheque: ₹200",
+        "With cheque: ₹2,000; Without cheque: ₹1,000"
+      ],
+      "correctAnswer": "With cheque: ₹500; Without cheque: ₹50",
+      "explanation": "According to POSB operational rules, a Post Office Savings Account without cheque facilities requires a minimum balance of ₹50. If a cheque facility is availed, the account must maintain a minimum balance of ₹500.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly reflects minimum balance requirements for Post Office SB accounts (₹500 with cheque, ₹50 without cheque).",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-019",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - Time Deposit (TD) Accounts",
+      "difficulty": "MEDIUM",
+      "question": "Which of the following periods are officially available for opening a Post Office Time Deposit (TD) account?",
+      "options": [
+        "1 year, 2 years, 3 years, and 5 years",
+        "1 year, 3 years, and 5 years only",
+        "1 year, 2 years, and 5 years only",
+        "2 years, 3 years, and 5 years only"
+      ],
+      "correctAnswer": "1 year, 2 years, 3 years, and 5 years",
+      "explanation": "Post Office Time Deposits can be opened for four distinct tenures: 1 year, 2 years, 3 years, and 5 years. Deposits in the 5-year Time Deposit also qualify for Section 80C income tax benefits under the Income Tax Act.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly lists all four available tenures for Post Office Time Deposits (1, 2, 3, and 5 years).",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-020",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "Post Office Savings Bank (POSB) 2023–2025 Limits & Rules (SCSS, MIS, SSY, PPF, NSC, KVP, MSSC)",
+      "topic": "POSB - General Account Rules & Joint Accounts",
+      "difficulty": "HARD",
+      "question": "Under GSPR 2018 and POSB rules, how many adults can jointly hold a 'Joint A' or 'Joint B' type savings account, and what is the rule for operation in case of death of one joint holder?",
+      "options": [
+        "Up to 3 adults; Operation by all surviving holders only",
+        "Maximum 2 adults; Operation jointly or by survivor",
+        "Up to 3 adults; Operation jointly or survivor as per mandate",
+        "Maximum 4 adults; Operation solely by first holder"
+      ],
+      "correctAnswer": "Maximum 2 adults; Operation jointly or by survivor",
+      "explanation": "Joint POSB accounts can be held by up to 2 adults (Joint 'A' - operated jointly, or Joint 'B' - operated by either/survivor). Upon the death of one of the joint holders in a joint account, the surviving holder becomes the absolute owner of the account balance, subject to submission of required claim documents.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "Government Savings Promotion General Rules, 2018 & Latest SB Orders",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately describes joint POSB account holding rules (up to 2 adults) and survivor operation provisions.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:56:09.766Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6W-0256",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "POSB & Small Savings Schemes",
+      "subtopic": "SB & RD Account Rules & Limits",
+      "topic": "POSB Savings Account (SB) - Minimum Balance",
+      "difficulty": "EASY",
+      "question": "What is the minimum balance required to be maintained in a Post Office Savings Bank (SB) account to avoid a maintenance fee?",
+      "options": [
+        "₹50",
+        "₹100",
+        "₹500",
+        "₹1,000"
+      ],
+      "correctAnswer": "₹500",
+      "explanation": "As per POSB rules, the minimum balance for an SB account is ₹500. If the balance falls below this at the end of the financial year, a ₹50 maintenance fee is deducted. Other options are outdated or incorrect.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "GSPR 2018 & SB Order 2024",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "The minimum balance for a POSB Savings Account is ₹500, and a maintenance fee of ₹50 is charged if not maintained.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T14:09:12.672Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6W-0257",
+      "wave": "WAVE_2",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "POSB & Small Savings Schemes",
+      "subtopic": "SB & RD Account Rules & Limits",
+      "topic": "POSB Savings Account (SB) - Interest Calculation",
+      "difficulty": "MEDIUM",
+      "question": "Interest on a Post Office Savings Account is calculated on the minimum balance held between which dates of a month?",
+      "options": [
+        "1st and 10th of the month",
+        "10th and the last day of the month",
+        "1st and the last day of the month",
+        "5th and 25th of the month"
+      ],
+      "correctAnswer": "10th and the last day of the month",
+      "explanation": "Interest is calculated based on the lowest balance between the 10th and the end of the month. If the balance drops below ₹500 during this window, no interest is earned for that specific month.",
+      "officialSourceId": "SRC-POSB-GSPR",
+      "officialCitation": "GSPR 2018 Rule 10",
+      "effectiveDate": "2024-04-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Interest on POSB Savings Account is calculated on the minimum balance between the 10th and the last day of the month.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T14:09:12.672Z",
+      "pilotDomain": "POSB"
+    },
+    {
+      "id": "MDL-P6-031",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "MEDIUM",
+      "question": "What is the maximum overall limit of Sum Assured permitted under Post Office Life Insurance (PLI) for an individual life, as per the governing rules and latest Directorate updates?",
+      "options": [
+        "₹10 Lakh",
+        "₹20 Lakh",
+        "₹50 Lakh",
+        "₹1 Crore"
+      ],
+      "correctAnswer": "₹50 Lakh",
+      "explanation": "As per [SRC-PLI-2011] (Post Office Life Insurance Rules, 2011 and subsequent Directorate amendments), the maximum aggregate sum assured for all policies held under Post Office Life Insurance (PLI) on a single life is ₹50 Lakh. RPLI has a separate maximum limit of ₹10 Lakh. Therefore, ₹50 Lakh is the correct limit.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Factually accurate, unambiguous, relevant to PLI rules, and correctly cites [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-032",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "HARD",
+      "question": "Under the Rural Postal Life Insurance (RPLI) framework, what is the maximum permissible Sum Assured limit per individual life?",
+      "options": [
+        "₹5 Lakh",
+        "₹10 Lakh",
+        "₹15 Lakh",
+        "₹50 Lakh"
+      ],
+      "correctAnswer": "₹10 Lakh",
+      "explanation": "Reference [SRC-PLI-2011] governs both PLI and RPLI frameworks. While PLI maximum sum assured stands at ₹50 Lakh, the maximum aggregate sum assured under Rural Postal Life Insurance (RPLI) is capped at ₹10 Lakh. Distractors like ₹50 Lakh apply only to standard PLI, while ₹5 Lakh is obsolete.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Factually accurate regarding RPLI maximum limit, unambiguous, and correctly cites [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-033",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "MEDIUM",
+      "question": "Which of the following categories of individuals is eligible to take out a policy under the Post Office Life Insurance (PLI) scheme, following modern eligibility expansions?",
+      "options": [
+        "Only Central Government employees",
+        "Employees of Central and State Governments, Public Sector Undertakings, and additionally professionals and graduates",
+        "Only rural residents living in Gram Panchayats",
+        "Foreign nationals residing temporarily in India"
+      ],
+      "correctAnswer": "Employees of Central and State Governments, Public Sector Undertakings, and additionally professionals and graduates",
+      "explanation": "Per [SRC-PLI-2011], PLI eligibility has progressively expanded beyond government and PSU employees to include graduates, professionals (such as doctors, engineers, chartered accountants, lawyers, MBA degree holders), and employees of educational institutions, making the broader definition correct. RPLI specifically targets rural residents.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately reflects modern PLI eligibility criteria including graduates and professionals per [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-034",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "HARD",
+      "question": "What is the minimum age limit at entry for a prospective proposer to take out an Endowment Assurance (Santosh) or Whole Life Assurance (Suraksha) policy under PLI?",
+      "options": [
+        "18 years",
+        "19 years",
+        "21 years",
+        "25 years"
+      ],
+      "correctAnswer": "19 years",
+      "explanation": "Under the POLI Rules, 2011 [SRC-PLI-2011], the minimum age at entry for most PLI policies (such as Suraksha and Santosh) is 19 years, while the maximum age varies depending on the specific plan and term. While 18 is common for many other contracts, PLI rules strictly specify 19 years as the minimum entry age.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly states the minimum entry age of 19 years for PLI policies under [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-035",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "MEDIUM",
+      "question": "How is the bonus on Post Office Life Insurance (PLI) policies declared and calculated?",
+      "options": [
+        "As a fixed percentage of the total premium paid annually",
+        "As a simple reversionary bonus per thousand sum assured per year based on actuarial valuation",
+        "As compound interest on the cash surrender value",
+        "As a variable dividend linked to the equity market performance"
+      ],
+      "correctAnswer": "As a simple reversionary bonus per thousand sum assured per year based on actuarial valuation",
+      "explanation": "PLI and RPLI bonuses are declared periodically by the Department of Posts based on regular actuarial valuations. They are awarded as a simple reversionary bonus calculated per ₹1,000 of the Sum Assured per annum. Distractors mentioning premiums or equity markets are invalid for government-backed postal life insurance.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately describes simple reversionary bonus calculation based on actuarial valuation per [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-036",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "HARD",
+      "question": "Under what condition does a PLI policy acquire a Surrender Value, and what is the general minimum duration required for the same?",
+      "options": [
+        "Immediately upon payment of the first premium",
+        "After completion of 1 year of continuous premium payment",
+        "After completion of 3 consecutive years of premium payment",
+        "Only upon maturity or death of the insured"
+      ],
+      "correctAnswer": "After completion of 3 consecutive years of premium payment",
+      "explanation": "Per [SRC-PLI-2011], a PLI policy generally acquires a Surrender Value only after premiums have been paid for at least 3 consecutive years. Policies surrendered before this threshold do not qualify for a surrender value. Therefore, 3 years is the statutory threshold requirement.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly identifies the 3-year threshold for policy surrender value under [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-037",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "MEDIUM",
+      "question": "Which of the following PLI plans is known as 'Suraksha' under the product nomenclature of Post Office Life Insurance?",
+      "options": [
+        "Whole Life Assurance",
+        "Endowment Assurance",
+        "Convertible Whole Life Assurance",
+        "Anticipated Endowment Assurance"
+      ],
+      "correctAnswer": "Whole Life Assurance",
+      "explanation": "In official PLI product classification [SRC-PLI-2011], Whole Life Assurance is designated as 'Suraksha', Endowment Assurance as 'Santosh', Convertible Whole Life Assurance as 'Suvidha', Anticipated Endowment Assurance as 'Sumangal', and Children policy as 'Yugal Suraksha' (or Bal Jeevan Bima).",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly maps 'Suraksha' to Whole Life Assurance under official PLI nomenclature [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-038",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "HARD",
+      "question": "What is the primary geographical and residency criterion for eligibility under Rural Postal Life Insurance (RPLI)?",
+      "options": [
+        "The proposer must be a permanent resident of India residing within urban municipal corporation limits.",
+        "The proposer must be a permanent resident of rural areas, villages, or Gram Panchayats.",
+        "The proposer must be employed exclusively by a Central Government Ministry in New Delhi.",
+        "The proposer must hold an active account in a foreign bank branch."
+      ],
+      "correctAnswer": "The proposer must be a permanent resident of rural areas, villages, or Gram Panchayats.",
+      "explanation": "RPLI was specifically launched to provide insurance coverage to the rural populace of India. Per [SRC-PLI-2011], residency or permanent establishment in rural areas / villages / Gram Panchayats is a mandatory eligibility condition, distinguishing it from standard urban-centric PLI.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately states the rural residency requirement for RPLI eligibility per [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-039",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "MEDIUM",
+      "question": "What is the loan facility rule associated with PLI policies (such as Endowment Assurance)?",
+      "options": [
+        "Loans are not permitted under any circumstances.",
+        "Loans can be availed against Whole Life Assurance after 4 years and Endowment Assurance after 3 years of policy duration.",
+        "Loans can be availed immediately after the first month's premium without restriction.",
+        "Loans are only granted after the policy reaches the maturity date."
+      ],
+      "correctAnswer": "Loans can be availed against Whole Life Assurance after 4 years and Endowment Assurance after 3 years of policy duration.",
+      "explanation": "Under [SRC-PLI-2011], policyholders can obtain loans against their PLI policies. Whole Life Assurance (Suraksha) policies are eligible for loans after 4 years, while Endowment Assurance (Santosh) policies are eligible after 3 years, provided premiums have been regularly paid.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Correctly outlines loan eligibility timelines for Whole Life (4 years) and Endowment (3 years) per [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-040",
+      "examCategories": [
+        "POSTMAN",
+        "PA",
+        "IP"
+      ],
+      "syllabusArea": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "topic": "PLI & RPLI Policies, Limits, Eligibility & Bonus Rules",
+      "difficulty": "HARD",
+      "question": "If a PLI policy lapses due to non-payment of premium, within what maximum timeframe can the policy normally be revived without producing a fresh medical certificate, subject to payment of arrears and interest, provided health declarations are satisfactory?",
+      "options": [
+        "Within 6 months from the date of first unpaid premium",
+        "Within 1 year (or up to 5 years depending on the number of unpaid premiums and specific revival rules)",
+        "Within 10 years unconditionally",
+        "Revival is never permitted once lapsed"
+      ],
+      "correctAnswer": "Within 1 year (or up to 5 years depending on the number of unpaid premiums and specific revival rules)",
+      "explanation": "Per [SRC-PLI-2011], lapsed PLI/RPLI policies can be revived during the lifetime of the assured. Policies unpaid for less than 6 months or up to 1 year can often be revived easily; for longer durations up to 5 years, specific conditions apply (including health declarations and payment of arrears with interest). Distractors claiming permanent lapse or instant revival are incorrect.",
+      "officialSourceId": "SRC-PLI-2011",
+      "officialCitation": "Post Office Life Insurance (POLI) Rules, 2011 & Latest PLI/RPLI Directorate Orders",
+      "effectiveDate": "2023-07-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately describes PLI policy revival rules and timeframes under [SRC-PLI-2011].",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:03.581Z",
+      "pilotDomain": "PLI & RPLI"
+    },
+    {
+      "id": "MDL-P6-051",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "GDS (Conduct & Engagement) Rules, 2020",
+      "difficulty": "MEDIUM",
+      "question": "Under Rule 9 of the Gramin Dak Sevak (Conduct & Engagement) Rules, 2020, which of the following penalties is classified as a minor penalty?",
+      "options": [
+        "Dismissal from engagement which shall ordinarily be a disqualification for future engagement",
+        "Removal from engagement which shall not ordinarily be a disqualification for future engagement",
+        "Recovery from engagement allowance of the whole or part of any pecuniary loss caused to the Government by negligence or breach of orders",
+        "Compulsory retirement from engagement"
+      ],
+      "correctAnswer": "Recovery from engagement allowance of the whole or part of any pecuniary loss caused to the Government by negligence or breach of orders",
+      "explanation": "Rule 9 of the GDS (Conduct & Engagement) Rules, 2020 categorizes penalties into minor and major penalties. Recovery from the engagement allowance of pecuniary loss caused to the government is a minor penalty. Dismissal, removal, and compulsory retirement are major penalties under the rules. Distractor rejection: Dismissal, removal, and compulsory retirement involve severance of service and are classified as major penalties.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "GDS (Conduct & Engagement) Rules, 2020 - Rule 9",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under GDS (Conduct & Engagement) Rules, 2020 Rule 9. Recovery of pecuniary loss is a minor penalty.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-052",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (CCA) Rules, 1965",
+      "difficulty": "HARD",
+      "question": "In terms of Rule 14 of the CCS (CCA) Rules, 1965, when a Disciplinary Authority disagrees with any article of charge in a departmental inquiry report, what is the mandatory course of action required before passing a final order?",
+      "options": [
+        "The Disciplinary Authority must drop the charges outright and exonerate the charged officer.",
+        "The Disciplinary Authority shall record its reasons for such disagreement and furnish a copy thereof to the charged officer along with the inquiry report to submit written representation.",
+        "The Disciplinary Authority can directly impose a major penalty without giving any opportunity to the charged officer.",
+        "The Disciplinary Authority must refer the matter to the Union Public Service Commission (UPSC) for fresh investigation."
+      ],
+      "correctAnswer": "The Disciplinary Authority shall record its reasons for such disagreement and furnish a copy thereof to the charged officer along with the inquiry report to submit written representation.",
+      "explanation": "As per settled jurisprudence under Rule 15 read with Rule 14 of CCS (CCA) Rules, 1965, if the Disciplinary Authority differs from the findings of the Inquiry Authority on any article of charge, it must provisionally record its reasons for disagreement and forward the same to the delinquent official to enable them to make a representation against such tentative disagreement before taking a final decision. Distractor rejection: Dropping charges or imposing penalties without recording and communicating reasons violates the principles of natural justice and statutory mandate.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (CCA) Rules, 1965 - Rule 14 & Rule 15",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under CCS (CCA) Rules, 1965 jurisprudence requiring the Disciplinary Authority to record reasons for disagreement and furnish the same to the charged officer.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-053",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (Conduct) Rules, 1964",
+      "difficulty": "MEDIUM",
+      "question": "Under Rule 13 of the CCS (Conduct) Rules, 1964, a Government servant may accept gifts from a personal friend on occasions such as weddings or anniversaries, provided that prior sanction of the Government is obtained if the value of such gift exceeds which of the following monetary limits?",
+      "options": [
+        "₹5,000",
+        "₹10,000",
+        "₹25,000",
+        "₹50,000"
+      ],
+      "correctAnswer": "₹25,000",
+      "explanation": "Rule 13 of the CCS (Conduct) Rules, 1964 permits acceptance of gifts from near relatives or personal friends with whom the government servant has no official dealings, on occasions like weddings, anniversaries, etc., but requires previous sanction of the government if the value exceeds ₹25,000 for Group 'A' and 'B' officers (and corresponding limits for other groups). Distractor rejection: Limits like ₹5,000 or ₹10,000 are outdated or applicable to different transaction types under the rules.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (Conduct) Rules, 1964 - Rule 13",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under CCS (Conduct) Rules, 1964 Rule 13, specifying the ₹25,000 threshold for gifts from personal friends without prior sanction.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-054",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "GDS (Conduct & Engagement) Rules, 2020",
+      "difficulty": "EASY",
+      "question": "Under the GDS (Conduct & Engagement) Rules, 2020, who is designated as the competent authority empowered to engage or terminate the services of a Gramin Dak Sevak (Branch Postmaster)?",
+      "options": [
+        "Director General (Posts)",
+        "Chief Postmaster General (CPMG)",
+        "Divisional Head (Superintendent/Senior Superintendent of Post Offices)",
+        "Postmaster General (PMG)"
+      ],
+      "correctAnswer": "Divisional Head (Superintendent/Senior Superintendent of Post Offices)",
+      "explanation": "Under the GDS (Conduct & Engagement) Rules, 2020, the appointing and engaging authority for Gramin Dak Sevaks (including BPMs and ABPMs) is the Divisional Head, i.e., the Superintendent or Senior Superintendent of Post Offices. Distractor rejection: CPMG and PMG are appellate or higher administrative authorities, while DG Posts is the apex rule-making and executive head.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "GDS (Conduct & Engagement) Rules, 2020 - Rule 2(d) & Rule 4",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under GDS (Conduct & Engagement) Rules, 2020. The Divisional Head (Superintendent/Senior Superintendent) is the competent authority for GDS engagement and termination.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-055",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (Leave) Rules",
+      "difficulty": "MEDIUM",
+      "question": "As per the CCS (Leave) Rules, what is the maximum number of days of Earned Leave (EL) that can be accumulated and encashed at the time of retirement by a Central Government employee?",
+      "options": [
+        "180 days",
+        "240 days",
+        "300 days",
+        "365 days"
+      ],
+      "correctAnswer": "300 days",
+      "explanation": "Under the CCS (Leave) Rules, a Central Government employee can accumulate Earned Leave up to a maximum limit of 300 days and is permitted encashment of unutilized Earned Leave up to 300 days at the time of retirement/superannuation. Distractor rejection: 180 and 240 days represent historical ceilings prior to recommendations of successive Pay Commissions.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (Leave) Rules - Rule 38-A",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under CCS (Leave) Rules, 1972 / Rule 38-A. Maximum accumulation and encashment limit for Earned Leave is 300 days.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-056",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (CCA) Rules, 1965",
+      "difficulty": "HARD",
+      "question": "Under Rule 12 of the CCS (CCA) Rules, 1965, if an order of suspension is made by an authority lower than the appointing authority, within what maximum period must such suspension order be confirmed by the competent authority to avoid statutory lapse, noting general DoPT guidelines?",
+      "options": [
+        "Within 15 days",
+        "Within 30 days",
+        "Within 90 days",
+        "There is no requirement of confirmation if issued by any Gazetted Officer."
+      ],
+      "correctAnswer": "Within 90 days",
+      "explanation": "As per proviso to Rule 10(6) and related departmental interpretations of CCS (CCA) Rules, 1965, an order of suspension made or deemed to have been made shall be reviewed by the competent authority before expiry of 90 days from the effective date of suspension, and unless extended after review, it shall not be valid after 90 days. Distractor rejection: 15 and 30 days are incorrect timelines not supported by Rule 10 review mandates.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (CCA) Rules, 1965 - Rule 10(6)",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under CCS (CCA) Rules, 1965 Rule 10(6), mandating review of suspension before the expiry of 90 days.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-057",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (Conduct) Rules, 1964",
+      "difficulty": "MEDIUM",
+      "question": "Which rule of the CCS (Conduct) Rules, 1964 prohibits a Government servant from taking part in politics and elections?",
+      "options": [
+        "Rule 3",
+        "Rule 5",
+        "Rule 9",
+        "Rule 18"
+      ],
+      "correctAnswer": "Rule 5",
+      "explanation": "Rule 5 of the CCS (Conduct) Rules, 1964 explicitly prohibits government servants from being a member of, or otherwise associated with, any political party or any organization which takes part in politics, nor can they take part in, subscribe in aid of, or assist in any political movement or election. Distractor rejection: Rule 3 covers general conduct, Rule 9 deals with criticism of Government, and Rule 18 pertains to movable/immovable property.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (Conduct) Rules, 1964 - Rule 5",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under CCS (Conduct) Rules, 1964 Rule 5 regarding prohibition on taking part in politics and elections.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-058",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "GDS (Conduct & Engagement) Rules, 2020",
+      "difficulty": "HARD",
+      "question": "Under Rule 12 of the GDS (Conduct & Engagement) Rules, 2020, an appeal against an order imposing a penalty must be preferred within how many days from the date on which the appellant receives a copy of the order?",
+      "options": [
+        "30 days",
+        "45 days",
+        "3 months",
+        "6 months"
+      ],
+      "correctAnswer": "3 months",
+      "explanation": "Rule 12 of the GDS (Conduct & Engagement) Rules, 2020 prescribes that every appeal under these rules shall be preferred within a period of three months from the date on which the appellant receives a copy of the order appealed against. Distractor rejection: 30 or 45 days are standard appeal timelines under other civil rules but GDS rules explicitly specify three months.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "GDS (Conduct & Engagement) Rules, 2020 - Rule 12",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under GDS (Conduct & Engagement) Rules, 2020 Rule 12, prescribing a limitation period of three months for filing an appeal.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-059",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (CCA) Rules, 1965",
+      "difficulty": "MEDIUM",
+      "question": "When a Government servant is placed under suspension under Rule 10 of the CCS (CCA) Rules, 1965, the subsistence allowance payable during the initial period of suspension (up to 90 days) is equal to what proportion of leave salary?",
+      "options": [
+        "Equal to leave salary which the officer would have drawn if they had been on leave on half average pay / half pay leave",
+        "Equal to full pay and allowances drawn prior to suspension",
+        "50% of the half pay leave salary without any Dearness Allowance",
+        "One-third of the basic pay only"
+      ],
+      "correctAnswer": "Equal to leave salary which the officer would have drawn if they had been on leave on half average pay / half pay leave",
+      "explanation": "Under Rule 53(1)(a) of the Fundamental Rules (FR) read with CCS (CCA) Rules, subsistence allowance for the first 90 days of suspension is an amount equal to the leave salary which the government servant would have drawn if they had been on leave on half average pay / half pay leave, plus dearness allowance admissible on that amount. Distractor rejection: Full pay is only granted upon reinstatement or if enhanced/reduced based on review provisions after 90 days.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (CCA) Rules, 1965 - Rule 10 / FR 53",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under FR 53(1)(a) read with CCS (CCA) Rules, where subsistence allowance for the initial 90 days is equivalent to half average pay / half pay leave salary plus DA.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6-060",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "GDS (Conduct & Engagement) Rules 2020 & CCS Conduct/Leave/CCA Rules",
+      "topic": "CCS (Conduct) Rules, 1964",
+      "difficulty": "EASY",
+      "question": "Under Rule 18 of the CCS (Conduct) Rules, 1964, a Central Government employee belonging to Group 'A' or 'B' must submit an annual return of immovable property inherited, owned, or acquired. By what date must this return be submitted?",
+      "options": [
+        "31st March of every year",
+        "30th June of every year",
+        "31st January of every year",
+        "1st January of every year"
+      ],
+      "correctAnswer": "31st January of every year",
+      "explanation": "As per Rule 18(2) of the CCS (Conduct) Rules, 1964 and subsequent DoPT instructions, every Government servant belonging to Group 'A' and 'B' services is required to submit an annual immovable property return (IPR) by 31st January of the succeeding year. Distractor rejection: March 31 coincides with financial year-end, which is incorrect for IPR submission.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "CCS (Conduct) Rules, 1964 - Rule 18(2)",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED_FLASH",
+      "verificationNote": "Accurately verified under CCS (Conduct) Rules, 1964 Rule 18(2), requiring annual immovable property returns to be submitted by 31st January.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T15:57:53.208Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6W-0541",
+      "wave": "WAVE_3",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "CCS & GDS Service Rules",
+      "subtopic": "GDS Conduct & Engagement Rules 2020",
+      "topic": "GDS (Conduct & Engagement) Rules, 2020",
+      "difficulty": "EASY",
+      "question": "Under Rule 3 of the GDS (Conduct & Engagement) Rules, 2020, what is the fundamental primary obligation of every Gramin Dak Sevak?",
+      "options": [
+        "To engage in private trade or business during off-duty hours",
+        "To maintain absolute integrity, devotion to duty, and do nothing unbecoming of a Sevak",
+        "To contest state assembly elections with prior verbal permission",
+        "To join trade unions with the right to strike and disrupt postal services"
+      ],
+      "correctAnswer": "To maintain absolute integrity, devotion to duty, and do nothing unbecoming of a Sevak",
+      "explanation": "Rule 3 lays down the core code of conduct. Option A and D violate conduct norms, while C requires formal statutory permission, making absolute integrity the correct mandatory standard.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "GDS (Conduct & Engagement) Rules, 2020 - Rule 3",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurately reflects Rule 3 of the GDS (Conduct & Engagement) Rules, 2020 regarding absolute integrity and devotion to duty.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T14:44:13.885Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6W-0542",
+      "wave": "WAVE_3",
+      "examCategories": [
+        "PA",
+        "IP",
+        "GROUP B"
+      ],
+      "syllabusArea": "CCS & GDS Service Rules",
+      "subtopic": "GDS Conduct & Engagement Rules 2020",
+      "topic": "GDS (Conduct & Engagement) Rules, 2020",
+      "difficulty": "MEDIUM",
+      "question": "According to the GDS (Conduct & Engagement) Rules, 2020, who is designated as the competent authority to disengage or dismiss a Gramin Dak Sevak?",
+      "options": [
+        "The Superintendent of Post Offices / Division Head",
+        "The Branch Postmaster (BPM) for all ABPMs under them",
+        "The Chief Postmaster General (CPMG) exclusively",
+        "The Director General (Posts) directly"
+      ],
+      "correctAnswer": "The Superintendent of Post Offices / Division Head",
+      "explanation": "Under the schedule of GDS Rules 2020, the appointing/competent authority for engagement and disciplinary disengagement is the Division Head (Supdt/Sr Supdt), not BPMs or DG Posts directly.",
+      "officialSourceId": "SRC-CCS-GDS",
+      "officialCitation": "GDS (Conduct & Engagement) Rules, 2020 - Rule 9",
+      "effectiveDate": "2024-01-01",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "The Superintendent of Post Offices / Division Head is the designated competent authority for engagement and disciplinary actions for GDS.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-21T14:44:13.886Z",
+      "pilotDomain": "Service Rules"
+    },
+    {
+      "id": "MDL-P6R-0209",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Constitution",
+      "difficulty": "EASY",
+      "question": "Which Article of the Indian Constitution guarantees the Right to Equality before the law?",
+      "options": [
+        "Article 14",
+        "Article 19",
+        "Article 21",
+        "Article 32"
+      ],
+      "correctAnswer": "Article 14",
+      "explanation": "Article 14 of the Constitution of India ensures that the State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India.",
+      "officialSourceId": null,
+      "officialCitation": "Constitution of India, Part III",
+      "effectiveDate": "1950-01-26",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.150Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0210",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Polity",
+      "difficulty": "MEDIUM",
+      "question": "Who holds the power to promulgate ordinances when the Parliament is not in session under Article 123?",
+      "options": [
+        "Prime Minister",
+        "President of India",
+        "Chief Justice of India",
+        "Union Cabinet Secretary"
+      ],
+      "correctAnswer": "President of India",
+      "explanation": "Under Article 123 of the Constitution, the President is empowered to promulgate ordinances during the recess of Parliament, which have the same force as an Act of Parliament.",
+      "officialSourceId": null,
+      "officialCitation": "Article 123, Constitution of India",
+      "effectiveDate": "1950-01-26",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.150Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0211",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Ethics in Public Administration",
+      "difficulty": "EASY",
+      "question": "Which principle in public administration requires officials to be accountable for their decisions and actions to the public and governing bodies?",
+      "options": [
+        "Accountability",
+        "Nepotism",
+        "Bias",
+        "Secrecy"
+      ],
+      "correctAnswer": "Accountability",
+      "explanation": "Accountability is a fundamental ethical pillar in public service, ensuring that government employees and civil servants answer for their official actions and use public resources responsibly.",
+      "officialSourceId": null,
+      "officialCitation": "Nolan Committee Principles of Public Life",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.150Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0212",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Constitution",
+      "difficulty": "HARD",
+      "question": "Which Constitutional Amendment Act introduced the Goods and Services Tax (GST) in India?",
+      "options": [
+        "99th Amendment Act",
+        "101st Amendment Act",
+        "103rd Amendment Act",
+        "105th Amendment Act"
+      ],
+      "correctAnswer": "101st Amendment Act",
+      "explanation": "The Constitution (101st Amendment) Act, 2016 introduced a national Goods and Services Tax (GST) regime in India, subsuming multiple indirect taxes levied by the central and state governments.",
+      "officialSourceId": null,
+      "officialCitation": "Constitution (101st Amendment) Act, 2016",
+      "effectiveDate": "2016-09-08",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0213",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Polity",
+      "difficulty": "MEDIUM",
+      "question": "The Directive Principles of State Policy (DPSP) enshrined in Part IV of the Indian Constitution have been borrowed from which country's constitution?",
+      "options": [
+        "USA",
+        "Ireland",
+        "Canada",
+        "Australia"
+      ],
+      "correctAnswer": "Ireland",
+      "explanation": "The framers of the Indian Constitution borrowed the concept of Directive Principles of State Policy from the Irish Constitution of 1937, which had copied it from the Spanish Constitution.",
+      "officialSourceId": null,
+      "officialCitation": "Constitution of India, Part IV",
+      "effectiveDate": "1950-01-26",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0214",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Constitution",
+      "difficulty": "EASY",
+      "question": "Fundamental Duties were incorporated into the Constitution of India upon the recommendation of which committee?",
+      "options": [
+        "Sarkaria Commission",
+        "Swaran Singh Committee",
+        "Balwant Rai Mehta Committee",
+        "Punchhi Commission"
+      ],
+      "correctAnswer": "Swaran Singh Committee",
+      "explanation": "The Swaran Singh Committee advised the incorporation of Fundamental Duties, leading to the 42nd Constitutional Amendment Act, 1976, which added Article 51A to the Constitution.",
+      "officialSourceId": null,
+      "officialCitation": "42nd Constitutional Amendment Act, 1976",
+      "effectiveDate": "1976-01-03",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0215",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Ethics in Public Administration",
+      "difficulty": "MEDIUM",
+      "question": "What does the ethical concept of 'Probity in Governance' primarily imply?",
+      "options": [
+        "Personal enrichment of civil servants",
+        "Strict adherence to integrity, honesty, and financial propriety",
+        "Avoidance of public interaction",
+        "Delegation of all duties to private contractors"
+      ],
+      "correctAnswer": "Strict adherence to integrity, honesty, and financial propriety",
+      "explanation": "Probity in governance refers to the absolute standard of integrity, ethical behavior, and financial propriety expected from public servants in the discharge of their official duties.",
+      "officialSourceId": null,
+      "officialCitation": "Second Administrative Reforms Commission (ARC) Report",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0216",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Polity",
+      "difficulty": "HARD",
+      "question": "Under which Article can the President of India declare a National Emergency due to war, external aggression, or armed rebellion?",
+      "options": [
+        "Article 352",
+        "Article 356",
+        "Article 360",
+        "Article 370"
+      ],
+      "correctAnswer": "Article 352",
+      "explanation": "Article 352 empowers the President to proclaim a National Emergency if the security of India or a part of its territory is threatened by war, external aggression, or armed rebellion.",
+      "officialSourceId": null,
+      "officialCitation": "Article 352, Constitution of India",
+      "effectiveDate": "1950-01-26",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0217",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Constitution",
+      "difficulty": "MEDIUM",
+      "question": "Which writ is issued by a higher court to a lower court or tribunal to prevent it from exceeding its jurisdiction?",
+      "options": [
+        "Habeas Corpus",
+        "Mandamus",
+        "Prohibition",
+        "Quo-Warranto"
+      ],
+      "correctAnswer": "Prohibition",
+      "explanation": "The writ of 'Prohibition' is literally issued by a higher court to a lower court or quasi-judicial body to prevent them from exceeding their jurisdiction or usurping a jurisdiction they do not possess.",
+      "officialSourceId": null,
+      "officialCitation": "Article 32 & 226, Constitution of India",
+      "effectiveDate": "1950-01-26",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0218",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Polity",
+      "difficulty": "EASY",
+      "question": "Who is the ex-officio Chairman of the Rajya Sabha (Council of States) in India?",
+      "options": [
+        "President of India",
+        "Vice-President of India",
+        "Prime Minister",
+        "Speaker of Lok Sabha"
+      ],
+      "correctAnswer": "Vice-President of India",
+      "explanation": "According to Article 64 and Article 89(1) of the Indian Constitution, the Vice-President of India acts as the ex-officio Chairman of the Rajya Sabha.",
+      "officialSourceId": null,
+      "officialCitation": "Article 64, Constitution of India",
+      "effectiveDate": "1950-01-26",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0219",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Ethics in Public Administration",
+      "difficulty": "EASY",
+      "question": "Objectivity in public service requires a civil servant to make decisions based on:",
+      "options": [
+        "Personal friendships",
+        "Merit, evidence, and factual information",
+        "Political pressure",
+        "Arbitrary personal preferences"
+      ],
+      "correctAnswer": "Merit, evidence, and factual information",
+      "explanation": "Objectivity ensures that public office holders make choices strictly on merit in carrying out public business, including making public appointments, awarding contracts, or recommending individuals for rewards.",
+      "officialSourceId": null,
+      "officialCitation": "Nolan Committee Principles of Public Life",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6R-0220",
+      "batchId": "P6B-020",
+      "wave": "WAVE_4",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "General Awareness (Departmental Syllabus)",
+      "subtopic": "Indian Constitution, Polity & Ethics",
+      "topic": "Indian Polity",
+      "difficulty": "MEDIUM",
+      "question": "Which constitutional body is responsible for conducting elections to Panchayats and Municipalities in the states?",
+      "options": [
+        "Election Commission of India",
+        "State Election Commission",
+        "Union Public Service Commission",
+        "Finance Commission"
+      ],
+      "correctAnswer": "State Election Commission",
+      "explanation": "Under Articles 243K and 243ZA, the superintendence, direction, and control of the preparation of electoral rolls and the conduct of all elections to the Panchayats and Municipalities are vested in the State Election Commission.",
+      "officialSourceId": null,
+      "officialCitation": "Article 243K, Constitution of India",
+      "effectiveDate": "1993-04-24",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Accurate, clear options, well-cited.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:52:37.151Z",
+      "pilotDomain": "General Awareness"
+    },
+    {
+      "id": "MDL-P6A-0001",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "MEDIUM",
+      "question": "In a postal sorting hub handling 300 articles, 12% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "51",
+        "36",
+        "26",
+        "61"
+      ],
+      "correctAnswer": "36",
+      "explanation": "Shortcut: 12% of 300 = (12 × 300) / 100 = 36. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.464Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0002",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 350 articles, 16% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "71",
+        "46",
+        "81",
+        "56"
+      ],
+      "correctAnswer": "56",
+      "explanation": "Shortcut: 16% of 350 = (16 × 350) / 100 = 56. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0003",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 400 articles, 20% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "80",
+        "95",
+        "70",
+        "105"
+      ],
+      "correctAnswer": "80",
+      "explanation": "Shortcut: 20% of 400 = (20 × 400) / 100 = 80. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0004",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "MEDIUM",
+      "question": "In a postal sorting hub handling 450 articles, 24% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "123",
+        "98",
+        "108",
+        "133"
+      ],
+      "correctAnswer": "108",
+      "explanation": "Shortcut: 24% of 450 = (24 × 450) / 100 = 108. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0005",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 500 articles, 28% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "155",
+        "130",
+        "140",
+        "165"
+      ],
+      "correctAnswer": "140",
+      "explanation": "Shortcut: 28% of 500 = (28 × 500) / 100 = 140. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0006",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 550 articles, 32% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "176",
+        "191",
+        "166",
+        "201"
+      ],
+      "correctAnswer": "176",
+      "explanation": "Shortcut: 32% of 550 = (32 × 550) / 100 = 176. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0007",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "MEDIUM",
+      "question": "In a postal sorting hub handling 600 articles, 36% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "231",
+        "206",
+        "241",
+        "216"
+      ],
+      "correctAnswer": "216",
+      "explanation": "Shortcut: 36% of 600 = (36 × 600) / 100 = 216. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0008",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 625 articles, 40% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "265",
+        "250",
+        "240",
+        "275"
+      ],
+      "correctAnswer": "250",
+      "explanation": "Shortcut: 40% of 625 = (40 × 625) / 100 = 250. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0009",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "MEDIUM",
+      "question": "In a postal sorting hub handling 675 articles, 12% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "81",
+        "96",
+        "71",
+        "106"
+      ],
+      "correctAnswer": "81",
+      "explanation": "Shortcut: 12% of 675 = (12 × 675) / 100 = 81. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0010",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 700 articles, 15% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "120",
+        "95",
+        "105",
+        "130"
+      ],
+      "correctAnswer": "105",
+      "explanation": "Shortcut: 15% of 700 = (15 × 700) / 100 = 105. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0011",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "EASY",
+      "question": "In a postal sorting hub handling 725 articles, 16% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "131",
+        "116",
+        "106",
+        "141"
+      ],
+      "correctAnswer": "116",
+      "explanation": "Shortcut: 16% of 725 = (16 × 725) / 100 = 116. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "MDL-P6A-0012",
+      "wave": "WAVE_4_ARITHMETIC",
+      "examCategories": [
+        "MTS",
+        "POSTMAN",
+        "PA"
+      ],
+      "syllabusArea": "Basic Arithmetic (Departmental Syllabus)",
+      "subtopic": "Percentage & Fraction Conversions",
+      "topic": "Percentage & Fraction Conversions",
+      "difficulty": "MEDIUM",
+      "question": "In a postal sorting hub handling 750 articles, 18% are Speed Post articles. How many Speed Post articles are there?",
+      "options": [
+        "150",
+        "125",
+        "160",
+        "135"
+      ],
+      "correctAnswer": "135",
+      "explanation": "Shortcut: 18% of 750 = (18 × 750) / 100 = 135. Other options miscompute the percentage or decimal placement.",
+      "officialSourceId": null,
+      "officialCitation": "Mathematical Derivation Verified (India Post MTS/Postman/PA Arithmetic Syllabus)",
+      "effectiveDate": null,
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "INDEPENDENTLY_VERIFIED",
+      "verificationNote": "Deterministic mathematical derivation + independent algebraic verifier passed.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-22T02:44:17.465Z",
+      "pilotDomain": "Arithmetic"
+    },
+    {
+      "id": "topicMCQs::CgPmdiRMb1rK6mLMidSc::190",
+      "question": "The Circle Welfare Fund Scheme for Gramin Dak Sevaks was revised with effect from which date?",
+      "options": [
+        "01.10.2013",
+        "01.01.2024",
+        "01.07.2024",
+        "31.12.2024"
+      ],
+      "correctAnswer": "01.07.2024",
+      "explanation": "The scheme for GDS was revised with effect from 01.07.2024.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "topicMCQs::CgPmdiRMb1rK6mLMidSc::195",
+      "question": "During the financial year 2023-24, the All India Postal Cultural Meet was hosted by which Postal Circle?",
+      "options": [
+        "Kerala",
+        "Assam",
+        "Tamil Nadu",
+        "Uttar Pradesh"
+      ],
+      "correctAnswer": "Assam",
+      "explanation": "The All India Postal Cultural Meet for 2023-24 was hosted by the Assam Circle.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "topicMCQs::xcZZ0w4DBldxBS3tMRGz::1",
+      "question": "Who is defined as the \"Head of a Region\" in a Postal Circle under these rules?",
+      "options": [
+        "Chief Postmaster General",
+        "Director General (Posts)",
+        "Senior Superintendent of a Division",
+        "Postmaster General"
+      ],
+      "correctAnswer": "Postmaster General",
+      "explanation": "The \"Key Definitions\" table defines \"Head of a Region\" as \"The Postmaster General (PMG) of a Postal Circle.\"",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::0",
+      "question": "If a post box holder does not clear their box for a week, what action does the Postmaster take?",
+      "options": [
+        "Sends a notice by registered post",
+        "Security will be forfeited",
+        "Both A & B",
+        "None of these"
+      ],
+      "correctAnswer": "Sends a notice by registered post",
+      "explanation": "As per PO Guide Part 1, if a renter does not clear their Post Box for a week, the Postmaster sends a notice to the renter by registered post to clear it.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::1",
+      "question": "At the option of the sender, office files containing notes and orders or draft letters and fair copies exchanged between Government Officer and his office may be sent by post as:",
+      "options": [
+        "Letters",
+        "Packets",
+        "Parcels",
+        "All of the above"
+      ],
+      "correctAnswer": "All of the above",
+      "explanation": "Official files containing notes/drafts can be transmitted through the post as letters, packets, or parcels depending on their weight and the preference of the sending Government Officer.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::2",
+      "question": "What is the required superscription for articles posted when posted by all others (other than Government officials) authorized to use service postage stamps?",
+      "options": [
+        "\"On Service\"",
+        "\"To be opened by Government official only\"",
+        "\"Confidential Article\"",
+        "\"On India Government service\""
+      ],
+      "correctAnswer": "\"On Service\"",
+      "explanation": "Government officials use the superscription \"On India Government Service\" (OIGS). However, local fund authorities or others specially authorized to use service stamps must use the superscription \"On Service\".",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::3",
+      "question": "What is the consequence of using an ordinary postage stamp instead of a service stamp on an official postal article?",
+      "options": [
+        "The article will be returned",
+        "The officer concerned will be informed of the irregularity",
+        "The article will not be recognized as an official postal article by the Post Office",
+        "Both B & C"
+      ],
+      "correctAnswer": "The officer concerned will be informed of the irregularity",
+      "explanation": "If an official article is found bearing ordinary postage stamps instead of service stamps, it is still recognized and forwarded, but the irregularity is brought to the notice of the officer concerned by the Post Office.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::4",
+      "question": "In children policy in PLI/RPLI the child should be:",
+      "options": [
+        "Between 1 to 18 year age",
+        "Between 5 to 20 year age (Marked 'D' in exam)",
+        "Between 3 to 18 year age",
+        "Between 5 to 20 year age"
+      ],
+      "correctAnswer": "Between 5 to 20 year age (Marked 'D' in exam)",
+      "explanation": "Under the Bal Jeevan Bima (Children Policy) in PLI/RPLI, the eligible age limit for the child at entry is between 5 to 20 years. (The option corresponding to 5-20 years was correctly marked by the candidate).",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::5",
+      "question": "What are the charges for transfer of a PPF Account from one PO to another?",
+      "options": [
+        "Rs 50 + GST",
+        "Rs 100 + GST",
+        "Rs 200 + GST",
+        "Free"
+      ],
+      "correctAnswer": "Rs 100 + GST",
+      "explanation": "The prescribed fee for transferring a Public Provident Fund (PPF) account from a Post Office to another Post Office or a Bank is Rs. 100/- plus applicable GST.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::6",
+      "question": "What is the discount rate for corporate customer who is paying monthly Rs. 1 lakh for booking speed post articles?",
+      "options": [
+        "10%",
+        "15%",
+        "20%",
+        "25%"
+      ],
+      "correctAnswer": "10%",
+      "explanation": "For BNPL/Corporate customers booking Speed Post articles, if the monthly revenue is between Rs. 50,001 to Rs. 5,00,000, the applicable discount rate is 10%.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::7",
+      "question": "From the following, what type of items are typically sent using Magazine Post?",
+      "options": [
+        "Letters and postcards",
+        "Periodicals and newspapers",
+        "Parcels and packages",
+        "Money orders and financial instruments"
+      ],
+      "correctAnswer": "Periodicals and newspapers",
+      "explanation": "Magazine Post is a specialized postal service designed specifically for the transmission of registered periodicals and magazines.",
+      "pilotDomain": "Historical PYQs"
+    },
+    {
+      "id": "questionBank::0DcjjC0jsGs1se3RFeau::8",
+      "question": "POSA linkage with which of the following IPPB Account is not available?",
+      "options": [
+        "Regular Savings Account",
+        "Digital Savings Account",
+        "Current Savings Account",
+        "Basic Savings Account"
+      ],
+      "correctAnswer": "Digital Savings Account",
+      "explanation": "A Digital Savings Account opened online via the IPPB app has certain restrictions. It cannot be directly linked to a Post Office Savings Account (POSA) for sweeping limits until it is upgraded to a Regular Savings Account via biometric KYC.",
+      "pilotDomain": "Historical PYQs"
+    }
+  ]
+}

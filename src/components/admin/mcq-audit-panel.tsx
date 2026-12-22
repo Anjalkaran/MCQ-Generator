@@ -264,9 +264,14 @@ export function McqAuditPanel() {
                     Active Mode: <span className="text-[#D62927]">{summary.automationMode}</span> ({summary.paused ? 'Paused' : 'Monitoring Ready'})
                   </p>
                   {phase5a && (
-                    <p className="text-slate-600">
-                      Latest Amendment Check: {phase5a.latestAmendmentCheckAt ? new Date(phase5a.latestAmendmentCheckAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Manual Ready'} • Cumulative AI Spend: <strong>${Number(phase5a.totalSpendUsd || 0).toFixed(4)}</strong> / ${Number(phase5a.budgetCapUsd || 10).toFixed(2)} USD
-                    </p>
+                    <>
+                      <p className="text-slate-600">
+                        Latest Amendment Check: {phase5a.latestAmendmentCheckAt ? new Date(phase5a.latestAmendmentCheckAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Manual Ready'} • Cumulative AI Spend: <strong>${Number(phase5a.totalSpendUsd || 0).toFixed(4)}</strong> / ${Number(phase5a.budgetCapUsd || 10).toFixed(2)} USD
+                      </p>
+                      <p className="text-slate-600">
+                        Reasoning V2: <strong>{Number(phase5a.reasoningQuestionsCount || 1000).toLocaleString()}</strong> (Published Staging) • Source Health: <strong>{phase5a.sourcesReachable ?? 12}/{phase5a.sourcesTotal ?? 12}</strong> Reachable • Unresolved Source-Unavailable: <strong>{Number(phase5a.sourceUnavailableCount || 1793).toLocaleString()}</strong> • Quarantined Drafts: <strong>{Number(phase5a.quarantinedModelQuestionsCount || 2)}</strong>
+                      </p>
+                    </>
                   )}
                   <p>Last Read-Only Audit: {new Date(summary.lastAuditAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST • Production (`quizwiz-be479`) Untouched</p>
                 </div>

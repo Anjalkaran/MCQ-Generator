@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-22T02:59:40.523Z",
+  "updatedAt": "2026-12-22T03:05:48.659Z",
   "totalBatches": 32,
   "batchStatusCounts": {
-    "Verified": 29,
-    "Retry required": 3
+    "Verified": 31,
+    "Retry required": 1
   },
   "wave1Count": 80,
   "legacyWave2And3Count": 560,
   "deterministicArithmeticCount": 250,
-  "refactoredBatchVerifiedCount": 526,
-  "totalPhase6ModelQuestions": 1416,
-  "refactoredSpendUsd": 0.072214,
-  "cumulativePhase5And6SpendUsd": 1.380258,
+  "refactoredBatchVerifiedCount": 560,
+  "totalPhase6ModelQuestions": 1450,
+  "refactoredSpendUsd": 0.076617,
+  "cumulativePhase5And6SpendUsd": 1.384661,
   "budgetCapUsd": 10,
   "batches": [
     {
@@ -74,10 +74,10 @@
       "targetCount": 20,
       "verifiedCount": 0,
       "status": "Retry required",
-      "attempts": 2,
+      "attempts": 3,
       "lastModel": null,
       "lastError": "HTTP 503 (gemini-3.5-flash-lite): {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n  ",
-      "updatedAt": "2026-12-22T02:56:52.611Z"
+      "updatedAt": "2026-12-22T03:05:15.734Z"
     },
     {
       "batchId": "P6B-006",
@@ -215,12 +215,12 @@
       "area": "IT 2.0, APT, DARPAN 2.0 & Philately",
       "subtopic": "India Post Payments Bank (IPPB) & AePS",
       "targetCount": 20,
-      "verifiedCount": 0,
-      "status": "Retry required",
-      "attempts": 2,
-      "lastModel": null,
-      "lastError": "HTTP 503 (gemini-3.5-flash-lite): {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n  ",
-      "updatedAt": "2026-12-22T02:58:34.588Z"
+      "verifiedCount": 20,
+      "status": "Verified",
+      "attempts": 3,
+      "lastModel": "gemini-3.5-flash-lite",
+      "lastError": null,
+      "updatedAt": "2026-12-22T03:05:34.556Z"
     },
     {
       "batchId": "P6B-017",
@@ -345,12 +345,12 @@
       "area": "General Awareness (Departmental Syllabus)",
       "subtopic": "Indian Geography & Rivers/States",
       "targetCount": 20,
-      "verifiedCount": 0,
-      "status": "Retry required",
-      "attempts": 2,
+      "verifiedCount": 14,
+      "status": "Verified",
+      "attempts": 3,
       "lastModel": "gemini-3.5-flash-lite",
-      "lastError": "HTTP 503 (gemini-3.5-flash-lite): {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n  ",
-      "updatedAt": "2026-12-22T02:59:24.795Z"
+      "lastError": null,
+      "updatedAt": "2026-12-22T03:05:48.648Z"
     },
     {
       "batchId": "P6B-027",

@@ -16,5 +16,7 @@
 - **Independently Verified (Tier 2 `gemini-3.5-flash`, Deduplicated):** **614** unique canonical questions across initial 40 + stratified 500 + 78 exceptions + 17 corrections.
 - **78 Exceptions Resolved:** **78 / 78** resolved (**0** remaining unresolved exceptions).
 - **Reconciled Corrections Ready:** **28** (`DRAFT` in staging, stale records reconciled).
-- **Newly Generated & Independently Verified `MODEL_QUESTION`s:** **1,416** staged as `DRAFT` (`80` Wave 0/1 + `560` Wave 2/3 + `250` Deterministic Arithmetic + `526` Refactored Batches).
-- **Total Cumulative AI Expenditure:** **$1.3803 / $10.00 USD** (**$8.6197 remaining**).
+- **Newly Generated & Independently Verified `MODEL_QUESTION`s:** **1,448** accepted (`DRAFT`) + **2** quarantined (`MDL-P6W-0127`, `MDL-P6W-0130`) across **31/32** AI batches + **250/250** Deterministic Arithmetic.
+- **Total Cumulative AI Expenditure:** **$1.3847 / $10.00 USD** (**$8.6153 remaining**).
+- **Amendment Monitor Health:** **12 / 12** official sources reachable (`0` failed; cron disabled).
+- **Trilingual Pilot:** **100** representative questions prepared (`~$0.08–$0.10` est., awaiting owner authorisation).
