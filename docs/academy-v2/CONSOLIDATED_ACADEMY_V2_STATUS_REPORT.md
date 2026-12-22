@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00011-mw4`, `v12`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00013-cqb`, `v13`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Razorpay live/interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived & preserved read-only.
 
 ## 2. Reasoning Module V2 (Independent Audit V2 Completed)

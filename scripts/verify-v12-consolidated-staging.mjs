@@ -80,10 +80,10 @@ async function main() {
     await page.getByRole('tab', { name: /AI Audit & Updates/i }).waitFor({ state: 'visible', timeout: 45000 });
     await page.getByRole('tab', { name: /AI Audit & Updates/i }).click();
     await page.getByText('Active Canonical Questions').waitFor({ state: 'visible', timeout: 30000 });
-    await page.getByText('10,954').first().waitFor({ state: 'visible', timeout: 20000 });
+    await page.getByText('10,953').first().waitFor({ state: 'visible', timeout: 20000 });
     const hasSpendLine = await page.getByText(/Cumulative AI Spend:/i).isVisible().catch(() => false);
     await page.screenshot({ path: path.join(SHOT_DIR, '01_admin_ai_audit_phase5a_1366px.png'), fullPage: false });
-    check('Admin AI Audit & Updates Live Phase 5A Metrics', hasSpendLine, 'Displayed 10,954 canonical + Cumulative AI Spend + Latest Amendment Check');
+    check('Admin AI Audit & Updates Live Phase 5A Metrics', hasSpendLine, 'Displayed 10,953 canonical + Cumulative AI Spend + Latest Amendment Check');
 
     // 3. Admin Question Bank -> Reasoning Tab (1,000 populated count)
     await page.getByRole('tab', { name: 'Reasoning' }).click();

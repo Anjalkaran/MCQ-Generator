@@ -12,8 +12,15 @@
   - **Tamil:** `4,847` `REUSE_VALID` | `2,260` `EXPLANATION_REQUIRED` | `218` `MINOR_CORRECTION` | `25` `AMENDMENT_UPDATE_REQUIRED` | `5,051` `TRANSLATION_REQUIRED` | `2` `QUARANTINED`.
   - **Hindi:** `5,489` `REUSE_VALID` | `2,990` `EXPLANATION_REQUIRED` | `218` `MINOR_CORRECTION` | `25` `AMENDMENT_UPDATE_REQUIRED` | `3,679` `TRANSLATION_REQUIRED` | `2` `QUARANTINED`.
 
-## 3. Controlled Completion & Language Quality Verification
-- **Controlled Completion (`23-run-controlled-completion.ts`, Priority 1–2):** Completed **`+168`** verified Tamil translations (`StageSpend=$0.01807` of `$3.00` cap) with zero hangs; `42` items cleanly queued in `retryQueue` on transient `HTTP 503`/JSON parse errors.
+## 3. Controlled Completion & Provider-Blocked Queue
+- **Controlled Completion (`23-run-controlled-completion.ts`, Priority 1–2):** Completed **`603`** newly verified Tamil translations (`StageSpend=$0.076630` of `$3.00` cap; `$2.923370` stage allowance remaining).
+- **Clean Provider Exit (`CIRCUIT_OPEN_ALL_MODELS`):** Halted safely when `gemini-3.5-flash-lite` returned `HTTP 503` and `gemini-3.5-flash` returned `HTTP 429` quota exhaustion.
+- **Final Reconciled Coverage (`12,401` Eligible = `10,953` canonical + `1,448` accepted `MODEL_QUESTION`s; `2` quarantined excluded):**
+  - **Complete English:** **`12,401`**
+  - **Complete Tamil (Verified):** **`5,450`** (`4,847` reused complete + `603` newly completed; plus `2,260` valid TA missing explanation only)
+  - **Complete Hindi (Verified):** **`5,489`** (`5,489` reused complete; plus `2,990` valid HI missing explanation only)
+  - **Complete Trilingual (EN + TA + HI):** **`4,261`**
+  - **Remaining Provider-Blocked Eligible Tasks:** **`10,751`** (`controlled-completion-checkpoint.json` preserved for immediate resume once Gemini 503/429 clears).
 - **Deterministic Quality Gates (`trilingual-validator.ts`, `terminology-glossary.ts`, `statutory-index.ts`):**
   - Enforces Unicode script purity (zero Bengali/Telugu/Kannada/Devanagari leakage in Tamil; zero Tamil/foreign Indic in Hindi), comma-aware numeric/monetary parity (`₹25,000` treated as `25000`), and departmental glossary (`தற்காலிகப் பணி இடைநீக்கம்`, `பிழைப்பூதியம்`, `அகவிலைப்படி (DA)`).
   - **Academic Corrections Applied:** Post Office Act 2023 (`Sec 16`, `Sec 3(2)`, `Sec 5`), CCS Conduct `Rule 13(2)` vs `13(3)`, CCS CCA `Rule 10(6)` / `Rule 15(2)` / `FR 53 + DA`, POSA 2019 (`₹500` min balance, `2` adult joint SB), KVP `115` months, MSSC `31.03.2025`, POLI `Rule 58`.
@@ -22,8 +29,8 @@
 
 ## 4. Actual Expenditure & Cost Savings
 - **Prior Cumulative Spend (Phase 5 + 5A + 6 + Pilot; `task-2954` spent `$0.00`):** `$1.412886 USD`
-- **Controlled Completion Spend (Stage Cap `$3.00`):** `$0.018070 USD`
-- **Total Cumulative Academic AI Expenditure (Cap `$10.00`):** **`$1.430956 USD`** (**`$8.569044 USD` remaining**)
+- **Controlled Completion Spend (Stage Cap `$3.00`):** `$0.076630 USD`
+- **Total Cumulative Academic AI Expenditure (Cap `$10.00`):** **`$1.489516 USD`** (**`$8.510484 USD` remaining**)
 - **Cost Savings from Reuse:** `15,465` existing valid variants reused at `$0.00` AI cost (`~$3.11 USD` saved vs naive full-bank translation).
 
 ## 5. Deployed Cloud Staging Verification (`https://anjalkaran-staging.web.app`, `web:v13`)

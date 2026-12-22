@@ -1,6 +1,6 @@
 {
-  "verifiedAt": "2026-12-22T03:00:53.205Z",
-  "gitCommit": "f95d5c5d",
+  "verifiedAt": "2026-12-22T20:08:36.001Z",
+  "gitCommit": "5a1fa567",
   "baseUrl": "https://anjalkaran-staging.web.app",
   "checks": [
     {
@@ -11,7 +11,7 @@
     {
       "name": "Admin AI Audit & Updates Live Phase 5A Metrics",
       "status": "PASS — CLOUD STAGING v12",
-      "detail": "Displayed 10,954 canonical + Cumulative AI Spend + Latest Amendment Check"
+      "detail": "Displayed 10,953 canonical + Cumulative AI Spend + Latest Amendment Check"
     },
     {
       "name": "Admin Reasoning V2 Populated Count",

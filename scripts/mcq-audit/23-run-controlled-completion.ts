@@ -20,9 +20,9 @@ import { validateTranslatedVariant, checkScriptPurity } from '../../src/lib/mcq-
 
 const STAGE_CAP_USD = 3.00;
 const REQUEST_TIMEOUT_MS = 35_000;
-const JOB_MAX_RUNTIME_MS = 480_000; // 8 minutes per bounded run
+const JOB_MAX_RUNTIME_MS = 720_000; // 12 minutes per bounded run
 const MAX_RETRIES = 3;
-const BATCH_SIZE = 15;
+const BATCH_SIZE = 12;
 
 const SCRATCH_DIR = path.join(process.cwd(), 'scratch', 'mcq-audit');
 const QUEUE_PATH = path.join(SCRATCH_DIR, 'controlled-completion-queue.json');
@@ -89,6 +89,7 @@ async function callGemini(apiKey: string, prompt: string) {
       const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}')
         .replace(/^```json\s*/i, '')
         .replace(/```\s*$/i, '')
+        .replace(/[\u0000-\u0019]+/g, ' ')
         .trim();
       return { parsed: JSON.parse(raw), inTok, outTok, costUsd, model };
     } catch (err: any) {
@@ -136,7 +137,7 @@ async function main() {
   const doneSet = new Set<string>(cp.doneKeys);
   const pending = allTasks.filter((t) => !doneSet.has(`${t.id}::${t.lang}`));
   const maxBatchesArg = process.argv.find((a) => a.startsWith('--max-batches='));
-  const maxBatches = maxBatchesArg ? Number(maxBatchesArg.split('=')[1]) : 40; // bounded per invocation
+  const maxBatches = maxBatchesArg ? Number(maxBatchesArg.split('=')[1]) : 1000; // bounded by watchdog + $3 cap
 
   console.log(`Controlled Completion | Pending=${pending.length} | Done=${doneSet.size} | StageSpend=$${cp.spendUsd.toFixed(5)}/$${STAGE_CAP_USD}`);
 
@@ -153,9 +154,17 @@ async function main() {
     ...explTasks.filter((t) => t.lang === 'hi').map((t) => ({ ...t, mode: 'EXPL' })),
   ];
 
-  // Process in chunks of same (mode, lang)
+  // Process in chunks of same (mode, lang) with bounded concurrency = 3
+  const jobStart = Date.now();
+  const SOFT_STOP_MS = 630_000; // clean exit at 10.5m before 12m hard watchdog
+  const CONCURRENCY = 3;
   let idx = 0;
+
   while (idx < orderedGroups.length && batchesRun < maxBatches) {
+    if (Date.now() - jobStart >= SOFT_STOP_MS) {
+      console.log(`Soft runtime stop reached (${Math.round((Date.now() - jobStart) / 1000)}s). Exiting cleanly with checkpoint preserved.`);
+      break;
+    }
     try {
       budget.assertWithinBudget(cp.spendUsd, 0.05);
     } catch (e: any) {
@@ -163,35 +172,57 @@ async function main() {
       break;
     }
 
-    const first = orderedGroups[idx];
-    const batch: any[] = [];
-    while (idx < orderedGroups.length && batch.length < BATCH_SIZE && orderedGroups[idx].mode === first.mode && orderedGroups[idx].lang === first.lang) {
-      batch.push(orderedGroups[idx]);
-      idx++;
+    const waveBatches: any[][] = [];
+    for (let w = 0; w < CONCURRENCY && idx < orderedGroups.length && batchesRun < maxBatches; w++) {
+      const first = orderedGroups[idx];
+      const batch: any[] = [];
+      while (idx < orderedGroups.length && batch.length < BATCH_SIZE && orderedGroups[idx].mode === first.mode && orderedGroups[idx].lang === first.lang) {
+        batch.push(orderedGroups[idx]);
+        idx++;
+      }
+      if (batch.length > 0) {
+        batchesRun++;
+        waveBatches.push(batch);
+      }
     }
-    batchesRun++;
-    const langName = first.lang === 'ta' ? 'Tamil' : 'Hindi';
 
-    const prompt =
-      first.mode === 'EXPL'
-        ? [
-            `Translate ONLY the English explanation into pure, natural ${langName} (${first.lang}) for these India Post exam MCQs.`,
-            `STRICT SCRIPT RULE: Use ONLY ${langName} script + approved English abbreviations + numbers/symbols. NEVER mix Bengali/Telugu/Kannada.`,
-            'GLOSSARY:\n' + glossaryBlock,
-            'Return strict JSON: {"items":[{"key":string,"solution":string}]}',
-            JSON.stringify(batch.map((t) => ({ key: `${t.id}::${t.lang}`, question: t.question, correctAnswer: t.correctAnswer, explanation: t.explanation }))),
-          ].join('\n')
-        : [
-            `Translate/repair these India Post exam MCQs into pure, natural ${langName} (${first.lang}).`,
-            `STRICT SCRIPT RULE: Use ONLY ${langName} script + approved English abbreviations + numbers/symbols. NEVER mix Bengali/Telugu/Kannada.`,
-            'GLOSSARY:\n' + glossaryBlock,
-            'Preserve exact numbers, ₹ amounts, dates, Section/Rule numbers, and exact option order.',
-            'Return strict JSON: {"items":[{"key":string,"question":string,"options":[string,string,string,string],"solution":string}]}',
-            JSON.stringify(batch.map((t) => ({ key: `${t.id}::${t.lang}`, question: t.question, options: t.options, explanation: t.explanation }))),
-          ].join('\n');
+    const waveResults = await Promise.allSettled(
+      waveBatches.map(async (batch) => {
+        const first = batch[0];
+        const langName = first.lang === 'ta' ? 'Tamil' : 'Hindi';
+        const prompt =
+          first.mode === 'EXPL'
+            ? [
+                `Translate ONLY the English explanation into pure, natural ${langName} (${first.lang}) for these India Post exam MCQs.`,
+                `STRICT SCRIPT RULE: Use ONLY ${langName} script + approved English abbreviations + numbers/symbols. NEVER mix Bengali/Telugu/Kannada.`,
+                'GLOSSARY:\n' + glossaryBlock,
+                'Return strict JSON: {"items":[{"key":string,"solution":string}]}',
+                JSON.stringify(batch.map((t) => ({ key: `${t.id}::${t.lang}`, question: t.question, correctAnswer: t.correctAnswer, explanation: t.explanation }))),
+              ].join('\n')
+            : [
+                `Translate/repair these India Post exam MCQs into pure, natural ${langName} (${first.lang}).`,
+                `STRICT SCRIPT RULE: Use ONLY ${langName} script + approved English abbreviations + numbers/symbols. NEVER mix Bengali/Telugu/Kannada.`,
+                'GLOSSARY:\n' + glossaryBlock,
+                'Preserve exact numbers, ₹ amounts, dates, Section/Rule numbers, and exact option order.',
+                'Return strict JSON: {"items":[{"key":string,"question":string,"options":[string,string,string,string],"solution":string}]}',
+                JSON.stringify(batch.map((t) => ({ key: `${t.id}::${t.lang}`, question: t.question, options: t.options, explanation: t.explanation }))),
+              ].join('\n');
+        const res = await callGemini(apiKey, prompt);
+        return { batch, first, res };
+      })
+    );
 
-    try {
-      const res = await callGemini(apiKey, prompt);
+    let allCircuitsOpen = false;
+    for (let w = 0; w < waveResults.length; w++) {
+      const outcome = waveResults[w];
+      const batch = waveBatches[w];
+      if (outcome.status === 'rejected') {
+        const msg = outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason);
+        console.warn(`Batch halted (${msg.slice(0, 90)}).`);
+        if (msg.includes('CIRCUIT_OPEN_ALL_MODELS')) allCircuitsOpen = true;
+        continue;
+      }
+      const { first, res } = outcome.value;
       cp.inTok += res.inTok;
       cp.outTok += res.outTok;
       cp.spendUsd = Number((cp.spendUsd + res.costUsd).toFixed(6));
@@ -237,14 +268,10 @@ async function main() {
           }
         }
       }
-      fs.writeFileSync(CP_PATH, JSON.stringify(cp, null, 2));
-      console.log(`  Batch ${batchesRun}/${maxBatches} (${first.mode}:${first.lang}) | ExplDone=${cp.completedExplOnly} FullDone=${cp.completedFullOrRepair} | Spend=$${cp.spendUsd.toFixed(5)}`);
-    } catch (err: any) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`Batch ${batchesRun} halted (${msg.slice(0, 100)}). Preserving checkpoint.`);
-      fs.writeFileSync(CP_PATH, JSON.stringify(cp, null, 2));
-      if (msg.includes('CIRCUIT_OPEN_ALL_MODELS')) break;
     }
+    fs.writeFileSync(CP_PATH, JSON.stringify(cp, null, 2));
+    console.log(`  Wave @Batch ${batchesRun} | ExplDone=${cp.completedExplOnly} FullDone=${cp.completedFullOrRepair} | Spend=$${cp.spendUsd.toFixed(5)}`);
+    if (allCircuitsOpen) break;
   }
   console.log(`Controlled Completion Run Finished | ExplDone=${cp.completedExplOnly} | FullDone=${cp.completedFullOrRepair} | Failed=${cp.failedCount} | StageSpend=$${cp.spendUsd.toFixed(5)}`);
 }
