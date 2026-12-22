@@ -47,6 +47,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
   const [quizData, setQuizData] = useState<MCQData | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: string }>({});
+  const [displayLang, setDisplayLang] = useState<'en' | 'ta' | 'hi'>('en');
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -226,17 +227,41 @@ export function MCQClient({ topicId }: MCQClientProps) {
     });
   };
 
+  const localizedVariant =
+    displayLang !== 'en' ? (currentQuestion as any)?.translations?.[displayLang] : null;
+  const displayQuestionHtml = localizedVariant?.question || currentQuestion.question;
+  const displayOptions: string[] =
+    Array.isArray(localizedVariant?.options) && localizedVariant.options.length === currentQuestion.options.length
+      ? localizedVariant.options
+      : currentQuestion.options;
+
   return (
     <Card className="w-full shadow-lg">
       <CardHeader>
-        <div className="flex justify-between items-start">
+        <div className="flex flex-wrap justify-between items-start gap-2">
             <div>
-                <CardTitle className="text-2xl font-headline">{topic.title}</CardTitle>
+                <CardTitle className="text-xl sm:text-2xl font-headline">{topic.title}</CardTitle>
                 <CardDescription>
                 Question {currentQuestionIndex + 1} of {quizMcqs.length}
                 </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs" role="group" aria-label="Question Language">
+                  {(['en', 'ta', 'hi'] as const).map((langCode) => (
+                    <button
+                      key={langCode}
+                      type="button"
+                      onClick={() => setDisplayLang(langCode)}
+                      className={`px-2 py-1 rounded font-medium transition-colors ${
+                        displayLang === langCode
+                          ? 'bg-[#D62927] text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {langCode === 'en' ? 'EN' : langCode === 'ta' ? 'தமிழ்' : 'हिंदी'}
+                    </button>
+                  ))}
+                </div>
                 <BookmarkButton mcq={currentQuestion} topicId={topicId} />
                 <MCQCommentDialog 
                   questionId={currentQuestion.questionId || topicId + currentQuestionIndex} 
@@ -266,18 +291,18 @@ export function MCQClient({ topicId }: MCQClientProps) {
         <Progress value={progress} className="mt-4" />
       </CardHeader>
       <CardContent>
-        <div className="font-semibold text-lg mb-6" dangerouslySetInnerHTML={{ __html: currentQuestion.question }} />
+        <div className="font-semibold text-base sm:text-lg mb-6 break-words leading-relaxed" dangerouslySetInnerHTML={{ __html: displayQuestionHtml }} />
         <RadioGroup
           key={currentQuestionIndex}
           value={selectedAnswers[currentQuestionIndex]}
           onValueChange={handleAnswerSelect}
           className="space-y-4"
         >
-          {currentQuestion.options.map((option, index) => (
-            <div key={index} className="flex items-center space-x-2">
-              <RadioGroupItem value={option} id={`option-${index}`} />
-              <Label htmlFor={`option-${index}`} className="text-base cursor-pointer">
-                {option}
+          {currentQuestion.options.map((canonicalOption, index) => (
+            <div key={index} className="flex items-start space-x-2">
+              <RadioGroupItem value={canonicalOption} id={`option-${index}`} className="mt-1 shrink-0" />
+              <Label htmlFor={`option-${index}`} className="text-sm sm:text-base cursor-pointer break-words leading-snug">
+                {displayOptions[index] || canonicalOption}
               </Label>
             </div>
           ))}

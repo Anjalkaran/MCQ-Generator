@@ -67,6 +67,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
   const [quizData, setQuizData] = useState<MCQData | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: string }>({});
+  const [displayLang, setDisplayLang] = useState<'en' | 'ta' | 'hi'>('en');
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -340,6 +341,15 @@ export function MCQClient({ topicId }: MCQClientProps) {
     });
   };
 
+  const localizedVariant =
+    displayLang !== 'en' ? (currentQuestion as any)?.translations?.[displayLang] : null;
+  const displayQuestionHtml = localizedVariant?.question || currentQuestion.question;
+  const displayOptions: string[] =
+    Array.isArray(localizedVariant?.options) && localizedVariant.options.length === currentQuestion.options.length
+      ? localizedVariant.options
+      : currentQuestion.options;
+  const displaySolutionHtml = localizedVariant?.solution || currentQuestion.solution;
+
   return (
     <Card className="w-full shadow-sm border-slate-200 bg-white">
       <CardHeader className="space-y-3 pb-4">
@@ -373,7 +383,24 @@ export function MCQClient({ topicId }: MCQClientProps) {
           <CardTitle className="text-lg sm:text-xl font-bold text-[#0F172A] leading-snug">
             {topic.title}
           </CardTitle>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs" role="group" aria-label="Question Language">
+              {(['en', 'ta', 'hi'] as const).map((langCode) => (
+                <button
+                  key={langCode}
+                  type="button"
+                  onClick={() => setDisplayLang(langCode)}
+                  className={cn(
+                    'px-2 py-1 rounded-md font-semibold transition-colors',
+                    displayLang === langCode
+                      ? 'bg-[#D62927] text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  )}
+                >
+                  {langCode === 'en' ? 'EN' : langCode === 'ta' ? 'தமிழ்' : 'हिंदी'}
+                </button>
+              ))}
+            </div>
             <BookmarkButton mcq={currentQuestion} topicId={topicId} />
             <Button
               type="button"
@@ -475,7 +502,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
       </AlertDialog>
 
       <CardContent>
-        <div className="font-semibold text-base sm:text-lg mb-4 text-[#0F172A] leading-relaxed" dangerouslySetInnerHTML={{ __html: currentQuestion.question }} />
+        <div className="font-semibold text-base sm:text-lg mb-4 text-[#0F172A] leading-relaxed break-words" dangerouslySetInnerHTML={{ __html: displayQuestionHtml }} />
         {quizData.isMockTest && currentQuestion.topic && (
             <Badge variant="outline" className="mb-4">Topic: {currentQuestion.topic}</Badge>
         )}
@@ -499,9 +526,9 @@ export function MCQClient({ topicId }: MCQClientProps) {
                         revealFeedback && isUserChoice && !isTheCorrectAnswer ? "bg-red-100 border-red-300" : ""
                     )}
                 >
-                    <RadioGroupItem value={option} id={`option-${index}`} />
-                    <Label htmlFor={`option-${index}`} className="text-base flex-1 cursor-pointer leading-snug">
-                        {option}
+                    <RadioGroupItem value={option} id={`option-${index}`} className="shrink-0" />
+                    <Label htmlFor={`option-${index}`} className="text-sm sm:text-base flex-1 cursor-pointer leading-snug break-words">
+                        {displayOptions[index] || option}
                     </Label>
                     {revealFeedback && isTheCorrectAnswer && <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />}
                     {revealFeedback && isUserChoice && !isTheCorrectAnswer && <XCircle className="w-5 h-5 text-red-600 shrink-0" />}
@@ -542,7 +569,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
         )}
 
         {/* Explanations are strictly shown ONLY in Practice Mode before submission */}
-        {revealFeedback && currentQuestion.solution && (
+        {revealFeedback && displaySolutionHtml && (
             <Accordion type="single" collapsible className="w-full mt-4">
                 <AccordionItem value="item-1">
                     <AccordionTrigger>
@@ -552,7 +579,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
-                        <div className="p-4 bg-muted/50 rounded-lg border prose prose-sm max-w-none whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: currentQuestion.solution }}/>
+                        <div className="p-4 bg-muted/50 rounded-lg border prose prose-sm max-w-none whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: displaySolutionHtml }}/>
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
