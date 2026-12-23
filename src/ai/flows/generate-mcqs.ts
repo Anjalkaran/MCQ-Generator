@@ -208,15 +208,7 @@ const generateMCQsFlow = ai.defineFlow(
                     (langCode ? (mcq.translations as any)[langCode.toLowerCase()] : null)
                 );
 
-                if (t) {
-                    return {
-                        ...base,
-                        question: t.question || base.question,
-                        options: (t.options && t.options.length > 0) ? t.options : base.options,
-                        correctAnswer: t.correctAnswer || base.correctAnswer,
-                        solution: t.solution || t.explanation || base.solution,
-                    };
-                }
+                // Preserve canonical English base fields + full translations so MCQClient can switch EN/TA/HI live
                 return base;
             });
 
@@ -306,15 +298,37 @@ const generateMCQsFlow = ai.defineFlow(
             icon: 'file-text',
             categoryId: input.category || "uncategorized",
         },
-        mcqs: shuffleArray(finalMCQs.map(m => ({
-            questionId: m.questionId || makeQuestionId(m.question),
-            topicId: m.topicId || input.topicId,
-            question: m.question,
-            options: shuffleArray([...m.options]),
-            correctAnswer: m.correctAnswer,
-            topic: m.topic || input.topic,
-            solution: m.solution || ""
-        }))),
+        mcqs: shuffleArray(finalMCQs.map((m: any) => {
+            const origOpts = Array.isArray(m.options) ? [...m.options] : [];
+            const perm = shuffleArray(origOpts.map((_, idx) => idx));
+            const shuffledOpts = perm.map((idx) => origOpts[idx]);
+
+            let preservedTranslations: any = undefined;
+            if (m.translations && typeof m.translations === 'object') {
+                preservedTranslations = {};
+                for (const [k, v] of Object.entries(m.translations as Record<string, any>)) {
+                    if (!v || typeof v !== 'object') continue;
+                    const tOpts = Array.isArray(v.options) && v.options.length === origOpts.length
+                        ? perm.map((idx) => v.options[idx])
+                        : v.options;
+                    preservedTranslations[k] = {
+                        ...v,
+                        ...(tOpts ? { options: tOpts } : {}),
+                    };
+                }
+            }
+
+            return {
+                questionId: m.questionId || makeQuestionId(m.question),
+                topicId: m.topicId || input.topicId,
+                question: m.question,
+                options: shuffledOpts,
+                correctAnswer: m.correctAnswer,
+                topic: m.topic || input.topic,
+                solution: m.solution || "",
+                ...(preservedTranslations ? { translations: preservedTranslations } : {}),
+            };
+        })),
         timeLimit,
         language: input.language,
         topicId: input.topicId 
