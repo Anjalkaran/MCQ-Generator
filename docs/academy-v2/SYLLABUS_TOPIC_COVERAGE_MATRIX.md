@@ -190,3 +190,62 @@
 | IP | 21. English | Questions on English language | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
 | IP | 22. GK and Current Affairs | Questions on General knowledge & Current Affairs (Indian Economy, Polity, Sports, Culture & Science) | OBJECTIVE_MCQ | 50 | 0 | 0 | 2 | 26 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
 | IP | 23. Aptitude and Reasoning | Questions on Reasoning, Interpersonal Skills, Mental Aptitude, Quantitative Aptitude, Intelligence and Ethics | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 46 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+
+
+## 3. Individual Reconciliation of All 28 Academic Correction Entries
+- **Summary:** CORRECTION_APPLIED: 3, HISTORICAL_PYQ_PRESERVED: 2, FORMAL_EXAM_RESERVED: 22, CORRECTION_PENDING: 1 (Total: **28 / 28 accounted**).
+
+| # | UID | Classification | Original Answer | Corrected / Verified Answer | Staging Location |
+|---:|---|---|---|---|---|
+| 1 | syllabusMCQs::jHXu6wEYbcE0U45licTr::6 | CORRECTION_APPLIED | 14 days | 15 days | syllabusMCQs/jHXu6wEYbcE0U45licTr |
+| 2 | questionBank::BuS1xPkkftMLEUArY1Vt::41 | HISTORICAL_PYQ_PRESERVED | Ludwig Goransson | Hildur Guðnadóttir | questionBank/BuS1xPkkftMLEUArY1Vt |
+| 3 | questionBank::Rnn3rUQGrkLGpOhLXByU::0 | HISTORICAL_PYQ_PRESERVED | Sent to addressee | Returned to sender at once | questionBank/Rnn3rUQGrkLGpOhLXByU |
+| 4 | liveTestBank::0v0ilA8BL8ZrYmn7lHcy::40 | FORMAL_EXAM_RESERVED | ₹5,00,000 | ₹1,00,000 | liveTestBank/0v0ilA8BL8ZrYmn7lHcy |
+| 5 | liveTestBank::9Q8TfNqgbsNejaAdHZPa::131 | FORMAL_EXAM_RESERVED | Section 4 of the Indian Post | Section 4 of the Indian Post | liveTestBank/9Q8TfNqgbsNejaAdHZPa |
+| 6 | liveTestBank::CW49ug5G1JElsPfIJBYr::13 | FORMAL_EXAM_RESERVED | The Indian Post Office Act,  | The Indian Post Office Act,  | liveTestBank/CW49ug5G1JElsPfIJBYr |
+| 7 | liveTestBank::HirsGq4S1ohyWxDUr1H9::11 | FORMAL_EXAM_RESERVED | Rs.4.5 lakh | Rs.9 lakh | liveTestBank/HirsGq4S1ohyWxDUr1H9 |
+| 8 | liveTestBank::HirsGq4S1ohyWxDUr1H9::17 | FORMAL_EXAM_RESERVED | Rs.15 lakh | Rs.15 lakh | liveTestBank/HirsGq4S1ohyWxDUr1H9 |
+| 9 | liveTestBank::NE02TI4CVBFOFCUPoRlv::26 | FORMAL_EXAM_RESERVED | Loss of ₹64 | Loss of ₹80 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 10 | liveTestBank::NE02TI4CVBFOFCUPoRlv::27 | FORMAL_EXAM_RESERVED | ₹67.50 | ₹65.63 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 11 | liveTestBank::NE02TI4CVBFOFCUPoRlv::29 | FORMAL_EXAM_RESERVED | ₹1,200 | ₹800 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 12 | liveTestBank::NE02TI4CVBFOFCUPoRlv::34 | FORMAL_EXAM_RESERVED | ₹400 | ₹400 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 13 | liveTestBank::NE02TI4CVBFOFCUPoRlv::39 | FORMAL_EXAM_RESERVED | 10% | 10% | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 14 | liveTestBank::NE02TI4CVBFOFCUPoRlv::47 | FORMAL_EXAM_RESERVED | 47 | 47 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 15 | liveTestBank::NE02TI4CVBFOFCUPoRlv::53 | FORMAL_EXAM_RESERVED | 10 | 10 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 16 | liveTestBank::U0AjE7eoBeRiMpcvafVl::22 | FORMAL_EXAM_RESERVED | Acknowledgement slips for fu | Introduction of a Common App | liveTestBank/U0AjE7eoBeRiMpcvafVl |
+| 17 | liveTestBank::XTXLHBc2hfarN2o5nmNJ::0 | FORMAL_EXAM_RESERVED | A | A | liveTestBank/XTXLHBc2hfarN2o5nmNJ |
+| 18 | topicMCQs::CgPmdiRMb1rK6mLMidSc::42 | CORRECTION_APPLIED | Five | Three | syllabusMCQs/mapped-IP-P1-S1-T2 |
+| 19 | liveTestBank::2BTOkkM3lnR7qGIl85FG::53 | FORMAL_EXAM_RESERVED | No maximum limit | No maximum limit | liveTestBank/2BTOkkM3lnR7qGIl85FG |
+| 20 | liveTestBank::4VvteSKL6XRFBAoLuiWh::5 | FORMAL_EXAM_RESERVED | Rs. 9 Lakh | Rs. 9 Lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 21 | liveTestBank::4VvteSKL6XRFBAoLuiWh::7 | FORMAL_EXAM_RESERVED | Rs. 30 Lakh | Rs. 30 Lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 22 | liveTestBank::4VvteSKL6XRFBAoLuiWh::13 | FORMAL_EXAM_RESERVED | Rs. 9 lakh | Rs. 9 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 23 | liveTestBank::4VvteSKL6XRFBAoLuiWh::15 | FORMAL_EXAM_RESERVED | Rs. 30 lakh | Rs. 30 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 24 | liveTestBank::4VvteSKL6XRFBAoLuiWh::44 | FORMAL_EXAM_RESERVED | Rs. 9 lakh | Rs. 9 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 25 | liveTestBank::4VvteSKL6XRFBAoLuiWh::94 | FORMAL_EXAM_RESERVED | Electronic System | Electronic System | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 26 | topicMCQs::zcVVMqc35qGNnIP8fD7g::9 | CORRECTION_PENDING | The top-right grid | The top-right grid | syllabusMCQs/mapped-IP-P1-S7-T1 |
+| 27 | liveTestBank::4LJKpWUerDevrNijIeEe::149 | FORMAL_EXAM_RESERVED | 5 hours 30 minutes | 5 hours 30 minutes | liveTestBank/4LJKpWUerDevrNijIeEe |
+| 28 | topicMCQs::J1B4pEdegjgeG4294Wu7::54 | CORRECTION_APPLIED | ₹1,00,000 | 50% of that amount | topicMCQs/J1B4pEdegjgeG4294Wu7 |
+
+## 4. Exact Deduplicated Student-Accessible Inventory & 12 IP Content Gaps
+- **Unique Open-Practice Syllabus MCQs (syllabusMCQs):** **3,027** (5,294 unique across syllabusMCQs + 	opicMCQs + questionBank)
+- **Formal Exam Reserved (liveTestBank):** **111** docs seeded in njalkaran-staging/liveTestBank (**5,805** unique live-only questions; excluded from open topic practice)
+- **Newly Generated MODEL_QUESTIONs:** **146** accessible in syllabusMCQs (3 deterministic arithmetic + 143 postal/GA) + **1,302** remaining in mcqAuditGenerated (DRAFT) + **2** quarantined
+- **Reasoning V2:** **1,000** trilingual questions (ACCESSIBLE_REASONING)
+- **Descriptive Assessments (IP Paper-III):** **3** interactive exercise prompts + model answers (ACCESSIBLE_DESCRIPTIVE)
+- **Unicode Defects in Staging syllabusMCQs:** **0**
+
+### Remaining 12 IP LDCE Genuine Content Gaps (Suggested Quantities & Priority)
+| Topic | Official Ref | Reason | Suggested Qty | Priority |
+|---|---|---|---:|---|
+| POLI Rules 2011 (SANKALAN) | IP Paper-I | Title keyword mismatch vs PLI pool | 25 | High |
+| Product Consolidation Guidelines | IP Paper-I | Directorate orders not in MCQs | 15 | Medium |
+| DoP Annual Reports & Book of Info | IP Paper-I | Annual stats not in MCQs | 15 | Medium |
+| Preservation & Disposal of Records | IP Paper-I | Postal Manual Vol VI/VIII rules | 15 | Medium |
+| CCS (Temporary Service) Rules, 1965 | IP Paper-I | Specialized rule set missing | 20 | Medium |
+| Revenue Recovery Act, 1890 | IP Paper-II | Rare statutory act missing | 10 | Low |
+| FR & SR (beyond FR 53) | IP Paper-II | Pay fixation/TA needs expansion | 25 | High |
+| Casual Labourers Brochure | IP Paper-II | DoPT instructions missing | 10 | Low |
+| Service Discharge Benefit Scheme 2010 | IP Paper-II | GDS SDBS rules missing | 15 | Medium |
+| Welfare Measures (DoP & GDS) | IP Paper-II | Departmental welfare schemes | 15 | Low |
+| P&T FHB Vol I & Postal FHB Vol II | IP Paper-II | Financial Handbook rules missing | 25 | High |
+| English Language (IP Paper-II) | IP Paper-II | Grammar/comprehension MCQs | 20 | Medium |

@@ -83,7 +83,8 @@ export function TopicHubModal({
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedSubTopic, setSelectedSubTopic] = useState<string | null>(initialSubTopic || null);
-  const [expandedPanel, setExpandedPanel] = useState<'notes' | 'practice' | 'videos' | null>(null);
+  const [expandedPanel, setExpandedPanel] = useState<'notes' | 'practice' | 'videos' | 'descriptive' | null>(null);
+  const [showDescriptiveModel, setShowDescriptiveModel] = useState(false);
   const [quizQuestionCount, setQuizQuestionCount] = useState<number>(20);
   const [attendedMCQsCount, setAttendedMCQsCount] = useState<number | null>(null);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -291,6 +292,31 @@ export function TopicHubModal({
   const tnLower = topicName?.trim().toLowerCase() || '';
   const isReasoningTopic = tnLower.includes('reasoning and analytical ability');
   const isDescriptiveTopic = /noting in approx|drafting in approx|draft major penalty charge sheet/.test(tnLower);
+  const descriptiveExercise = useMemo(() => {
+    if (!isDescriptiveTopic) return null;
+    if (tnLower.includes('noting')) {
+      return {
+        title: 'Official Noting Exercise (~200 words | 15 Marks)',
+        prompt: 'A Branch Postmaster (BPM) has reported shortage of ₹18,500 during surprise verification by the Inspector Posts. Prepare a concise office note for the Superintendent of Post Offices recommending immediate put-off duty and preliminary inquiry.',
+        modelAnswer:
+          'PUC: Inspection Report dated 15.12.2026 from IP (Sub-Division) regarding cash shortage of ₹18,500 at ABC Branch Post Office.\n\n2. During surprise verification on 15.12.2026, the physical cash balance was ₹2,100 against the BO Account balance of ₹20,600, leaving an unexplained shortage of ₹18,500. The BPM admitted the shortage in writing.\n\n3. Under Rule 12 of the GDS (Conduct & Engagement) Rules, 2020, retention of the BPM on duty is prejudicial to public interest and fair inquiry. Immediate put-off duty is warranted alongside recovery action under PAD Act/departmental rules and lodging of police FIR if full amount is not credited.\n\n4. Submitted for approval of: (a) ratifying put-off duty order under Rule 12, (b) ordering detailed past-work verification of POSB/eMO for the past 12 months, and (c) initiating Rule 10 major penalty disciplinary proceedings.',
+      };
+    }
+    if (tnLower.includes('drafting')) {
+      return {
+        title: 'Official Drafting Exercise (~200 words | 15 Marks)',
+        prompt: 'Draft a formal Memorandum to a Postal Assistant calling for explanation within 7 days for habitual late attendance and pending public grievance disposal.',
+        modelAnswer:
+          'DEPARTMENT OF POSTS, INDIA\nOffice of the Superintendent of Post Offices, XYZ Division\nMemo No. B2/Disc/2026 dated 22.12.2026\n\nMEMORANDUM\n\nIt has been reported by the Postmaster, XYZ HO that Shri/Smt. [Name], Postal Assistant, attended office after 10:30 hrs on six occasions during November 2026 without prior permission and kept 14 public grievance cases pending beyond the prescribed 7-day disposal norm.\n\n2. Habitual late attendance and dereliction of duty violate Rule 3(1)(ii) and 3(1)(iii) of the CCS (Conduct) Rules, 1964.\n\n3. Shri/Smt. [Name] is hereby directed to submit a written explanation within 7 days of receipt of this Memorandum showing cause why disciplinary action should not be initiated, failing which action will be taken ex parte.\n\n[Signature]\nSuperintendent of Post Offices\nXYZ Division',
+      };
+    }
+    return {
+      title: 'Draft Major Penalty Charge Sheet (Rule 14 CCS CCA | 20 Marks)',
+      prompt: 'Prepare the structure and operative Articles of Charge (Annexure I–IV) for a Rule 14 Major Penalty Charge Sheet against an official who misappropriated ₹25,000 from an RD account.',
+      modelAnswer:
+        'MEMORANDUM (Rule 14 of CCS (CCA) Rules, 1965)\n- Standard 4-paragraph Memorandum giving 10/15 days for written statement of defence.\n- Annexure I (Articles of Charge): Article I — Accepted ₹25,000 from depositor of RD A/c No. XXXXX on [Date], made passbook entry, failed to account into Finacle CBS/SO Daily Account, thereby contravening Rule 3(1)(i), (ii), (iii) of CCS (Conduct) Rules, 1964.\n- Annexure II (Statement of Imputations of Misconduct): Chronological narrative of receipt, non-credit, depositor complaint, and verification.\n- Annexure III (List of Documents): RD Passbook, Receipt Book, Finacle Ledger, SO Daily Account, Written Statement.\n- Annexure IV (List of Witnesses): Depositor, Counter Supervisor, Inspector Posts (Investigating Officer).',
+    };
+  }, [isDescriptiveTopic, tnLower]);
   const effectiveAvailableMCQs = isReasoningTopic ? 1000 : totalAvailableMCQs;
   const hasAnyResource = materials.length > 0 || effectiveAvailableMCQs > 0 || matchedVideos.length > 0 || isDescriptiveTopic;
 
@@ -541,7 +567,10 @@ export function TopicHubModal({
                     router.push('/dashboard/reasoning-test');
                     return;
                   }
-                  if (isDescriptiveTopic) return;
+                  if (isDescriptiveTopic) {
+                    setExpandedPanel(expandedPanel === 'descriptive' ? null : 'descriptive');
+                    return;
+                  }
                   setExpandedPanel(expandedPanel === 'practice' ? null : 'practice');
                 }}
                 className={cn(
@@ -579,6 +608,27 @@ export function TopicHubModal({
                   />
                 )}
               </button>
+
+              {expandedPanel === 'descriptive' && descriptiveExercise && (
+                <div className="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3 bg-[#F8FAFC]">
+                  <p className="text-xs font-bold text-[#0F172A]">{descriptiveExercise.title}</p>
+                  <p className="text-xs text-slate-700 leading-relaxed">{descriptiveExercise.prompt}</p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowDescriptiveModel((v) => !v)}
+                    className="w-full min-h-[40px] text-xs font-semibold"
+                  >
+                    {showDescriptiveModel ? 'Hide Model Answer' : 'View Model Answer & Format'}
+                  </Button>
+                  {showDescriptiveModel && (
+                    <pre className="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap font-sans leading-relaxed">
+                      {descriptiveExercise.modelAnswer}
+                    </pre>
+                  )}
+                </div>
+              )}
 
               {expandedPanel === 'practice' && totalAvailableMCQs > 0 && (
                 <div className="px-4 pb-4 pt-3 border-t border-slate-100 space-y-3 bg-[#F8FAFC]">

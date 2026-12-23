@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00013-cqb`, `web:v13`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00016-2b6`, `web:v16`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -35,7 +35,13 @@
 
 ## 6. Student Functional Verification (`360 × 800` Mobile & `1366 × 768` Desktop)
 - **All 12 Student Checks (`26-final-admin-student-readiness-qa.mjs`):** **12 / 12 PASS (`0px` overflow, `0` page errors)** across Dashboard, Video Classes, Study Materials, Topic-Wise Practice, Syllabus-Wise Tests, Daily Practice, Live Tests, Reasoning V2 Studio, Bookmarks, Incorrect-Answer Review (`/dashboard/mistakes`), Progress Tracking (`/dashboard/performance`), and Desktop 1366px Trilingual Practice.
-- **Trilingual Practice & Formal Exam (`24-verify-deployed-staging-v13.mjs`):** **6 / 6 PASS** — localised controls, expanded explanations, pre-submission answer secrecy, timer & selected-answer preservation, and honest English fallback indicators.
+- **All 4-Exam E2E Student Verification (`web:v16`, `31-e2e-all-4-exams.mjs` + `32-e2e-ip-only.mjs`):** **5 / 5 PASS (`0px` overflow, `0` page errors)**:
+  - **MTS** (`PO Guide Part I` → `Organization of the Department` → Practice MCQs `/quiz/5ZJheen8MabXlciNram6`)
+  - **POSTMAN** (`Paper-II Vol VII` → `Mail Abstract` → Practice MCQs `/quiz/G28UkKpAmjdwGpk15zhU`)
+  - **PA** (`Reasoning and Analytical Ability` → `/dashboard/reasoning-test`, `1,000` Qs)
+  - **IP** (`The Post Office Act, 2023` → Practice MCQs `/quiz/ffNGPhzYqEQ647dAIEgO`)
+  - **IP Descriptive** (`Noting in approx. 200 words` → Interactive Exercise + Model Answer verified)
+- **28 Corrections & Unique Canonical Staging Inventory:** Reconciled all **28 / 28** entries (`3` `CORRECTION_APPLIED`, `2` `HISTORICAL_PYQ_PRESERVED`, `22` `FORMAL_EXAM_RESERVED` in `liveTestBank`, `1` `CORRECTION_PENDING`); **`3,027`** unique `syllabusMCQs` (`5,294` open-practice total), **`111`** `liveTestBank` docs (`5,805` unique formal-only), **`146`** new MCQs accessible (`1,302` remaining draft + `2` quarantined), **`0`** Unicode defects in staging `syllabusMCQs`, and **`12`** genuine IP content gaps documented in `SYLLABUS_TOPIC_COVERAGE_MATRIX.md`.
 
 ## 7. Payment, Video Classroom & Release/Rollback Readiness
 - **Video Classroom Readiness:** Cloudflare R2 private bucket (`anjalkaran-videos-staging`), short-lived signed GET/PUT URLs, HTTP Range seeking, atomic two-device enforcement, and subscription entitlement verified (`A-EP001` preserved as `DRAFT`).
