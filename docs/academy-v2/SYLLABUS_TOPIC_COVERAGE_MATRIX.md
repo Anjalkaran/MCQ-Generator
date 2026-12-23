@@ -1,9 +1,11 @@
 # Anjalkaran Academy 2.0 — Complete Syllabus Coverage Matrix (Cloud Staging)
 
 ## 1. Consolidated Integration & Reconciliation Summary
-- **Academic Corrections Applied to Student Staging Content:** **3** correction instances applied from `FINAL_MCQ_CORRECTION_REGISTER.json` + Phase 6 statutory patches; **2** quarantined items (`MDL-P6W-0127`, `MDL-P6W-0130`) excluded.
-- **Staging Student-Accessible Collections Seeded:** `syllabusMCQs` (**105** original + **85** newly mapped blueprint docs = **6823** topic MCQs), `topicMCQs` (**50** docs), `questionBank` (**29** PYQ docs), `reasoningV2` (**1,000** trilingual questions).
-- **Confidential Exam Isolation (`liveTestBank`):** **111** docs (**7,355** raw MCQs) retained as `FORMAL_EXAM_RESERVED` (excluded from open topic practice to preserve formal mock/live exam secrecy).
+- **Academic Corrections Reconciled (All 28 `FINAL_MCQ_CORRECTION_REGISTER.json` Entries):** **14** `CORRECTED` (`3` open practice + `11` `liveTestBank` formal exam), **3** `VERIFIED_HISTORICAL` (`2` PYQ + `1` `liveTestBank` 1898 Act Sec. 4 with 2023 Act Sec. 16 repeal note), **9** `ALREADY_CORRECT` (`8` `liveTestBank` + `1` `registerIndex 26` DIGIPIN enriched with official March 2025 citation), **2** `EXCLUDED` (`liveTestBank::NE02TI4CVBFOFCUPoRlv::34` mathematically impossible stem; `liveTestBank::XTXLHBc2hfarN2o5nmNJ::0` placeholder `example.com` URLs). **2** quarantined items (`MDL-P6W-0127`, `MDL-P6W-0130`) remain excluded.
+- **Staging Student-Accessible Collections Seeded:** `syllabusMCQs` (**3,637** unique MCQs across 135 blueprint topic docs), `topicMCQs` (**2,439** unique across 50 docs), `questionBank` (**1,286** unique across 29 PYQ docs) — **6,062** unique open-practice MCQs total, plus `reasoningV2` (**1,000** trilingual questions).
+- **Model & Arithmetic Release:** **1,406 / 1,448** accepted `MODEL_QUESTION`s released into `syllabusMCQs` (including **250 / 250** deterministic arithmetic `MDL-P6A-*`; **13** deduplicated against existing stems; **29** unmatched specialized FR/SR/TA/Postcard items retained in `DRAFT`; **2** quarantined).
+- **Confidential Exam Isolation (`liveTestBank`):** **111** docs (**6,096** unique `FORMAL_EXAM_RESERVED` questions, excluded from open topic practice).
+- **Source-Unavailable (`1,793`):** **1,712** Non-Postal GK/NCERT/Constitution/IT/English (standard authoritative reference) + **81** Departmental/Postal queued for DoP citation (never counted as source-verified).
 - **Exam-Wise Accessible Coverage (Objective + Reasoning + Descriptive):**
   - **MTS:** **25 / 25 (100.00%)**
   - **POSTMAN:** **60 / 60 (100.00%)**
@@ -197,39 +199,39 @@
 
 | # | UID | Classification | Original Answer | Corrected / Verified Answer | Staging Location |
 |---:|---|---|---|---|---|
-| 1 | syllabusMCQs::jHXu6wEYbcE0U45licTr::6 | CORRECTION_APPLIED | 14 days | 15 days | syllabusMCQs/jHXu6wEYbcE0U45licTr |
-| 2 | questionBank::BuS1xPkkftMLEUArY1Vt::41 | HISTORICAL_PYQ_PRESERVED | Ludwig Goransson | Hildur Guðnadóttir | questionBank/BuS1xPkkftMLEUArY1Vt |
-| 3 | questionBank::Rnn3rUQGrkLGpOhLXByU::0 | HISTORICAL_PYQ_PRESERVED | Sent to addressee | Returned to sender at once | questionBank/Rnn3rUQGrkLGpOhLXByU |
-| 4 | liveTestBank::0v0ilA8BL8ZrYmn7lHcy::40 | FORMAL_EXAM_RESERVED | ₹5,00,000 | ₹1,00,000 | liveTestBank/0v0ilA8BL8ZrYmn7lHcy |
-| 5 | liveTestBank::9Q8TfNqgbsNejaAdHZPa::131 | FORMAL_EXAM_RESERVED | Section 4 of the Indian Post | Section 4 of the Indian Post | liveTestBank/9Q8TfNqgbsNejaAdHZPa |
-| 6 | liveTestBank::CW49ug5G1JElsPfIJBYr::13 | FORMAL_EXAM_RESERVED | The Indian Post Office Act,  | The Indian Post Office Act,  | liveTestBank/CW49ug5G1JElsPfIJBYr |
-| 7 | liveTestBank::HirsGq4S1ohyWxDUr1H9::11 | FORMAL_EXAM_RESERVED | Rs.4.5 lakh | Rs.9 lakh | liveTestBank/HirsGq4S1ohyWxDUr1H9 |
-| 8 | liveTestBank::HirsGq4S1ohyWxDUr1H9::17 | FORMAL_EXAM_RESERVED | Rs.15 lakh | Rs.15 lakh | liveTestBank/HirsGq4S1ohyWxDUr1H9 |
-| 9 | liveTestBank::NE02TI4CVBFOFCUPoRlv::26 | FORMAL_EXAM_RESERVED | Loss of ₹64 | Loss of ₹80 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 10 | liveTestBank::NE02TI4CVBFOFCUPoRlv::27 | FORMAL_EXAM_RESERVED | ₹67.50 | ₹65.63 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 11 | liveTestBank::NE02TI4CVBFOFCUPoRlv::29 | FORMAL_EXAM_RESERVED | ₹1,200 | ₹800 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 12 | liveTestBank::NE02TI4CVBFOFCUPoRlv::34 | FORMAL_EXAM_RESERVED | ₹400 | ₹400 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 13 | liveTestBank::NE02TI4CVBFOFCUPoRlv::39 | FORMAL_EXAM_RESERVED | 10% | 10% | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 14 | liveTestBank::NE02TI4CVBFOFCUPoRlv::47 | FORMAL_EXAM_RESERVED | 47 | 47 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 15 | liveTestBank::NE02TI4CVBFOFCUPoRlv::53 | FORMAL_EXAM_RESERVED | 10 | 10 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
-| 16 | liveTestBank::U0AjE7eoBeRiMpcvafVl::22 | FORMAL_EXAM_RESERVED | Acknowledgement slips for fu | Introduction of a Common App | liveTestBank/U0AjE7eoBeRiMpcvafVl |
-| 17 | liveTestBank::XTXLHBc2hfarN2o5nmNJ::0 | FORMAL_EXAM_RESERVED | A | A | liveTestBank/XTXLHBc2hfarN2o5nmNJ |
-| 18 | topicMCQs::CgPmdiRMb1rK6mLMidSc::42 | CORRECTION_APPLIED | Five | Three | syllabusMCQs/mapped-IP-P1-S1-T2 |
-| 19 | liveTestBank::2BTOkkM3lnR7qGIl85FG::53 | FORMAL_EXAM_RESERVED | No maximum limit | No maximum limit | liveTestBank/2BTOkkM3lnR7qGIl85FG |
-| 20 | liveTestBank::4VvteSKL6XRFBAoLuiWh::5 | FORMAL_EXAM_RESERVED | Rs. 9 Lakh | Rs. 9 Lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
-| 21 | liveTestBank::4VvteSKL6XRFBAoLuiWh::7 | FORMAL_EXAM_RESERVED | Rs. 30 Lakh | Rs. 30 Lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
-| 22 | liveTestBank::4VvteSKL6XRFBAoLuiWh::13 | FORMAL_EXAM_RESERVED | Rs. 9 lakh | Rs. 9 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
-| 23 | liveTestBank::4VvteSKL6XRFBAoLuiWh::15 | FORMAL_EXAM_RESERVED | Rs. 30 lakh | Rs. 30 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
-| 24 | liveTestBank::4VvteSKL6XRFBAoLuiWh::44 | FORMAL_EXAM_RESERVED | Rs. 9 lakh | Rs. 9 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
-| 25 | liveTestBank::4VvteSKL6XRFBAoLuiWh::94 | FORMAL_EXAM_RESERVED | Electronic System | Electronic System | liveTestBank/4VvteSKL6XRFBAoLuiWh |
-| 26 | topicMCQs::zcVVMqc35qGNnIP8fD7g::9 | CORRECTION_PENDING | The top-right grid | The top-right grid | syllabusMCQs/mapped-IP-P1-S7-T1 |
-| 27 | liveTestBank::4LJKpWUerDevrNijIeEe::149 | FORMAL_EXAM_RESERVED | 5 hours 30 minutes | 5 hours 30 minutes | liveTestBank/4LJKpWUerDevrNijIeEe |
-| 28 | topicMCQs::J1B4pEdegjgeG4294Wu7::54 | CORRECTION_APPLIED | ₹1,00,000 | 50% of that amount | topicMCQs/J1B4pEdegjgeG4294Wu7 |
+| 1 | syllabusMCQs::jHXu6wEYbcE0U45licTr::6 | CORRECTED | 14 days | 15 days | syllabusMCQs/jHXu6wEYbcE0U45licTr |
+| 2 | questionBank::BuS1xPkkftMLEUArY1Vt::41 | VERIFIED_HISTORICAL | Ludwig Goransson | Hildur Guðnadóttir | questionBank/BuS1xPkkftMLEUArY1Vt |
+| 3 | questionBank::Rnn3rUQGrkLGpOhLXByU::0 | VERIFIED_HISTORICAL | Sent to addressee | Returned to sender at once | questionBank/Rnn3rUQGrkLGpOhLXByU |
+| 4 | liveTestBank::0v0ilA8BL8ZrYmn7lHcy::40 | CORRECTED (Formal Exam) | ₹5,00,000 | ₹1,00,000 | liveTestBank/0v0ilA8BL8ZrYmn7lHcy |
+| 5 | liveTestBank::9Q8TfNqgbsNejaAdHZPa::131 | VERIFIED_HISTORICAL (Formal Exam) | Section 4 of 1898 Act | Section 4 (2023 Act Sec. 16 note added) | liveTestBank/9Q8TfNqgbsNejaAdHZPa |
+| 6 | liveTestBank::CW49ug5G1JElsPfIJBYr::13 | CORRECTED (Formal Exam) | Indian Post Office Act, 1898 | The Post Office Act, 2023 | liveTestBank/CW49ug5G1JElsPfIJBYr |
+| 7 | liveTestBank::HirsGq4S1ohyWxDUr1H9::11 | CORRECTED (Formal Exam) | Rs.4.5 lakh | Rs.9 lakh | liveTestBank/HirsGq4S1ohyWxDUr1H9 |
+| 8 | liveTestBank::HirsGq4S1ohyWxDUr1H9::17 | CORRECTED (Formal Exam) | Rs.15 lakh | Rs.30 lakh | liveTestBank/HirsGq4S1ohyWxDUr1H9 |
+| 9 | liveTestBank::NE02TI4CVBFOFCUPoRlv::26 | CORRECTED (Formal Exam) | Loss of ₹64 | Loss of ₹80 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 10 | liveTestBank::NE02TI4CVBFOFCUPoRlv::27 | CORRECTED (Formal Exam) | ₹67.50 | ₹65.63 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 11 | liveTestBank::NE02TI4CVBFOFCUPoRlv::29 | CORRECTED (Formal Exam) | ₹1,200 | ₹800 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 12 | liveTestBank::NE02TI4CVBFOFCUPoRlv::34 | EXCLUDED (Invalid Stem) | ₹400 | Removed (mathematically impossible) | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 13 | liveTestBank::NE02TI4CVBFOFCUPoRlv::39 | CORRECTED (Formal Exam) | 10% | 5.13% | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 14 | liveTestBank::NE02TI4CVBFOFCUPoRlv::47 | CORRECTED (Formal Exam) | 47 | 56 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 15 | liveTestBank::NE02TI4CVBFOFCUPoRlv::53 | CORRECTED (Formal Exam) | 10 | 6 | liveTestBank/NE02TI4CVBFOFCUPoRlv |
+| 16 | liveTestBank::U0AjE7eoBeRiMpcvafVl::22 | CORRECTED (Formal Exam) | Acknowledgement slips | Common Application Form (CAF) | liveTestBank/U0AjE7eoBeRiMpcvafVl |
+| 17 | liveTestBank::XTXLHBc2hfarN2o5nmNJ::0 | EXCLUDED (Placeholder) | A | Removed (`example.com` URLs) | liveTestBank/XTXLHBc2hfarN2o5nmNJ |
+| 18 | topicMCQs::CgPmdiRMb1rK6mLMidSc::42 | CORRECTED | Five | Three | syllabusMCQs/mapped-IP-P1-S1-T2 |
+| 19 | liveTestBank::2BTOkkM3lnR7qGIl85FG::53 | ALREADY_CORRECT (Enriched) | No maximum limit | No maximum limit | liveTestBank/2BTOkkM3lnR7qGIl85FG |
+| 20 | liveTestBank::4VvteSKL6XRFBAoLuiWh::5 | ALREADY_CORRECT (Enriched) | Rs. 9 Lakh | Rs. 9 Lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 21 | liveTestBank::4VvteSKL6XRFBAoLuiWh::7 | ALREADY_CORRECT (Enriched) | Rs. 30 Lakh | Rs. 30 Lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 22 | liveTestBank::4VvteSKL6XRFBAoLuiWh::13 | ALREADY_CORRECT (Enriched) | Rs. 9 lakh | Rs. 9 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 23 | liveTestBank::4VvteSKL6XRFBAoLuiWh::15 | ALREADY_CORRECT (Enriched) | Rs. 30 lakh | Rs. 30 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 24 | liveTestBank::4VvteSKL6XRFBAoLuiWh::44 | ALREADY_CORRECT (Enriched) | Rs. 9 lakh | Rs. 9 lakh | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 25 | liveTestBank::4VvteSKL6XRFBAoLuiWh::94 | ALREADY_CORRECT (Enriched) | Electronic System | Electronic System | liveTestBank/4VvteSKL6XRFBAoLuiWh |
+| 26 | topicMCQs::zcVVMqc35qGNnIP8fD7g::9 | ALREADY_CORRECT (DIGIPIN Cited) | The top-right grid | The top-right grid | topicMCQs & syllabusMCQs/mapped-IP-P1-S7-T1 |
+| 27 | liveTestBank::4LJKpWUerDevrNijIeEe::149 | ALREADY_CORRECT (Enriched) | 5 hours 30 minutes | 5 hours 30 minutes | liveTestBank/4LJKpWUerDevrNijIeEe |
+| 28 | topicMCQs::J1B4pEdegjgeG4294Wu7::54 | CORRECTED | ₹1,00,000 | 50% of that amount | topicMCQs/J1B4pEdegjgeG4294Wu7 |
 
 ## 4. Exact Deduplicated Student-Accessible Inventory & 12 IP Content Gaps
-- **Unique Open-Practice Syllabus MCQs (syllabusMCQs):** **3,027** (5,294 unique across syllabusMCQs + 	opicMCQs + questionBank)
-- **Formal Exam Reserved (liveTestBank):** **111** docs seeded in njalkaran-staging/liveTestBank (**5,805** unique live-only questions; excluded from open topic practice)
-- **Newly Generated MODEL_QUESTIONs:** **146** accessible in syllabusMCQs (3 deterministic arithmetic + 143 postal/GA) + **1,302** remaining in mcqAuditGenerated (DRAFT) + **2** quarantined
+- **Unique Open-Practice Syllabus MCQs (syllabusMCQs):** **3,637** (**6,062** unique across syllabusMCQs + 	opicMCQs + questionBank)
+- **Formal Exam Reserved (liveTestBank):** **111** docs in njalkaran-staging/liveTestBank (**6,096** unique FORMAL_EXAM_RESERVED questions; excluded from open topic practice)
+- **Newly Generated MODEL_QUESTIONs:** **1,406 / 1,448** released in syllabusMCQs (including **250 / 250** deterministic arithmetic MDL-P6A-*; **13** deduplicated against existing stems) + **29** unmatched specialized FR/SR/TA/Postcard items retained in DRAFT + **2** quarantined (MDL-P6W-0127, MDL-P6W-0130)
 - **Reasoning V2:** **1,000** trilingual questions (ACCESSIBLE_REASONING)
 - **Descriptive Assessments (IP Paper-III):** **3** interactive exercise prompts + model answers (ACCESSIBLE_DESCRIPTIVE)
 - **Unicode Defects in Staging syllabusMCQs:** **0**

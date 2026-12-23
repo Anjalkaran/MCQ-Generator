@@ -35,7 +35,9 @@ export function middleware(request: NextRequest) {
         request.nextUrl.pathname === '/api/study-material/upload-url' ||
         request.nextUrl.pathname === '/api/study-material/access-url' ||
         request.nextUrl.pathname === '/api/study-material/upload' ||
-        request.nextUrl.pathname === '/api/reasoning/exam-score')) ||
+        request.nextUrl.pathname === '/api/reasoning/exam-score' ||
+        request.nextUrl.pathname === '/api/exam/start' ||
+        request.nextUrl.pathname === '/api/exam/submit')) ||
       (request.method === 'GET' && request.nextUrl.pathname === '/api/reasoning/exam-paper'))
   ) {
     const res = NextResponse.next();

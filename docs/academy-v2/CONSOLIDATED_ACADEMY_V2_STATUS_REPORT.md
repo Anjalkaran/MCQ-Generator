@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00016-2b6`, `web:v16`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00017-647`, `web:v17`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -41,7 +41,8 @@
   - **PA** (`Reasoning and Analytical Ability` → `/dashboard/reasoning-test`, `1,000` Qs)
   - **IP** (`The Post Office Act, 2023` → Practice MCQs `/quiz/ffNGPhzYqEQ647dAIEgO`)
   - **IP Descriptive** (`Noting in approx. 200 words` → Interactive Exercise + Model Answer verified)
-- **28 Corrections & Unique Canonical Staging Inventory:** Reconciled all **28 / 28** entries (`3` `CORRECTION_APPLIED`, `2` `HISTORICAL_PYQ_PRESERVED`, `22` `FORMAL_EXAM_RESERVED` in `liveTestBank`, `1` `CORRECTION_PENDING`); **`3,027`** unique `syllabusMCQs` (`5,294` open-practice total), **`111`** `liveTestBank` docs (`5,805` unique formal-only), **`146`** new MCQs accessible (`1,302` remaining draft + `2` quarantined), **`0`** Unicode defects in staging `syllabusMCQs`, and **`12`** genuine IP content gaps documented in `SYLLABUS_TOPIC_COVERAGE_MATRIX.md`.
+- **28 Corrections & Unique Canonical Staging Inventory:** Reconciled all **28 / 28** entries (`14` `CORRECTED`, `3` `VERIFIED_HISTORICAL`, `9` `ALREADY_CORRECT` incl. `registerIndex 26` DIGIPIN cited to March 2025 DoP Technical Doc, `2` `EXCLUDED`); **`3,637`** unique `syllabusMCQs` (`6,062` open-practice total), **`111`** `liveTestBank` docs (`6,096` unique `FORMAL_EXAM_RESERVED`), **`1,406 / 1,448`** accepted `MODEL_QUESTION`s released (including **`250 / 250`** deterministic arithmetic `MDL-P6A-*`; `13` deduplicated; `29` unmatched specialized items retained in `DRAFT`; `2` quarantined), **`0`** Unicode defects in staging `syllabusMCQs`, and **`12`** genuine IP content gaps documented in `SYLLABUS_TOPIC_COVERAGE_MATRIX.md`.
+- **Live Formal Examination Verification (`web:v17`, `35-verify-formal-exam-staging.mjs`):** **8 / 8 PASS** across `/api/reasoning/exam-paper` + `/api/reasoning/exam-score` and `/api/exam/start` + `/api/exam/submit` (including `src/middleware.ts` staging Bearer-auth allowlist fix), verifying `401` unauthenticated rejection, zero pre-submission answer leakage, server-side scoring with corrected `liveTestBank` answer keys (`₹1,00,000`, `Rs.9 lakh`), and `409` duplicate submission protection.
 
 ## 7. Payment, Video Classroom & Release/Rollback Readiness
 - **Video Classroom Readiness:** Cloudflare R2 private bucket (`anjalkaran-videos-staging`), short-lived signed GET/PUT URLs, HTTP Range seeking, atomic two-device enforcement, and subscription entitlement verified (`A-EP001` preserved as `DRAFT`).
