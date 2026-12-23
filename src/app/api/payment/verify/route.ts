@@ -3,7 +3,9 @@ import crypto from 'crypto';
 import { getFirebaseDb } from '@/lib/firebase-admin';
 import { RAZORPAY_KEY_SECRET } from '@/lib/constants';
 import { razorpayInstance } from '@/lib/razorpay';
-import { getPlanById, calculatePlanExpiry } from '@/lib/subscriptions/plans';
+import { getPlanById } from '@/lib/subscriptions/plans';
+import { getCoursePackageById } from '@/lib/subscriptions/course-catalog';
+import { activatePackageEntitlements } from '@/lib/subscriptions/activation';
 
 export const runtime = 'nodejs';
 
@@ -67,11 +69,22 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const plan = getPlanById(planType);
-    if (!plan || plan.priceInr <= 0) {
-      return NextResponse.json({ code: 'INVALID_PLAN', error: 'Invalid subscription plan.' }, { status: 400 });
+    const catalogPkg = getCoursePackageById(planType);
+    const legacyPlan = catalogPkg ? undefined : getPlanById(planType);
+    const orderSnap = await db.collection('paymentOrders').doc(razorpay_order_id).get();
+    const snapshot = orderSnap.exists ? (orderSnap.data() as Record<string, any>) : null;
+
+    const expectedAmountInPaise = snapshot?.amountInPaise
+      ? Number(snapshot.amountInPaise)
+      : catalogPkg
+      ? catalogPkg.priceInPaise
+      : legacyPlan && legacyPlan.priceInr > 0
+      ? Math.round(legacyPlan.priceInr * 100)
+      : 0;
+
+    if (!expectedAmountInPaise) {
+      return NextResponse.json({ code: 'INVALID_PLAN', error: 'Invalid subscription package.' }, { status: 400 });
     }
-    const expectedAmountInPaise = Math.round(plan.priceInr * 100);
 
     // Server-side authoritative Razorpay Order + Payment verification (amount, currency, status, ownership)
     const [orderDetails, paymentDetails] = await Promise.all([
@@ -94,8 +107,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const orderPlanType = String((orderDetails as any)?.notes?.planType || '');
-    if (orderPlanType && orderPlanType !== plan.id) {
+    const orderPlanType = String((orderDetails as any)?.notes?.planType || (orderDetails as any)?.notes?.packageId || '');
+    if (orderPlanType && orderPlanType !== planType) {
       return NextResponse.json(
         { code: 'PLAN_MISMATCH', error: 'Order plan does not match requested plan.' },
         { status: 400 }
@@ -119,60 +132,24 @@ export async function POST(req: NextRequest) {
     const contactStr = paymentDetails.contact ? String(paymentDetails.contact) : undefined;
     const phoneNumber = contactStr ? contactStr.replace(/^\+91/, '') : undefined;
 
-    const proValidUntil = calculatePlanExpiry(plan);
-
-    const userRef = db.collection('users').doc(userId);
-    const userSnap = await userRef.get();
-    const userData = userSnap.data();
-    const userName = userData?.name || 'Student';
-
-    let subscribedCategory = userData?.examCategory || 'MTS';
-    if (planType === 'pa_monthly') subscribedCategory = 'PA';
-    else if (planType === 'postman_monthly') subscribedCategory = 'POSTMAN';
-    else if (planType === 'mts_monthly') subscribedCategory = 'MTS';
-
-    // Preserve totalExamsTaken (do NOT reset student history!)
-    const updateData: Record<string, any> = {
-      isPro: true,
-      proValidUntil,
-      subscribedCategory,
-      planTier: plan?.tier || 'pro',
-      activePlanId: plan?.id || planType,
-      lastPaymentId: razorpay_payment_id,
-    };
-
-    if (phoneNumber && !userData?.phone) {
-      updateData.phone = phoneNumber;
-    }
-
-    await userRef.update(updateData);
-
-    // Record immutable payment ledger entry for receipts, history, and reconciliation
-    await paymentDocRef.set(
-      {
-        paymentId: razorpay_payment_id,
-        orderId: razorpay_order_id,
-        userId,
-        userName,
-        planId: plan?.id || planType,
-        planName: plan?.name || planType,
-        amountInr: (Number(paymentDetails.amount) || 0) / 100,
-        currency: paymentDetails.currency || 'INR',
-        status: 'verified',
-        source: 'checkout_verify',
-        proValidUntil: proValidUntil.toISOString(),
-        verifiedAt: new Date(),
-      },
-      { merge: true }
-    );
-
-    await createNotification(userId, userName, plan?.name || 'Pro');
+    const activation = await activatePackageEntitlements({
+      db,
+      userId,
+      packageId: planType,
+      paymentId: razorpay_payment_id,
+      orderId: razorpay_order_id,
+      amountInPaise: Number(paymentDetails.amount),
+      source: 'razorpay_verify',
+      phoneNumber,
+      snapshot,
+    });
 
     return NextResponse.json({
       status: 'success',
-      message: 'Payment verified and account upgraded.',
-      proValidUntil: proValidUntil.toISOString(),
-      subscribedCategory,
+      message: `Payment verified and ${activation.planName} activated.`,
+      proValidUntil: activation.proValidUntil,
+      includedExams: activation.includedExams,
+      courseType: activation.courseType,
     });
   } catch (error: any) {
     console.error('Error during payment verification:', error);

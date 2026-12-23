@@ -63,59 +63,28 @@ export function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
+import { resolveExamEntitlement, hasAnyActiveMcqAccess } from '@/lib/subscriptions/entitlements';
+
 export function checkIsPro(userData: UserData | null, targetCategory?: string): boolean {
   if (!userData) return false;
-  
+
   const adminEmail = userData.email;
   const isAdmin = adminEmail ? ADMIN_EMAILS.includes(adminEmail) : false;
   if (isAdmin) return true;
 
-  // IP category is free for everyone
   if (targetCategory && targetCategory.toUpperCase() === 'IP') {
     return true;
   }
 
   const catUpper = userData.examCategory?.toUpperCase();
-  const isProfessionalGroup = catUpper === 'GROUP B';
-  
-  if (isProfessionalGroup) {
+  if (catUpper === 'GROUP B') {
     if (targetCategory) {
       return catUpper === targetCategory.toUpperCase();
     }
     return true;
   }
 
-  if (!userData.isPro) {
-    return false;
-  }
-
-  const proValidUntilDate = normalizeDate(userData.proValidUntil);
-  if (proValidUntilDate && proValidUntilDate <= new Date()) {
-    return false;
-  }
-
-  if (targetCategory) {
-    const targetUpper = targetCategory.toUpperCase();
-    if (targetUpper === 'IP' || targetUpper === 'GROUP B') {
-      return catUpper === targetUpper;
-    }
-    const subCat = (userData.subscribedCategory || userData.examCategory || 'MTS').toUpperCase();
-    // Honor advertised existing Pro benefits:
-    // - MTS & Postman Pro grant access to both MTS and Postman
-    // - PA Pro grants access to PA, Postman, and MTS
-    if (subCat === 'PA') {
-      return ['PA', 'POSTMAN', 'MTS'].includes(targetUpper);
-    }
-    if (subCat === 'MTS' || subCat === 'POSTMAN') {
-      return ['MTS', 'POSTMAN'].includes(targetUpper);
-    }
-    if (subCat !== targetUpper) {
-      return false;
-    }
-  }
-
-  // Any paid/pro user has full access to all courses and features (if no targetCategory or matching category)
-  return true;
+  return hasAnyActiveMcqAccess(userData as any, targetCategory);
 }
 
 export function formatReadableDate(date: any): string {
@@ -191,29 +160,28 @@ export function getMembershipSummary(
   }
 
   if (activePro) {
-    const planTier = (userData.planTier || '').toLowerCase();
-    const isPremium = planTier === 'premium';
-    if (isPremium) {
+    const resolved = resolveExamEntitlement(userData as any, targetCategory || userData.subscribedCategory || userData.examCategory || 'MTS');
+    if (resolved.hasVideoAccess) {
       return {
         tier: 'premium',
-        label: 'Premium — Video + Test Series',
-        shortLabel: 'Premium',
+        label: resolved.isLegacy ? 'Premium — Video + Test Series' : `${resolved.examCategory} Complete Course`,
+        shortLabel: resolved.isLegacy ? 'Premium' : 'Complete Course',
         hasTestSeriesAccess: true,
         hasVideoAccess: true,
         isExpired: false,
-        validUntil,
-        validUntilLabel,
+        validUntil: resolved.validUntil || validUntil,
+        validUntilLabel: resolved.validityLabel || validUntilLabel,
       };
     }
     return {
       tier: 'pro',
-      label: 'Pro — Test Series',
-      shortLabel: 'Pro',
+      label: resolved.isLegacy ? 'Pro — Test Series' : `${resolved.examCategory} Test Batch`,
+      shortLabel: resolved.isLegacy ? 'Pro' : 'Test Batch',
       hasTestSeriesAccess: true,
       hasVideoAccess: false,
       isExpired: false,
-      validUntil,
-      validUntilLabel,
+      validUntil: resolved.validUntil || validUntil,
+      validUntilLabel: resolved.validityLabel || validUntilLabel,
     };
   }
 

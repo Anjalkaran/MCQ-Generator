@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
 import { normalizeDate } from '@/lib/utils';
+import { hasExamPremiumPdfAccess, resolveExamEntitlement } from '@/lib/subscriptions/entitlements';
 import { getR2Config, signR2PresignedUrl } from '@/lib/video/r2-client';
 
 export const runtime = 'nodejs';
@@ -52,18 +53,17 @@ export async function POST(req: NextRequest) {
     if (!isAdmin && accessTier !== 'free') {
       const userSnap = await db.collection('users').doc(decoded.uid).get();
       const userData = userSnap.data() || {};
-      const expiry = normalizeDate(userData.proValidUntil);
-      const isExpired = Boolean(expiry && expiry <= new Date());
-      const planTier = String(userData.planTier || (userData.isPro ? 'pro' : 'free')).toLowerCase();
+      const matExam = String(mat.examCategory || userData.examCategory || 'MTS').toUpperCase();
+      const resolved = resolveExamEntitlement(userData, matExam);
 
-      if (isExpired) {
+      if (resolved.status === 'expired') {
         return NextResponse.json({ code: 'SUBSCRIPTION_EXPIRED', error: 'Your subscription has expired. Renew to access this PDF.' }, { status: 403 });
       }
-      if (accessTier === 'premium' && planTier !== 'premium') {
-        return NextResponse.json({ code: 'PREMIUM_REQUIRED', error: 'Premium — Video + Test Series membership is required for this study material.' }, { status: 403 });
+      if (accessTier === 'premium' && !hasExamPremiumPdfAccess(userData, matExam)) {
+        return NextResponse.json({ code: 'COMPLETE_COURSE_REQUIRED', error: `${matExam} Complete Course membership is required for this study material.` }, { status: 403 });
       }
-      if (accessTier === 'pro' && !userData.isPro && planTier !== 'pro' && planTier !== 'premium') {
-        return NextResponse.json({ code: 'PRO_REQUIRED', error: 'Pro or Premium membership is required for this study material.' }, { status: 403 });
+      if (accessTier === 'pro' && !resolved.hasMcqAndTestAccess) {
+        return NextResponse.json({ code: 'PRO_REQUIRED', error: `Active ${matExam} subscription is required for this study material.` }, { status: 403 });
       }
     }
 

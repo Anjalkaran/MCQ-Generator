@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00017-647`, `web:v17`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00018-rqk`, `web:v18`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -48,3 +48,17 @@
 - **Video Classroom Readiness:** Cloudflare R2 private bucket (`anjalkaran-videos-staging`), short-lived signed GET/PUT URLs, HTTP Range seeking, atomic two-device enforcement, and subscription entitlement verified (`A-EP001` preserved as `DRAFT`).
 - **Payment Testing Readiness:** Razorpay test-mode webhook endpoint (`bypassing Basic Auth with mandatory HMAC signature verification`) configured and ready; interactive payment testing remains on hold per owner restriction.
 - **Production Release & Rollback Readiness:** Versioned release promotion & rollback (`rel-v12-staging-demo`: `10/10` promote → select → `10/10` rollback to `DRAFT`) verified; `quizwiz-be479` & `master` remain 100% isolated and untouched pending final owner sign-off.
+
+## 8. Approved Course Pricing, Subscriptions & Razorpay Integration (`web:v18`)
+- **Authoritative Course Pricing Master (`src/lib/subscriptions/course-catalog.ts`, `v2026.12.v1`):** Implemented all **14 approved packages** in integer paise (`INR`, one-time payments, zero recurring billing):
+  - **7 Complete Courses (Exam-Cycle Validity, Full Videos + Study PDFs + All Tests):** `complete_mts` (`199900`), `complete_postman` (`249900`), `complete_pa` (`349900`), `complete_postman_mts` (`299900`), `complete_pa_mts` (`399900`), `complete_pa_postman` (`449900`), `complete_pa_postman_mts` (`499900`).
+  - **7 Test Batches (90-Day Fixed Validity, MCQs + Topic/Syllabus/Mock/Daily/Weekly/PYQ Tests; NO Videos/Premium PDFs):** `test_mts` (`19900`), `test_postman` (`24900`), `test_pa` (`39900`), `test_postman_mts` (`34800`), `test_pa_mts` (`49800`), `test_pa_postman` (`54800`), `test_pa_postman_mts` (`64700`).
+  - **Inspector of Posts (IP) Hold:** Displayed as **Coming Soon** and strictly blocked server-side (`IP_COURSE_COMING_SOON`) in `/api/payment/create-order` and `resolveApprovedPackage`.
+- **Legacy Production Compatibility (`quizwiz-be479` Read-Only Inventory):** Production `users` documents use `['examCategory', 'isPro', 'proValidUntil', 'subscribedCategory']` (`MTS`/`POSTMAN`/`PA`, no `examEntitlements`/`planTier`). `src/lib/subscriptions/entitlements.ts` preserves 100% of legacy Pro subscribers' contractual benefits & expiries (`LEGACY` status in Admin) while enforcing strict per-exam isolation for new packages.
+- **Examination-Cycle Validity & Postponement (`examCycles` + `/api/admin/subscriptions`):** Independent `MTS`, `POSTMAN`, `PA` cycles (`UPCOMING_TBA` displays `"Valid until the applicable examination. Examination date to be announced."`); Admin cycle updates sync active Complete Course expiries with mandatory audit logs (`subscriptionAuditLogs`).
+- **Razorpay Test Mode & Server-Side Hardening (`create-order`, `verify`, `webhook`, `activation.ts`):** Immutable purchase snapshots persisted in `paymentOrders/{orderId}` before checkout; tampered amounts (`TAMPERED_AMOUNT`) and invalid packages rejected; `refund.processed` revokes only the refunded payment's entitlements without affecting unrelated courses.
+- **Verification Results (`web:v18`):**
+  - **Pricing & Entitlement Regression (`37-verify-pricing-and-entitlements.ts`):** **8 / 8 PASS** (all 14 paise amounts, combo/deselection, IP block, PA-only isolation, Test Batch video/PDF block, independent cycle expiries & postponement, legacy Pro + mixed entitlements, refund isolation).
+  - **Live Cloud Staging Order & Security Verification (`38-verify-pricing-staging-e2e.mjs --api-only`):** **19 / 19 PASS** (all 14 live Razorpay Test Mode orders verified in exact paise, `IP_COURSE_COMING_SOON` 400, `INVALID_PACKAGE` 400, `TAMPERED_AMOUNT` 400, `[SIMULATED]` signed webhook activation + idempotent replay + refund isolation).
+  - **Headless Browser UI Screenshots:** Blocked by intermittent outbound `ERR_CONNECTION_TIMED_OUT` from the local Windows host to Firebase Hosting/Firestore WebChannel; interactive UI & live Razorpay Test Mode checkout remain open for owner acceptance on `https://anjalkaran-staging.web.app/dashboard/upgrade` and `/dashboard/admin?section=subscriptions`.
+- **Pending Owner Policy Decisions Before Production:** (1) GST / tax treatment & invoice format, (2) final refund window rules, and (3) activation approval for the prepared standalone Test Batch → Complete Course upgrade policy (`MTS ₹1,800`, `POSTMAN ₹2,250`, `PA ₹3,100`, currently `active: false`).

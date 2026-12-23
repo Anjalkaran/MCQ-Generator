@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getFirebaseDb } from '@/lib/firebase-admin';
 import { RAZORPAY_WEBHOOK_SECRET } from '@/lib/constants';
-import { getPlanById, calculatePlanExpiry } from '@/lib/subscriptions/plans';
+import { activatePackageEntitlements, reconcileRefundEntitlements } from '@/lib/subscriptions/activation';
 
 export const runtime = 'nodejs';
 
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
 
       const notes = { ...(order?.notes || {}), ...(payment.notes || {}) };
       const userId = notes.userId;
-      const planType = notes.planType;
+      const planType = notes.packageId || notes.planType;
 
       if (!userId) {
         return NextResponse.json({ status: 'ignored', message: 'No userId in notes' });
@@ -61,54 +61,20 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ status: 'success', idempotent: true });
       }
 
-      const userRef = db.collection('users').doc(userId);
-      const userSnap = await userRef.get();
-      if (!userSnap.exists) {
-        return NextResponse.json({ error: 'User not found' }, { status: 404 });
-      }
+      const orderId = payment.order_id || '';
+      const orderSnap = orderId ? await db.collection('paymentOrders').doc(orderId).get() : null;
+      const snapshot = orderSnap?.exists ? (orderSnap.data() as Record<string, any>) : null;
 
-      const userData = userSnap.data() || {};
-      const userName = userData.name || 'Student';
-      const plan = getPlanById(planType);
-      const proValidUntil = plan
-        ? calculatePlanExpiry(plan)
-        : (() => {
-            const d = new Date();
-            d.setMonth(d.getMonth() + 1);
-            return d;
-          })();
-
-      let subscribedCategory = userData.examCategory || 'MTS';
-      if (planType === 'pa_monthly') subscribedCategory = 'PA';
-      else if (planType === 'postman_monthly') subscribedCategory = 'POSTMAN';
-      else if (planType === 'mts_monthly') subscribedCategory = 'MTS';
-
-      await userRef.update({
-        isPro: true,
-        proValidUntil,
-        subscribedCategory,
-        planTier: plan?.tier || 'pro',
-        activePlanId: plan?.id || planType || 'mts_monthly',
-        lastPaymentId: payment.id,
+      await activatePackageEntitlements({
+        db,
+        userId,
+        packageId: planType || 'mts_monthly',
+        paymentId: payment.id,
+        orderId,
+        amountInPaise: Number(payment.amount) || 0,
+        source: 'razorpay_webhook',
+        snapshot,
       });
-
-      await paymentRef.set(
-        {
-          paymentId: payment.id,
-          orderId: payment.order_id || '',
-          userId,
-          userName,
-          planId: plan?.id || planType || 'mts_monthly',
-          planName: plan?.name || planType || 'Pro',
-          amountInr: (Number(payment.amount) || 0) / 100,
-          currency: payment.currency || 'INR',
-          status: 'verified',
-          source: 'razorpay_webhook',
-          proValidUntil: proValidUntil.toISOString(),
-          verifiedAt: new Date(),
-        },
-        { merge: true }
-      );
 
       await db.collection('paymentEvents').add({
         event,
@@ -117,15 +83,7 @@ export async function POST(req: NextRequest) {
         receivedAt: new Date(),
       });
 
-      await db.collection('notifications').add({
-        userId,
-        userName,
-        message: `${userName} upgraded to ${plan?.name || 'Pro'} via Razorpay Webhook.`,
-        createdAt: new Date(),
-        isRead: false,
-      });
-
-      return NextResponse.json({ status: 'success', message: 'User upgraded successfully' });
+      return NextResponse.json({ status: 'success', message: 'Entitlements activated via webhook' });
     }
 
     if (event === 'payment.failed') {
@@ -157,39 +115,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ status: 'recorded', event });
     }
 
-    if (event === 'refund.created' || event === 'payment.refunded') {
+    if (event === 'refund.created' || event === 'refund.processed' || event === 'payment.refunded') {
       const payment = body.payload?.payment?.entity;
       const refund = body.payload?.refund?.entity;
       const paymentId = payment?.id || refund?.payment_id;
       if (paymentId) {
-        const paymentRef = db.collection('payments').doc(paymentId);
-        const paySnap = await paymentRef.get();
-        const userId = paySnap.data()?.userId || payment?.notes?.userId || null;
-        await paymentRef.set(
-          {
-            status: 'refunded',
-            refundId: refund?.id || null,
-            refundedAt: new Date(),
-            source: 'razorpay_webhook',
-          },
-          { merge: true }
-        );
-        if (userId) {
-          const userRef = db.collection('users').doc(userId);
-          const userSnap = await userRef.get();
-          if (userSnap.exists && userSnap.data()?.lastPaymentId === paymentId) {
-            await userRef.update({
-              isPro: false,
-              planTier: 'free',
-              proValidUntil: new Date(),
-            });
-          }
-        }
+        const res = await reconcileRefundEntitlements({
+          db,
+          paymentId,
+          refundId: refund?.id || '',
+          amountInPaise: Number(refund?.amount || payment?.amount || 0),
+        });
         await db.collection('paymentEvents').add({
           event,
           paymentId,
           refundId: refund?.id || null,
-          userId,
+          ...res,
           receivedAt: new Date(),
         });
       }

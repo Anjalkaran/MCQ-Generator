@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
-import { normalizeDate } from '@/lib/utils';
+import { hasExamPremiumPdfAccess } from '@/lib/subscriptions/entitlements';
 
 /**
  * Hardened PDF proxy route for Firebase Storage PDFs.
@@ -54,9 +54,7 @@ export async function GET(request: Request) {
       if (!isAdmin) {
         const userSnap = await getFirebaseDb().collection('users').doc(decoded.uid).get();
         const u = userSnap.data() || {};
-        const expiry = normalizeDate(u.proValidUntil);
-        const expired = Boolean(expiry && expiry <= new Date());
-        const entitled = (u.planTier === 'premium' || u.isPro === true) && !expired && u.disabled !== true;
+        const entitled = hasExamPremiumPdfAccess(u);
         if (!entitled) {
           return NextResponse.json(
             { error: 'Active eligible subscription required to access this protected PDF.' },

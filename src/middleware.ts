@@ -37,8 +37,11 @@ export function middleware(request: NextRequest) {
         request.nextUrl.pathname === '/api/study-material/upload' ||
         request.nextUrl.pathname === '/api/reasoning/exam-score' ||
         request.nextUrl.pathname === '/api/exam/start' ||
-        request.nextUrl.pathname === '/api/exam/submit')) ||
-      (request.method === 'GET' && request.nextUrl.pathname === '/api/reasoning/exam-paper'))
+        request.nextUrl.pathname === '/api/exam/submit' ||
+        request.nextUrl.pathname === '/api/admin/subscriptions')) ||
+      (request.method === 'GET' &&
+        (request.nextUrl.pathname === '/api/reasoning/exam-paper' ||
+          request.nextUrl.pathname === '/api/admin/subscriptions')))
   ) {
     const res = NextResponse.next();
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');

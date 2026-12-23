@@ -3,6 +3,7 @@ import { getFirebaseDb } from '@/lib/firebase-admin';
 import { getVideoProvider } from '@/lib/video/provider';
 import { ADMIN_EMAILS } from '@/lib/constants';
 import { normalizeDate } from '@/lib/utils';
+import { resolveExamEntitlement } from '@/lib/subscriptions/entitlements';
 import type { VideoProviderType } from '@/lib/types-v2';
 
 export const runtime = 'nodejs';
@@ -197,13 +198,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (!isAdmin) {
-      const planTier = String(userData.planTier || '').toLowerCase();
-      const hasPremiumVideoPlan = planTier === 'premium';
-      const hasProTestSeriesOnly = Boolean(userData.isPro) && !hasPremiumVideoPlan;
-      const expiry = normalizeDate(userData.proValidUntil);
-      const isExpired = Boolean(expiry && expiry <= new Date());
+      const targetExam = String(lessonData?.examCategory || examCategory || 'MTS').toUpperCase();
+      const resolved = resolveExamEntitlement(userData, targetExam);
 
-      if (isExpired) {
+      if (resolved.status === 'expired') {
         return NextResponse.json(
           {
             authorized: false,
@@ -214,23 +212,23 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (hasProTestSeriesOnly) {
+      if (resolved.hasMcqAndTestAccess && !resolved.hasVideoAccess) {
         return NextResponse.json(
           {
             authorized: false,
             code: 'PREMIUM_VIDEO_REQUIRED',
-            error: 'Pro — Test Series does not include protected Premium Video Classes. Upgrade to Premium — Video + Test Series.',
+            error: `${resolved.packageName} does not include protected Video Classes. Upgrade to the ${targetExam} Complete Course.`,
           },
           { status: 403 }
         );
       }
 
-      if (!hasPremiumVideoPlan) {
+      if (!resolved.hasVideoAccess) {
         return NextResponse.json(
           {
             authorized: false,
             code: 'SUBSCRIPTION_REQUIRED',
-            error: 'Premium — Video + Test Series subscription is required to watch this protected class.',
+            error: `${targetExam} Complete Course subscription is required to watch this protected class.`,
           },
           { status: 403 }
         );

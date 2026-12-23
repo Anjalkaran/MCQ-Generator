@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
-import { normalizeDate } from '@/lib/utils';
+import { hasAnyActiveMcqAccess } from '@/lib/subscriptions/entitlements';
 
 export const runtime = 'nodejs';
 
@@ -51,14 +51,13 @@ export async function POST(req: NextRequest) {
 
     // Verify course/subscription entitlement for formal mock examinations
     if (!isAdmin && (quizData.isMockTest || quizData.requiresPro)) {
-      const expiry = normalizeDate(userData.proValidUntil);
-      const isExpired = Boolean(expiry && expiry <= new Date());
-      const hasTestSeriesAccess = Boolean(userData.isPro || userData.planTier === 'premium') && !isExpired;
+      const quizExam = String(quizData.examCategory || quizData.exam || '').trim() || undefined;
+      const hasTestSeriesAccess = hasAnyActiveMcqAccess(userData, quizExam);
       if (!hasTestSeriesAccess || userData.disabled === true) {
         return NextResponse.json(
           {
-            code: isExpired ? 'SUBSCRIPTION_EXPIRED' : 'ENTITLEMENT_REQUIRED',
-            error: 'Active Pro — Test Series or Premium subscription is required for formal mock examinations.',
+            code: 'ENTITLEMENT_REQUIRED',
+            error: 'Active Complete Course, Test Batch, or Pro subscription is required for formal mock examinations.',
           },
           { status: 403 }
         );
