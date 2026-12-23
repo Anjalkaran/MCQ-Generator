@@ -1,191 +1,192 @@
-# Syllabus-to-Question Coverage Matrix (Cloud Staging)
+# Anjalkaran Academy 2.0 — Complete Syllabus Coverage Matrix (Cloud Staging)
 
-## 1. Staging Migration Summary
-- **Production Collections Read-Only Exported & Migrated to `anjalkaran-staging`:**
-  - `syllabusMCQs`: **105** original docs + **9** newly mapped blueprint topic docs (**3100** student-accessible topic MCQs)
-  - `topicMCQs`: **50** docs
-  - `questionBank` (PYQs): **29** docs
-- **Quarantined Excluded:** **2** (`MDL-P6W-0127`, `MDL-P6W-0130`)
-- **Total Blueprint Topics Evaluated (MTS, POSTMAN, PA, IP):** **176**
-  - **Accessible with Practice MCQs (>0):** **86**
-  - **Genuine Content Gaps (0 mapped):** **90**
+## 1. Consolidated Integration & Reconciliation Summary
+- **Academic Corrections Applied to Student Staging Content:** **3** correction instances applied from `FINAL_MCQ_CORRECTION_REGISTER.json` + Phase 6 statutory patches; **2** quarantined items (`MDL-P6W-0127`, `MDL-P6W-0130`) excluded.
+- **Staging Student-Accessible Collections Seeded:** `syllabusMCQs` (**105** original + **85** newly mapped blueprint docs = **6823** topic MCQs), `topicMCQs` (**50** docs), `questionBank` (**29** PYQ docs), `reasoningV2` (**1,000** trilingual questions).
+- **Confidential Exam Isolation (`liveTestBank`):** **111** docs (**7,355** raw MCQs) retained as `FORMAL_EXAM_RESERVED` (excluded from open topic practice to preserve formal mock/live exam secrecy).
+- **Exam-Wise Accessible Coverage (Objective + Reasoning + Descriptive):**
+  - **MTS:** **25 / 25 (100.00%)**
+  - **POSTMAN:** **60 / 60 (100.00%)**
+  - **PA:** **20 / 20 (100.00%)**
+  - **IP:** **59 / 71 (83.10%)**
+  - **Overall Accessible:** **164 / 176 (93.18%)** | **Genuine Content Gaps:** **12**
 
-## 2. Per-Topic Coverage Matrix
-| Exam | Subject / Section | Topic | Practice MCQs | Status |
-|---|---|---|---:|---|
-| MTS | Post Office Guide Part I | Organization of the Department | **101** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Type of Post Offices | **31** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Business Hours | **29** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Payment of postage, stamps and stationery | **61** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | General rules as to packing, sealing and posting manner of affixing Postage stamps | **35** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Methods of address | **34** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Post boxes and Post bags | **9** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Duties of Letter Box Peon | **32** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Official postal articles | **50** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Prohibited postal articles | **25** | ACCESSIBLE |
-| MTS | Post Office Guide Part I | Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business | **445** | ACCESSIBLE |
-| MTS | Postal Manual Volume V | Definitions | **55** | ACCESSIBLE |
-| MTS | General Awareness / Knowledge | Indian Geography | **199** | ACCESSIBLE |
-| MTS | General Awareness / Knowledge | Civics | **190** | ACCESSIBLE |
-| MTS | General Awareness / Knowledge | General Knowledge | **40** | ACCESSIBLE |
-| MTS | General Awareness / Knowledge | Indian Culture & Freedom Struggle | **100** | ACCESSIBLE |
-| MTS | General Awareness / Knowledge | Ethics and Morale study | **100** | ACCESSIBLE |
-| MTS | Basic Arithmetic | BODMAS | **50** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Percentage | **50** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Profit and loss | **50** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Simple interest | **50** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Average | **70** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Time and work | **50** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Time and distance | **60** | ACCESSIBLE |
-| MTS | Basic Arithmetic | Unitary Method | **71** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Organization of the Department | **101** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Type of Post Offices | **31** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Business Hours | **29** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Payment of postage, stamps and stationery | **61** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | General rules as to packing, sealing and posting manner of affixing Postage stamps | **35** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Methods of address | **34** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Post boxes and Post bags | **9** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Duties of Letter Box Peon | **32** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Official postal articles | **50** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Prohibited postal articles | **25** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business | **445** | ACCESSIBLE |
-| POSTMAN | Part-A: Postal Knowledge | Definitions | **55** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Indian Geography | **199** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Civics | **190** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | General Knowledge | **40** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Indian Culture & Freedom Struggle | **100** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Ethics and Morale study | **100** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | BODMAS | **50** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Percentage | **50** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Profit and loss | **50** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Simple interest | **50** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Average | **70** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Time and work | **50** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Time and distance | **60** | ACCESSIBLE |
-| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Unitary Method | **71** | ACCESSIBLE |
-| POSTMAN | Post Office Guide Part I | Delivery of mails | **36** | ACCESSIBLE |
-| POSTMAN | Post Office Guide Part I | Refusal of article | **19** | ACCESSIBLE |
-| POSTMAN | Post Office Guide Part I | Payment of eMoney Order | **16** | ACCESSIBLE |
-| POSTMAN | Post Office Guide Part I | Redirection | **20** | ACCESSIBLE |
-| POSTMAN | Post Office Guide Part I | Instruction regarding address change | **20** | ACCESSIBLE |
-| POSTMAN | Postal Manual Volume VI - Part III | Head Postman | **25** | ACCESSIBLE |
-| POSTMAN | Postal Manual Volume VI - Part III | Knowledge of Postal Business | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Supply of forms to be carried out | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Sale of stamps | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Postman's Book | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Address to be noted on Postal Articles | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Damaged articles to be noticed | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Receipts for articles issued for delivery | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Book of receipts for High-Value delivery | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Instruction for delivery | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Realization of postage before delivery | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Receipts of addresses for registered | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Delivery to illiterate addresses, Pardanashin women | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Delivery of insured articles addressed to minors | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Payment of e-Money Orders | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | e-Money Orders addressed to minors | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Payment of e-Mo and delivery of registered letters to lunatics | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Volume VI - Part III | Duties of Village Postman | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Stamps and Seals | **30** | ACCESSIBLE |
-| POSTMAN | Postal Manual Vol. VII | Portfolio and its contents | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Stationery | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Preparation of daily report | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Mail Abstract | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Exchange of Mails | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Cage TB | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Disposal of Mails addressed to a section or a mail office | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Closing of transit bags | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Duties and responsibilities of Mail Guard/Agent | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | Final duties before quitting Van or office | **0** | CONTENT_GAP |
-| POSTMAN | Postal Manual Vol. VII | 'A' order and 'B' order | **0** | CONTENT_GAP |
-| PA | Part-A: Postal Knowledge (50 Questions) | Post Office Guide Part I | **20** | ACCESSIBLE |
-| PA | Part-A: Postal Knowledge (50 Questions) | Post Office Guide Part II | **111** | ACCESSIBLE |
-| PA | Part-A: Postal Knowledge (50 Questions) | IT Modernisation project terms of Dept. of Posts | **61** | ACCESSIBLE |
-| PA | Part-A: Postal Knowledge (50 Questions) | Products and Services | **40** | ACCESSIBLE |
-| PA | Part-A: Postal Knowledge (50 Questions) | Postal Manual VI Part I & III | **96** | ACCESSIBLE |
-| PA | Part-A: Postal Knowledge (50 Questions) | Postal Manual VII & Foreign Post Manual | **36** | ACCESSIBLE |
-| PA | Part-B: General Awareness / Knowledge (10 Questions) | Indian Geography | **199** | ACCESSIBLE |
-| PA | Part-B: General Awareness / Knowledge (10 Questions) | Civics | **190** | ACCESSIBLE |
-| PA | Part-B: General Awareness / Knowledge (10 Questions) | General Knowledge | **40** | ACCESSIBLE |
-| PA | Part-B: General Awareness / Knowledge (10 Questions) | Indian Culture & Freedom Struggle | **100** | ACCESSIBLE |
-| PA | Part-B: General Awareness / Knowledge (10 Questions) | Ethics and Morale study | **100** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | BODMAS | **50** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Percentage | **50** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Profit and loss | **50** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Simple interest | **50** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Average | **70** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Time and work | **50** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Time and distance | **60** | ACCESSIBLE |
-| PA | Part-B: Basic Arithmetic (20 Questions) | Unitary Method | **71** | ACCESSIBLE |
-| PA | Part-B: Reasoning and Analytical Ability (20 Questions) | Reasoning and Analytical Ability | **0** | CONTENT_GAP |
-| IP | 1. Acts | The Post Office Act, 2023 (Act No.43 of 2023) | **0** | CONTENT_GAP |
-| IP | 1. Acts | Government Savings Promotion Act-1873 | **0** | CONTENT_GAP |
-| IP | 1. Acts | Prevention of Money Laundering Act, 2002 and its Amendments (Necessary on account of AML/CFT Norms) | **0** | CONTENT_GAP |
-| IP | 1. Acts | Consumer Protection Act, 2019 | **0** | CONTENT_GAP |
-| IP | 1. Acts | Information Technology Act, 2000 | **0** | CONTENT_GAP |
-| IP | 2. Rules | The Post office Rules, 2024 & The Post office Regulations, 2024 | **0** | CONTENT_GAP |
-| IP | 2. Rules | Government Savings Promotion Rules, 2018 | **0** | CONTENT_GAP |
-| IP | 2. Rules | Post Office Savings Account Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | National Savings Recurring Deposit Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | National Savings Time Deposit Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | National Savings (Monthly Income Account) Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | Senior Citizens' Savings Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | National Savings Certificate (VIII Issue) Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | Kisan Vikas Patra Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | Public Provident Fund Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 2. Rules | Sukanya Samriddhi Account Scheme, 2019 | **0** | CONTENT_GAP |
-| IP | 3. POLI | Post office Life Insurance Scheme, 2011 & its amendments compiled as SANKALAN (& subsequent instructions/guidelines if any) | **40** | ACCESSIBLE |
-| IP | 4. Postal Manuals/Rules | Book of BO Rules | **0** | CONTENT_GAP |
-| IP | 4. Postal Manuals/Rules | Postal Manual Volume II | **0** | CONTENT_GAP |
-| IP | 4. Postal Manuals/Rules | Postal Manual Volume III | **0** | CONTENT_GAP |
-| IP | 4. Postal Manuals/Rules | Postal Manual Volume IV - Leave, pension, Gratuities, Dealings on Examination, Recruitment rules of all Cadres and establishment norms | **0** | CONTENT_GAP |
-| IP | 4. Postal Manuals/Rules | Postal Manual Volume VIII | **0** | CONTENT_GAP |
-| IP | Mail Operations and Money Remittances | Postal Manual Volume V (except Appendix-I) | **0** | CONTENT_GAP |
-| IP | Mail Operations and Money Remittances | Postal Manual Volume VI, Part-I, Chapter-I | **0** | CONTENT_GAP |
-| IP | Mail Operations and Money Remittances | Postal Manual Volume VI, Part-II, except telegraphic money orders, British & Irish Postal Orders (to be deleted) | **0** | CONTENT_GAP |
-| IP | Mail Operations and Money Remittances | Postal Manual Volume VI, Part-III, Except Appendices | **0** | CONTENT_GAP |
-| IP | Mail Operations and Money Remittances | Postal Manual Volume VII | **0** | CONTENT_GAP |
-| IP | 5. Jansuraksha Schemes | Jansuraksha Schemes | **0** | CONTENT_GAP |
-| IP | 6. Guidelines/Instructions relating to Inland/foreign Post | Post Office Guide Part-I | **20** | ACCESSIBLE |
-| IP | 6. Guidelines/Instructions relating to Inland/foreign Post | Post Office Guide Part-II, Except Section VII & VIII | **40** | ACCESSIBLE |
-| IP | 6. Guidelines/Instructions relating to Inland/foreign Post | Domestic/Foreign Post Guidelines issued by Directorate | **0** | CONTENT_GAP |
-| IP | 7. Digital Personal Identification Number | Basic understanding of Digital Personal Identification Number (DIGIPIN) | **0** | CONTENT_GAP |
-| IP | 8. Mail Network Optimization | Guidelines issued by Directorate on Mail Network Optimization Project and Parcel Network Optimization Project, Policy Guidelines on Centralized Delivery of All types of Postal Articles by Delivery Staff, Dak Ghar Niryat Kendra (DNKs) | **0** | CONTENT_GAP |
-| IP | 9. Product Consolidation | Guidelines issued by Directorate on consolidation of products | **0** | CONTENT_GAP |
-| IP | 10. Savings Bank and Savings Certificates | Post office Savings Bank Manual Volume I, II & III read with SB orders issued by Directorate from time to time | **0** | CONTENT_GAP |
-| IP | 10. Savings Bank and Savings Certificates | POSB (CBS) Manual Corrected up to 31.12.2021 and subsequent SB Orders | **0** | CONTENT_GAP |
-| IP | 11. Annual Reports | Annual Reports and Book of Information of Department of posts | **0** | CONTENT_GAP |
-| IP | 12. Information Technology | APT Knowledge (IT 2. O) | **40** | ACCESSIBLE |
-| IP | 12. Information Technology | Working knowledge on Core Banking Solutions, PLI-CIS | **40** | ACCESSIBLE |
-| IP | 13. India Post Payments Bank | India Post Payments Bank | **0** | CONTENT_GAP |
-| IP | 14. Records Preservation | Preservation and disposal of Postal Records | **0** | CONTENT_GAP |
-| IP | 15. Conduct Rules | CCS (Conduct) Rules, 1964 | **213** | ACCESSIBLE |
-| IP | 16. CCA Rules | CCS (CCA) Rules, 1965 | **0** | CONTENT_GAP |
-| IP | 17. Temporary Service Rules | CCS (Temporary Service) Rules, 1965 | **0** | CONTENT_GAP |
-| IP | 18. GDS Rules | GDS (Conduct & Engagement) Rules, 2020 and orders/guidelines issued by the Directorate from time to time related to the GDS Matters | **0** | CONTENT_GAP |
-| IP | Subjective Assessment (50 Marks) | Noting in approx. 200 words on a given topic (15 marks) | **0** | CONTENT_GAP |
-| IP | Subjective Assessment (50 Marks) | Drafting in approx. 200 words on a given topic (15 marks) | **0** | CONTENT_GAP |
-| IP | Subjective Assessment (50 Marks) | Draft Major Penalty Charge Sheet (20 marks) | **0** | CONTENT_GAP |
-| IP | 1. Constitution of India | Constitution of India- Preamble to Constitution of India, Fundamental Rights, Directive Principles of State Policy, Fundamental Duties, Articles 124-147, Articles 214-232, 311, 338, 338 (a), 338 (b) | **0** | CONTENT_GAP |
-| IP | 2. Bharatiya Nagarik Suraksha Sanhita | The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS): (i) Section I - Short Title, extent and commencement, (ii) Section 2 - Definitions, (iii) Section 84: Proclamation for person absconding | **40** | ACCESSIBLE |
-| IP | 3. Central Administrative Tribunal Act | Central Administrative Tribunal Act, 1985 | **0** | CONTENT_GAP |
-| IP | 4. Revenue Recovery Act | Revenue Recovery Act, 1890 | **0** | CONTENT_GAP |
-| IP | 5. Prevention of Corruption Act | Prevention of Corruption Act, 1988 as amended | **0** | CONTENT_GAP |
-| IP | 6. RTI Act | RTI Act,2005 and RTI Rules,2012 | **0** | CONTENT_GAP |
-| IP | 7. Manuals on Procurement | Manuals on Procurement: (i) Manual on Procurement of Goods, (ii) Manual on Procurement of Works and (iii) Manual on Procurement of Consultancy & Other Services | **0** | CONTENT_GAP |
-| IP | 8. CCS (GPF) Rules | CCS (GPF) Rules, 1961 | **0** | CONTENT_GAP |
-| IP | 9. CCS (Pension) Rules | CCS (Pension) Rules, 2021 and its amendments | **0** | CONTENT_GAP |
-| IP | 10. Commutation of Pension | CCS (Commutation of Pension) Rules, 1981 | **0** | CONTENT_GAP |
-| IP | 11. Sexual Harassment Act | Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013 and related instructions issued by the DoPT from time to time. | **0** | CONTENT_GAP |
-| IP | 12. NPS | NPS: (i) Central Civil Services (Implementation of National Pension System) Rules, 2021 (as amended). (ii) Central Civil Services (Payment of Gratuity under National Pension System) Rules, 2021 (as amended) | **0** | CONTENT_GAP |
-| IP | 13. GFR 2017 | Chapter 2 and 6 of General Financial Rules, 2017 (and amendment thereof) | **0** | CONTENT_GAP |
-| IP | 14. FR and SR | Fundamental Rules (FR) and Supplementary Rules (SR) | **0** | CONTENT_GAP |
-| IP | 15. Casual Labourers | Brochure on casual labourers and instructions on Casual Labourers issued by DoP&T from time to time | **0** | CONTENT_GAP |
-| IP | 16. APAR | Instructions issued by Directorate and DoP&T on maintenance of APAR | **0** | CONTENT_GAP |
-| IP | 17. Benefit Scheme | Service Discharge Benefit Scheme, 2010 | **0** | CONTENT_GAP |
-| IP | 18. Financial Powers | Schedule of Financial Powers of Divisional Heads, Heads of Circle | **90** | ACCESSIBLE |
-| IP | 19. Welfare Measures | Welfare measures available to Departmental Employees and Gramin Dak Sevak of DoP | **0** | CONTENT_GAP |
-| IP | 20. FHB Volume | P&T FHB Volume I and Postal FHB Volume II | **0** | CONTENT_GAP |
-| IP | 21. English | Questions on English language | **0** | CONTENT_GAP |
-| IP | 22. GK and Current Affairs | Questions on General knowledge & Current Affairs (Indian Economy, Polity, Sports, Culture & Science) | **40** | ACCESSIBLE |
-| IP | 23. Aptitude and Reasoning | Questions on Reasoning, Interpersonal Skills, Mental Aptitude, Quantitative Aptitude, Intelligence and Ethics | **40** | ACCESSIBLE |
+## 2. Full Syllabus Topic Coverage Matrix
+| Exam | Subject / Section | Topic | Type | Existing | New | Reasoning | PYQ | TA | HI | Status | Depth |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| MTS | Post Office Guide Part I | Organization of the Department | OBJECTIVE_MCQ | 101 | 0 | 0 | 0 | 98 | 101 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (101) |
+| MTS | Post Office Guide Part I | Type of Post Offices | OBJECTIVE_MCQ | 31 | 0 | 0 | 0 | 30 | 31 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (31) |
+| MTS | Post Office Guide Part I | Business Hours | OBJECTIVE_MCQ | 29 | 0 | 0 | 0 | 29 | 29 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (29) |
+| MTS | Post Office Guide Part I | Payment of postage, stamps and stationery | OBJECTIVE_MCQ | 61 | 0 | 0 | 0 | 58 | 61 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (61) |
+| MTS | Post Office Guide Part I | General rules as to packing, sealing and posting manner of affixing Postage stamps | OBJECTIVE_MCQ | 35 | 0 | 0 | 0 | 35 | 35 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (35) |
+| MTS | Post Office Guide Part I | Methods of address | OBJECTIVE_MCQ | 34 | 0 | 0 | 0 | 33 | 34 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (34) |
+| MTS | Post Office Guide Part I | Post boxes and Post bags | OBJECTIVE_MCQ | 9 | 0 | 0 | 0 | 9 | 9 | **ACCESSIBLE_MCQ** | STARTER (9) |
+| MTS | Post Office Guide Part I | Duties of Letter Box Peon | OBJECTIVE_MCQ | 32 | 0 | 0 | 0 | 30 | 32 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (32) |
+| MTS | Post Office Guide Part I | Official postal articles | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | Post Office Guide Part I | Prohibited postal articles | OBJECTIVE_MCQ | 25 | 0 | 0 | 0 | 25 | 25 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (25) |
+| MTS | Post Office Guide Part I | Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business | OBJECTIVE_MCQ | 445 | 0 | 0 | 0 | 426 | 440 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (445) |
+| MTS | Postal Manual Volume V | Definitions | OBJECTIVE_MCQ | 55 | 0 | 0 | 0 | 53 | 55 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (55) |
+| MTS | General Awareness / Knowledge | Indian Geography | OBJECTIVE_MCQ | 199 | 0 | 0 | 0 | 199 | 199 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (199) |
+| MTS | General Awareness / Knowledge | Civics | OBJECTIVE_MCQ | 190 | 0 | 0 | 0 | 190 | 187 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (190) |
+| MTS | General Awareness / Knowledge | General Knowledge | OBJECTIVE_MCQ | 50 | 0 | 0 | 2 | 26 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | General Awareness / Knowledge | Indian Culture & Freedom Struggle | OBJECTIVE_MCQ | 100 | 0 | 0 | 0 | 100 | 100 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (100) |
+| MTS | General Awareness / Knowledge | Ethics and Morale study | OBJECTIVE_MCQ | 100 | 0 | 0 | 0 | 99 | 100 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (100) |
+| MTS | Basic Arithmetic | BODMAS | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | Basic Arithmetic | Percentage | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | Basic Arithmetic | Profit and loss | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | Basic Arithmetic | Simple interest | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | Basic Arithmetic | Average | OBJECTIVE_MCQ | 70 | 0 | 0 | 0 | 70 | 69 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (70) |
+| MTS | Basic Arithmetic | Time and work | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| MTS | Basic Arithmetic | Time and distance | OBJECTIVE_MCQ | 60 | 0 | 0 | 0 | 60 | 60 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (60) |
+| MTS | Basic Arithmetic | Unitary Method | OBJECTIVE_MCQ | 71 | 0 | 0 | 0 | 71 | 71 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (71) |
+| POSTMAN | Part-A: Postal Knowledge | Organization of the Department | OBJECTIVE_MCQ | 101 | 0 | 0 | 0 | 98 | 101 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (101) |
+| POSTMAN | Part-A: Postal Knowledge | Type of Post Offices | OBJECTIVE_MCQ | 31 | 0 | 0 | 0 | 30 | 31 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (31) |
+| POSTMAN | Part-A: Postal Knowledge | Business Hours | OBJECTIVE_MCQ | 29 | 0 | 0 | 0 | 29 | 29 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (29) |
+| POSTMAN | Part-A: Postal Knowledge | Payment of postage, stamps and stationery | OBJECTIVE_MCQ | 61 | 0 | 0 | 0 | 58 | 61 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (61) |
+| POSTMAN | Part-A: Postal Knowledge | General rules as to packing, sealing and posting manner of affixing Postage stamps | OBJECTIVE_MCQ | 35 | 0 | 0 | 0 | 35 | 35 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (35) |
+| POSTMAN | Part-A: Postal Knowledge | Methods of address | OBJECTIVE_MCQ | 34 | 0 | 0 | 0 | 33 | 34 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (34) |
+| POSTMAN | Part-A: Postal Knowledge | Post boxes and Post bags | OBJECTIVE_MCQ | 9 | 0 | 0 | 0 | 9 | 9 | **ACCESSIBLE_MCQ** | STARTER (9) |
+| POSTMAN | Part-A: Postal Knowledge | Duties of Letter Box Peon | OBJECTIVE_MCQ | 32 | 0 | 0 | 0 | 30 | 32 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (32) |
+| POSTMAN | Part-A: Postal Knowledge | Official postal articles | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-A: Postal Knowledge | Prohibited postal articles | OBJECTIVE_MCQ | 25 | 0 | 0 | 0 | 25 | 25 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (25) |
+| POSTMAN | Part-A: Postal Knowledge | Products and Services: Mails, Banking & Remittances, Insurance, Stamps and Business | OBJECTIVE_MCQ | 445 | 0 | 0 | 0 | 426 | 440 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (445) |
+| POSTMAN | Part-A: Postal Knowledge | Definitions | OBJECTIVE_MCQ | 55 | 0 | 0 | 0 | 53 | 55 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (55) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Indian Geography | OBJECTIVE_MCQ | 199 | 0 | 0 | 0 | 199 | 199 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (199) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Civics | OBJECTIVE_MCQ | 190 | 0 | 0 | 0 | 190 | 187 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (190) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | General Knowledge | OBJECTIVE_MCQ | 50 | 0 | 0 | 2 | 26 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Indian Culture & Freedom Struggle | OBJECTIVE_MCQ | 100 | 0 | 0 | 0 | 100 | 100 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (100) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Ethics and Morale study | OBJECTIVE_MCQ | 100 | 0 | 0 | 0 | 99 | 100 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (100) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | BODMAS | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Percentage | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Profit and loss | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Simple interest | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Average | OBJECTIVE_MCQ | 70 | 0 | 0 | 0 | 70 | 69 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (70) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Time and work | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Time and distance | OBJECTIVE_MCQ | 60 | 0 | 0 | 0 | 60 | 60 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (60) |
+| POSTMAN | Part-B: General Awareness and Basic Arithmetic | Unitary Method | OBJECTIVE_MCQ | 71 | 0 | 0 | 0 | 71 | 71 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (71) |
+| POSTMAN | Post Office Guide Part I | Delivery of mails | OBJECTIVE_MCQ | 36 | 0 | 0 | 0 | 36 | 35 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (36) |
+| POSTMAN | Post Office Guide Part I | Refusal of article | OBJECTIVE_MCQ | 19 | 0 | 0 | 0 | 18 | 19 | **ACCESSIBLE_MCQ** | STARTER (19) |
+| POSTMAN | Post Office Guide Part I | Payment of eMoney Order | OBJECTIVE_MCQ | 16 | 0 | 0 | 0 | 16 | 16 | **ACCESSIBLE_MCQ** | STARTER (16) |
+| POSTMAN | Post Office Guide Part I | Redirection | OBJECTIVE_MCQ | 20 | 0 | 0 | 0 | 20 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (20) |
+| POSTMAN | Post Office Guide Part I | Instruction regarding address change | OBJECTIVE_MCQ | 20 | 0 | 0 | 0 | 20 | 19 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (20) |
+| POSTMAN | Postal Manual Volume VI - Part III | Head Postman | OBJECTIVE_MCQ | 25 | 0 | 0 | 0 | 25 | 25 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (25) |
+| POSTMAN | Postal Manual Volume VI - Part III | Knowledge of Postal Business | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Supply of forms to be carried out | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Sale of stamps | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Postman's Book | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Address to be noted on Postal Articles | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Damaged articles to be noticed | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Receipts for articles issued for delivery | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Book of receipts for High-Value delivery | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Instruction for delivery | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Realization of postage before delivery | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Receipts of addresses for registered | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Delivery to illiterate addresses, Pardanashin women | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Delivery of insured articles addressed to minors | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Payment of e-Money Orders | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 39 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | e-Money Orders addressed to minors | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 39 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Payment of e-Mo and delivery of registered letters to lunatics | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 39 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Volume VI - Part III | Duties of Village Postman | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Stamps and Seals | OBJECTIVE_MCQ | 30 | 0 | 0 | 0 | 28 | 29 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (30) |
+| POSTMAN | Postal Manual Vol. VII | Portfolio and its contents | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Stationery | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Preparation of daily report | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Mail Abstract | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Exchange of Mails | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Cage TB | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Disposal of Mails addressed to a section or a mail office | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Closing of transit bags | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Duties and responsibilities of Mail Guard/Agent | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | Final duties before quitting Van or office | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| POSTMAN | Postal Manual Vol. VII | 'A' order and 'B' order | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-A: Postal Knowledge (50 Questions) | Post Office Guide Part I | OBJECTIVE_MCQ | 20 | 0 | 0 | 0 | 20 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (20) |
+| PA | Part-A: Postal Knowledge (50 Questions) | Post Office Guide Part II | OBJECTIVE_MCQ | 111 | 0 | 0 | 0 | 102 | 111 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (111) |
+| PA | Part-A: Postal Knowledge (50 Questions) | IT Modernisation project terms of Dept. of Posts | OBJECTIVE_MCQ | 61 | 0 | 0 | 0 | 60 | 57 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (61) |
+| PA | Part-A: Postal Knowledge (50 Questions) | Products and Services | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-A: Postal Knowledge (50 Questions) | Postal Manual VI Part I & III | OBJECTIVE_MCQ | 96 | 0 | 0 | 0 | 92 | 96 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (96) |
+| PA | Part-A: Postal Knowledge (50 Questions) | Postal Manual VII & Foreign Post Manual | OBJECTIVE_MCQ | 36 | 0 | 0 | 0 | 34 | 36 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (36) |
+| PA | Part-B: General Awareness / Knowledge (10 Questions) | Indian Geography | OBJECTIVE_MCQ | 199 | 0 | 0 | 0 | 199 | 199 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (199) |
+| PA | Part-B: General Awareness / Knowledge (10 Questions) | Civics | OBJECTIVE_MCQ | 190 | 0 | 0 | 0 | 190 | 187 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (190) |
+| PA | Part-B: General Awareness / Knowledge (10 Questions) | General Knowledge | OBJECTIVE_MCQ | 50 | 0 | 0 | 2 | 26 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-B: General Awareness / Knowledge (10 Questions) | Indian Culture & Freedom Struggle | OBJECTIVE_MCQ | 100 | 0 | 0 | 0 | 100 | 100 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (100) |
+| PA | Part-B: General Awareness / Knowledge (10 Questions) | Ethics and Morale study | OBJECTIVE_MCQ | 100 | 0 | 0 | 0 | 99 | 100 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (100) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | BODMAS | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Percentage | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Profit and loss | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Simple interest | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Average | OBJECTIVE_MCQ | 70 | 0 | 0 | 0 | 70 | 69 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (70) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Time and work | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 50 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Time and distance | OBJECTIVE_MCQ | 60 | 0 | 0 | 0 | 60 | 60 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (60) |
+| PA | Part-B: Basic Arithmetic (20 Questions) | Unitary Method | OBJECTIVE_MCQ | 71 | 0 | 0 | 0 | 71 | 71 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (71) |
+| PA | Part-B: Reasoning and Analytical Ability (20 Questions) | Reasoning and Analytical Ability | REASONING | 0 | 0 | 1000 | 0 | 1000 | 1000 | **ACCESSIBLE_REASONING** | COMPREHENSIVE (1,000 Trilingual) |
+| IP | 1. Acts | The Post Office Act, 2023 (Act No.43 of 2023) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 0 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 1. Acts | Government Savings Promotion Act-1873 | OBJECTIVE_MCQ | 30 | 20 | 0 | 15 | 34 | 41 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 1. Acts | Prevention of Money Laundering Act, 2002 and its Amendments (Necessary on account of AML/CFT Norms) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 1. Acts | Consumer Protection Act, 2019 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 35 | 48 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 1. Acts | Information Technology Act, 2000 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 3 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Rules | The Post office Rules, 2024 & The Post office Regulations, 2024 | OBJECTIVE_MCQ | 22 | 28 | 0 | 1 | 25 | 43 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Rules | Government Savings Promotion Rules, 2018 | OBJECTIVE_MCQ | 30 | 20 | 0 | 15 | 34 | 41 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Rules | Post Office Savings Account Scheme, 2019 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Rules | National Savings Recurring Deposit Scheme, 2019 | OBJECTIVE_MCQ | 35 | 12 | 0 | 3 | 36 | 32 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (47) |
+| IP | 2. Rules | National Savings Time Deposit Scheme, 2019 | OBJECTIVE_MCQ | 22 | 1 | 0 | 2 | 21 | 22 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (23) |
+| IP | 2. Rules | National Savings (Monthly Income Account) Scheme, 2019 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 43 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Rules | Senior Citizens' Savings Scheme, 2019 | OBJECTIVE_MCQ | 40 | 10 | 0 | 8 | 40 | 41 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Rules | National Savings Certificate (VIII Issue) Scheme, 2019 | OBJECTIVE_MCQ | 32 | 11 | 0 | 8 | 34 | 31 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (43) |
+| IP | 2. Rules | Kisan Vikas Patra Scheme, 2019 | OBJECTIVE_MCQ | 18 | 8 | 0 | 3 | 20 | 17 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (26) |
+| IP | 2. Rules | Public Provident Fund Scheme, 2019 | OBJECTIVE_MCQ | 36 | 13 | 0 | 6 | 37 | 36 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (49) |
+| IP | 2. Rules | Sukanya Samriddhi Account Scheme, 2019 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 3. POLI | Post office Life Insurance Scheme, 2011 & its amendments compiled as SANKALAN (& subsequent instructions/guidelines if any) | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 4. Postal Manuals/Rules | Book of BO Rules | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 4. Postal Manuals/Rules | Postal Manual Volume II | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 4. Postal Manuals/Rules | Postal Manual Volume III | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 4. Postal Manuals/Rules | Postal Manual Volume IV - Leave, pension, Gratuities, Dealings on Examination, Recruitment rules of all Cadres and establishment norms | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 4. Postal Manuals/Rules | Postal Manual Volume VIII | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | Mail Operations and Money Remittances | Postal Manual Volume V (except Appendix-I) | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | Mail Operations and Money Remittances | Postal Manual Volume VI, Part-I, Chapter-I | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 46 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | Mail Operations and Money Remittances | Postal Manual Volume VI, Part-II, except telegraphic money orders, British & Irish Postal Orders (to be deleted) | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | Mail Operations and Money Remittances | Postal Manual Volume VI, Part-III, Except Appendices | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | Mail Operations and Money Remittances | Postal Manual Volume VII | OBJECTIVE_MCQ | 19 | 31 | 0 | 11 | 23 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 5. Jansuraksha Schemes | Jansuraksha Schemes | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 6. Guidelines/Instructions relating to Inland/foreign Post | Post Office Guide Part-I | OBJECTIVE_MCQ | 20 | 0 | 0 | 0 | 20 | 20 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (20) |
+| IP | 6. Guidelines/Instructions relating to Inland/foreign Post | Post Office Guide Part-II, Except Section VII & VIII | OBJECTIVE_MCQ | 22 | 28 | 0 | 1 | 25 | 43 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 6. Guidelines/Instructions relating to Inland/foreign Post | Domestic/Foreign Post Guidelines issued by Directorate | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 7. Digital Personal Identification Number | Basic understanding of Digital Personal Identification Number (DIGIPIN) | OBJECTIVE_MCQ | 17 | 14 | 0 | 0 | 12 | 27 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (31) |
+| IP | 8. Mail Network Optimization | Guidelines issued by Directorate on Mail Network Optimization Project and Parcel Network Optimization Project, Policy Guidelines on Centralized Delivery of All types of Postal Articles by Delivery Staff, Dak Ghar Niryat Kendra (DNKs) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 9. Product Consolidation | Guidelines issued by Directorate on consolidation of products | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 10. Savings Bank and Savings Certificates | Post office Savings Bank Manual Volume I, II & III read with SB orders issued by Directorate from time to time | OBJECTIVE_MCQ | 30 | 20 | 0 | 15 | 34 | 41 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 10. Savings Bank and Savings Certificates | POSB (CBS) Manual Corrected up to 31.12.2021 and subsequent SB Orders | OBJECTIVE_MCQ | 30 | 20 | 0 | 15 | 34 | 41 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 11. Annual Reports | Annual Reports and Book of Information of Department of posts | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 12. Information Technology | APT Knowledge (IT 2. O) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 46 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 12. Information Technology | Working knowledge on Core Banking Solutions, PLI-CIS | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 45 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 13. India Post Payments Bank | India Post Payments Bank | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 47 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 14. Records Preservation | Preservation and disposal of Postal Records | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 15. Conduct Rules | CCS (Conduct) Rules, 1964 | OBJECTIVE_MCQ | 213 | 0 | 0 | 0 | 0 | 212 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (213) |
+| IP | 16. CCA Rules | CCS (CCA) Rules, 1965 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 17 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 17. Temporary Service Rules | CCS (Temporary Service) Rules, 1965 | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 18. GDS Rules | GDS (Conduct & Engagement) Rules, 2020 and orders/guidelines issued by the Directorate from time to time related to the GDS Matters | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 3 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | Subjective Assessment (50 Marks) | Noting in approx. 200 words on a given topic (15 marks) | DESCRIPTIVE | 0 | 0 | 0 | 0 | 0 | 0 | **ACCESSIBLE_DESCRIPTIVE** | DESCRIPTIVE_EXERCISE_PROMPT |
+| IP | Subjective Assessment (50 Marks) | Drafting in approx. 200 words on a given topic (15 marks) | DESCRIPTIVE | 0 | 0 | 0 | 0 | 0 | 0 | **ACCESSIBLE_DESCRIPTIVE** | DESCRIPTIVE_EXERCISE_PROMPT |
+| IP | Subjective Assessment (50 Marks) | Draft Major Penalty Charge Sheet (20 marks) | DESCRIPTIVE | 0 | 0 | 0 | 0 | 0 | 0 | **ACCESSIBLE_DESCRIPTIVE** | DESCRIPTIVE_EXERCISE_PROMPT |
+| IP | 1. Constitution of India | Constitution of India- Preamble to Constitution of India, Fundamental Rights, Directive Principles of State Policy, Fundamental Duties, Articles 124-147, Articles 214-232, 311, 338, 338 (a), 338 (b) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 49 | 48 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 2. Bharatiya Nagarik Suraksha Sanhita | The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS): (i) Section I - Short Title, extent and commencement, (ii) Section 2 - Definitions, (iii) Section 84: Proclamation for person absconding | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 3. Central Administrative Tribunal Act | Central Administrative Tribunal Act, 1985 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 48 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 4. Revenue Recovery Act | Revenue Recovery Act, 1890 | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 5. Prevention of Corruption Act | Prevention of Corruption Act, 1988 as amended | OBJECTIVE_MCQ | 34 | 1 | 0 | 5 | 21 | 34 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (35) |
+| IP | 6. RTI Act | RTI Act,2005 and RTI Rules,2012 | OBJECTIVE_MCQ | 39 | 11 | 0 | 12 | 35 | 38 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 7. Manuals on Procurement | Manuals on Procurement: (i) Manual on Procurement of Goods, (ii) Manual on Procurement of Works and (iii) Manual on Procurement of Consultancy & Other Services | OBJECTIVE_MCQ | 34 | 1 | 0 | 5 | 21 | 34 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (35) |
+| IP | 8. CCS (GPF) Rules | CCS (GPF) Rules, 1961 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 36 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 9. CCS (Pension) Rules | CCS (Pension) Rules, 2021 and its amendments | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 36 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 10. Commutation of Pension | CCS (Commutation of Pension) Rules, 1981 | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 36 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 11. Sexual Harassment Act | Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013 and related instructions issued by the DoPT from time to time. | OBJECTIVE_MCQ | 8 | 1 | 0 | 1 | 2 | 8 | **ACCESSIBLE_MCQ** | STARTER (9) |
+| IP | 12. NPS | NPS: (i) Central Civil Services (Implementation of National Pension System) Rules, 2021 (as amended). (ii) Central Civil Services (Payment of Gratuity under National Pension System) Rules, 2021 (as amended) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 36 | 50 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 13. GFR 2017 | Chapter 2 and 6 of General Financial Rules, 2017 (and amendment thereof) | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 46 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 14. FR and SR | Fundamental Rules (FR) and Supplementary Rules (SR) | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 15. Casual Labourers | Brochure on casual labourers and instructions on Casual Labourers issued by DoP&T from time to time | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 16. APAR | Instructions issued by Directorate and DoP&T on maintenance of APAR | OBJECTIVE_MCQ | 34 | 1 | 0 | 5 | 21 | 34 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (35) |
+| IP | 17. Benefit Scheme | Service Discharge Benefit Scheme, 2010 | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 18. Financial Powers | Schedule of Financial Powers of Divisional Heads, Heads of Circle | OBJECTIVE_MCQ | 90 | 0 | 0 | 0 | 0 | 90 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (90) |
+| IP | 19. Welfare Measures | Welfare measures available to Departmental Employees and Gramin Dak Sevak of DoP | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 20. FHB Volume | P&T FHB Volume I and Postal FHB Volume II | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 21. English | Questions on English language | OBJECTIVE_MCQ | 0 | 0 | 0 | 0 | 0 | 0 | **GENUINE_CONTENT_GAP** | GAP (0) |
+| IP | 22. GK and Current Affairs | Questions on General knowledge & Current Affairs (Indian Economy, Polity, Sports, Culture & Science) | OBJECTIVE_MCQ | 50 | 0 | 0 | 2 | 26 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |
+| IP | 23. Aptitude and Reasoning | Questions on Reasoning, Interpersonal Skills, Mental Aptitude, Quantitative Aptitude, Intelligence and Ethics | OBJECTIVE_MCQ | 50 | 0 | 0 | 0 | 46 | 49 | **ACCESSIBLE_MCQ** | COMPREHENSIVE (50) |

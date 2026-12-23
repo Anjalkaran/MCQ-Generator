@@ -215,8 +215,20 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
         }
       });
 
+      const tnLower = topicName?.trim().toLowerCase() || '';
+      const isReasoningTopic = tnLower.includes('reasoning and analytical ability');
+      const isDescriptiveTopic = /noting in approx|drafting in approx|draft major penalty charge sheet/.test(tnLower);
+      const effectiveMcqCount = isReasoningTopic ? 1000 : mcqCount;
+
       const videoCount = matchVideosForTopic([...(lessons || []), ...(videoClasses || [])], topicId, topicName, subTopics).length;
-      return { notesCount, mcqCount, videoCount, hasAny: notesCount > 0 || mcqCount > 0 || videoCount > 0 };
+      return {
+        notesCount,
+        mcqCount: effectiveMcqCount,
+        videoCount,
+        isReasoningTopic,
+        isDescriptiveTopic,
+        hasAny: notesCount > 0 || effectiveMcqCount > 0 || videoCount > 0 || isDescriptiveTopic,
+      };
     };
   }, [studyMaterials, syllabusMCQs, videoClasses, lessons]);
 

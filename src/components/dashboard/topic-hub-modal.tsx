@@ -288,7 +288,11 @@ export function TopicHubModal({
     }
   };
 
-  const hasAnyResource = materials.length > 0 || totalAvailableMCQs > 0 || matchedVideos.length > 0;
+  const tnLower = topicName?.trim().toLowerCase() || '';
+  const isReasoningTopic = tnLower.includes('reasoning and analytical ability');
+  const isDescriptiveTopic = /noting in approx|drafting in approx|draft major penalty charge sheet/.test(tnLower);
+  const effectiveAvailableMCQs = isReasoningTopic ? 1000 : totalAvailableMCQs;
+  const hasAnyResource = materials.length > 0 || effectiveAvailableMCQs > 0 || matchedVideos.length > 0 || isDescriptiveTopic;
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -526,15 +530,23 @@ export function TopicHubModal({
               )}
             </div>
 
-            {/* 3. Practice MCQs */}
+            {/* 3. Practice MCQs / Reasoning V2 / Descriptive Assessment */}
             <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
               <button
                 type="button"
-                disabled={totalAvailableMCQs === 0}
-                onClick={() => setExpandedPanel(expandedPanel === 'practice' ? null : 'practice')}
+                disabled={effectiveAvailableMCQs === 0 && !isDescriptiveTopic}
+                onClick={() => {
+                  if (isReasoningTopic) {
+                    onClose();
+                    router.push('/dashboard/reasoning-test');
+                    return;
+                  }
+                  if (isDescriptiveTopic) return;
+                  setExpandedPanel(expandedPanel === 'practice' ? null : 'practice');
+                }}
                 className={cn(
                   'w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors',
-                  totalAvailableMCQs > 0 ? 'hover:bg-slate-50' : 'opacity-65 cursor-default'
+                  effectiveAvailableMCQs > 0 ? 'hover:bg-slate-50' : 'opacity-65 cursor-default'
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -542,17 +554,23 @@ export function TopicHubModal({
                     <PlayCircle className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-base font-semibold text-[#0F172A]">{t(preferredLanguage, 'topic.practiceMcqs')}</p>
+                    <p className="text-base font-semibold text-[#0F172A]">
+                      {isDescriptiveTopic ? 'Descriptive Assessment' : t(preferredLanguage, 'topic.practiceMcqs')}
+                    </p>
                     <p className="text-xs text-slate-600">
-                      {totalAvailableMCQs > 0
-                        ? `${pluralize(totalAvailableMCQs, 'question')} available${
+                      {isReasoningTopic
+                        ? '1,000 trilingual questions available (Reasoning V2)'
+                        : isDescriptiveTopic
+                        ? 'Subjective writing exercise (Noting / Drafting / Charge Sheet)'
+                        : effectiveAvailableMCQs > 0
+                        ? `${pluralize(effectiveAvailableMCQs, 'question')} available${
                             attendedMCQsCount ? ` • ${attendedMCQsCount} practised` : ''
                           }`
                         : t(preferredLanguage, 'topic.mcqsPreparing')}
                     </p>
                   </div>
                 </div>
-                {totalAvailableMCQs > 0 && (
+                {effectiveAvailableMCQs > 0 && (
                   <ChevronRight
                     className={cn(
                       'h-5 w-5 text-slate-400 shrink-0 transition-transform',

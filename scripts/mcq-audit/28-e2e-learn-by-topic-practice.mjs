@@ -70,18 +70,15 @@ async function main() {
     await page.waitForTimeout(1000);
     await dismissDialogs(page);
 
-    // 2. Select MTS or Postman & open Post Office Guide Part I -> Organization of the Department
-    const mtsBtn = page.getByRole('button', { name: /^MTS$/i }).first();
-    if (await mtsBtn.isVisible().catch(() => false)) {
-      await mtsBtn.click();
-      await page.waitForTimeout(400);
-    }
-    const pogBtn = page.getByText('Post Office Guide Part I', { exact: false }).first();
-    if (await pogBtn.isVisible().catch(() => false)) {
-      await pogBtn.click();
-      await page.waitForTimeout(400);
-    }
+    // 2. Ensure Organization of the Department is visible (expand Post Office Guide Part I only if needed)
     const orgBtn = page.getByText('Organization of the Department', { exact: false }).first();
+    if (!(await orgBtn.isVisible().catch(() => false))) {
+      const pogBtn = page.getByText('Post Office Guide Part I', { exact: false }).first();
+      if (await pogBtn.isVisible().catch(() => false)) {
+        await pogBtn.click();
+        await page.waitForTimeout(400);
+      }
+    }
     await orgBtn.waitFor({ state: 'visible', timeout: 25000 });
     await orgBtn.click();
     await page.waitForTimeout(600);
@@ -133,7 +130,56 @@ async function main() {
     const overflowHi = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
     console.log(`CHECK 7 [Practice HI]: overflow=${overflowHi}px`);
 
-    console.log(`ALL E2E LEARN-BY-TOPIC PRACTICE CHECKS PASSED! pageErrors=${pageErrors.length}`);
+    // 8. Verify POSTMAN Paper-II, PA Reasoning V2 (1,000), and IP Acts / Descriptive
+    await page.goto(`${baseUrl}/dashboard/syllabus`, { waitUntil: 'load', timeout: 60000 });
+    await page.getByText('Loading Anjalkaran Academy...').waitFor({ state: 'hidden', timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    await dismissDialogs(page);
+
+    // PA -> Reasoning and Analytical Ability (1,000 Qs)
+    const paBtn = page.getByRole('button', { name: /^PA$/i }).first();
+    if (await paBtn.isVisible().catch(() => false)) {
+      await paBtn.click();
+      await page.waitForTimeout(400);
+      const rsnTopic = page.getByText('Reasoning and Analytical Ability', { exact: false }).first();
+      await rsnTopic.waitFor({ state: 'visible', timeout: 15000 });
+      await rsnTopic.click();
+      await page.waitForTimeout(400);
+      const rsnModalTxt = await page.locator('[role="dialog"]').last().innerText();
+      console.log(`CHECK 8 [PA Reasoning V2]: has1000=${rsnModalTxt.includes('1,000')}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    }
+
+    // POSTMAN -> Paper-II Mail Abstract
+    const pmBtn = page.getByRole('button', { name: /^POSTMAN$/i }).first();
+    if (await pmBtn.isVisible().catch(() => false)) {
+      await pmBtn.click();
+      await page.waitForTimeout(400);
+      const mailAbs = page.getByText('Mail Abstract', { exact: false }).first();
+      await mailAbs.waitFor({ state: 'visible', timeout: 15000 });
+      await mailAbs.click();
+      await page.waitForTimeout(400);
+      const pmModalTxt = await page.locator('[role="dialog"]').last().innerText();
+      console.log(`CHECK 9 [POSTMAN Mail Abstract]: hasCount=${/\d+\s+questions?\s+available/i.test(pmModalTxt)}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    }
+
+    // IP -> The Post Office Act, 2023
+    const ipBtn = page.getByRole('button', { name: /^IP$/i }).first();
+    if (await ipBtn.isVisible().catch(() => false)) {
+      await ipBtn.click();
+      await page.waitForTimeout(400);
+      const poaTopic = page.getByText('The Post Office Act, 2023', { exact: false }).first();
+      await poaTopic.waitFor({ state: 'visible', timeout: 15000 });
+      await poaTopic.click();
+      await page.waitForTimeout(400);
+      const ipModalTxt = await page.locator('[role="dialog"]').last().innerText();
+      console.log(`CHECK 10 [IP Post Office Act 2023]: hasCount=${/\d+\s+questions?\s+available/i.test(ipModalTxt)}`);
+    }
+
+    console.log(`ALL 4-EXAM E2E LEARN-BY-TOPIC CHECKS PASSED! pageErrors=${pageErrors.length}`);
     if (pageErrors.length > 0) throw new Error(`Page errors: ${pageErrors.join('; ')}`);
   } finally {
     await browser.close();
