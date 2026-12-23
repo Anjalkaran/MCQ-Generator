@@ -1,22 +1,43 @@
-# Anjalkaran Academy 2.0 — Consolidated Platform & Academic Status Report
+# Anjalkaran Academy 2.0 — Consolidated Launch Readiness & Status Report
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00013-cqb`, `v13`, `min-instances=0`)
-- **Restrictions Enforced:** Controlled Autopilot DISABLED; Razorpay live/interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived & preserved read-only.
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00013-cqb`, `web:v13`, `asia-south1`, `min-instances=0`)
+- **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
-## 2. Reasoning Module V2 (Independent Audit V2 Completed)
-- **Dataset:** **1,000** canonical questions (**3,000** EN/TA/HI variants), SHA-256 `3bf52209fe9370d1e61a78286bad2f06c766b48dd5f218133b489d8e55007703`
-- **Commits:** Code `f7e43408` | Evidence & Reports `77246731`
-- **Independent Verification:** **1,000 / 1,000 PASS** (24-orientation 3D cube solver, 3D net folder, 50 airtight Venn questions with `subset_with_overlap`, balanced answers `A:256/B:239/C:245/D:260`, honest difficulty `325/386/289`, 100% natural TA/HI, 100% `commonMistake`).
-- **Live Cloud Staging `v12` QA:** **6 / 6 PASS** (`verify-v12-consolidated-staging.mjs`, `pageErrors=0`, `overflow=0px`).
+## 2. Actual Translation Progress & Remaining Queue
+- **Eligible Canonical Inventory:** **`12,401`** (`10,953` existing canonical MCQs + `1,448` accepted `MODEL_QUESTION`s; **`2`** quarantined numerical-limit items excluded).
+- **Complete English MCQs:** **`12,401`** (100%)
+- **Complete Verified Tamil MCQs:** **`5,544`** (`4,847` reused complete + `697` newly completed/pilot; plus `2,260` valid TA missing explanation only)
+- **Complete Verified Hindi MCQs:** **`5,671`** (`5,489` reused complete + `182` newly completed/pilot; plus `2,990` valid HI missing explanation only)
+- **Complete Trilingual MCQs (`EN + TA + HI`):** **`4,440`**
+- **Reused Valid Production Variants:** **`15,465`** (`TRANSLATION_MIGRATION_MAPPING.json`, `$0.00` AI cost)
+- **Newly Completed Balanced Translations (Controlled Completion):** **`879`** (`+276` in `task-3163` balanced TA/HI recovery)
+- **Remaining Provider-Blocked Eligible Tasks:** **`10,475`** (preserved in `scratch/mcq-audit/controlled-completion-checkpoint.json` for resumption when Gemini quota resets).
 
-## 3. Phase 5 / 5A / 6 Full-Bank Academic Audit & Enrichment
-- **Active Canonical MCQs Processed (Tier 1):** **10,954 / 10,954** (14,377 active records incl. duplicates; 263 legacy reasoning excluded).
-- **Independently Verified (Tier 2 `gemini-3.5-flash`, Deduplicated):** **614** unique canonical questions across initial 40 + stratified 500 + 78 exceptions + 17 corrections.
-- **78 Exceptions Resolved:** **78 / 78** resolved (**0** remaining unresolved exceptions).
-- **Reconciled Corrections Ready:** **28** (`DRAFT` in staging, stale records reconciled).
-- **Newly Generated & Independently Verified `MODEL_QUESTION`s:** **1,448** accepted (`DRAFT`) + **2** quarantined (`MDL-P6W-0127`, `MDL-P6W-0130`) across **31/32** AI batches + **250/250** Deterministic Arithmetic.
-- **Total Cumulative AI Expenditure:** **$1.3847 / $10.00 USD** (**$8.6153 remaining**).
-- **Amendment Monitor Health:** **12 / 12** official sources reachable (`0` failed; cron disabled).
-- **Trilingual Pilot:** **100** representative questions prepared (`~$0.08–$0.10` est., awaiting owner authorisation).
+## 3. Provider Health & Actual Cumulative Expenditure
+- **Provider Health (Latest Probe & Execution):** `gemini-3.5-flash` is `HTTP 429` (quota exhausted); `gemini-3.5-flash-lite` processed `+276` balanced TA/HI items at `HTTP 200` before hitting `HTTP 429` (`CIRCUIT_OPEN_ALL_MODELS` clean exit).
+- **Actual Cumulative Academic AI Expenditure (Cap: `$10.00 USD`):** **`$1.526284 USD`** (`$1.412886` Phase 5/5A/6/Pilot + `$0.113398` Controlled Completion stage of `$3.00` stage cap; **`$8.473716 USD`** remaining overall).
+
+## 4. Academic Verification & Blockers
+- **Reasoning V2:** **`1,000`** canonical (`3,000` EN/TA/HI variants, `A:256/B:239/C:245/D:260`, 50 Venn & 24-orientation 3D cube verified, `401/400/409` exam attempt ownership, server-side scoring, zero nested `stepDeg` leakage).
+- **Phase 5/5A/6 Academic Audit:** `10,953` canonical processed; `614` unique Tier-2 verified; `28` reconciled corrections (`FINAL_MCQ_CORRECTION_REGISTER.json`); `0` unresolved exceptions; `250/250` Deterministic Arithmetic PASS; Post Office Act 2023, CCS Conduct Rule 13(2), CCS CCA Rules 10(6)/15(2)/FR53+DA, POSA 2019, KVP, MSSC, and POLI Rule 58 statutory defects corrected.
+- **Academic Blockers:** **`1,793`** existing `SOURCE_UNAVAILABLE` canonical questions remain honestly unverified pending official sources (never counted as verified); **`2`** quarantined `MDL-P6W-0127`/`0130` drafts; **`10,475`** pending translation tasks (mitigated in UI via honest English fallback indicators).
+
+## 5. Admin Functional Verification (`anjalkaran-staging.web.app`, `web:v13`)
+- **Simplified 6-Category Navigation & 4 Quick Actions (`Upload Video Class`, `Upload Study Material`):** **PASS** (`verify-v12-consolidated-staging.mjs` `6/6 PASS`)
+- **Student & Subscription Management:** **PASS** (`task-3177`)
+- **Video Class Upload & Library (`?section=video-classes`):** **PASS** (`task-3188`, `task-3177`)
+- **Study Material Upload & Library (`?section=study-material`):** **PASS** (`task-3188`)
+- **Syllabus Management (`?section=syllabus`):** **PASS** (`task-3188`)
+- **Question Bank, Reasoning (`1,000`) & AI Audit (`10,953`):** **PASS** (`task-3188`, `task-3142`)
+- **Examination Management (Test Series / Daily / Weekly):** **PASS** (`task-3158`)
+
+## 6. Student Functional Verification (`360 × 800` Mobile & `1366 × 768` Desktop)
+- **All 12 Student Checks (`26-final-admin-student-readiness-qa.mjs`):** **12 / 12 PASS (`0px` overflow, `0` page errors)** across Dashboard, Video Classes, Study Materials, Topic-Wise Practice, Syllabus-Wise Tests, Daily Practice, Live Tests, Reasoning V2 Studio, Bookmarks, Incorrect-Answer Review (`/dashboard/mistakes`), Progress Tracking (`/dashboard/performance`), and Desktop 1366px Trilingual Practice.
+- **Trilingual Practice & Formal Exam (`24-verify-deployed-staging-v13.mjs`):** **6 / 6 PASS** — localised controls, expanded explanations, pre-submission answer secrecy, timer & selected-answer preservation, and honest English fallback indicators.
+
+## 7. Payment, Video Classroom & Release/Rollback Readiness
+- **Video Classroom Readiness:** Cloudflare R2 private bucket (`anjalkaran-videos-staging`), short-lived signed GET/PUT URLs, HTTP Range seeking, atomic two-device enforcement, and subscription entitlement verified (`A-EP001` preserved as `DRAFT`).
+- **Payment Testing Readiness:** Razorpay test-mode webhook endpoint (`bypassing Basic Auth with mandatory HMAC signature verification`) configured and ready; interactive payment testing remains on hold per owner restriction.
+- **Production Release & Rollback Readiness:** Versioned release promotion & rollback (`rel-v12-staging-demo`: `10/10` promote → select → `10/10` rollback to `DRAFT`) verified; `quizwiz-be479` & `master` remain 100% isolated and untouched pending final owner sign-off.

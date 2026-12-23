@@ -33,7 +33,7 @@ const PRICING: Record<string, { inPerM: number; outPerM: number }> = {
   'gemini-3.5-flash': { inPerM: 0.30, outPerM: 2.50 },
 };
 
-const MODEL_CHAIN = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+const MODEL_CHAIN = ['gemini-3.5-flash-lite'];
 const cb = new ModelCircuitBreaker(3, 90_000);
 const budget = new BudgetMonitor(STAGE_CAP_USD);
 
@@ -144,19 +144,25 @@ async function main() {
   const glossaryBlock = formatGlossaryPromptBlock();
   let batchesRun = 0;
 
-  // Group into homogeneous batches by (taskType === 'EXPLANATION_REQUIRED' ? 'EXPL' : 'FULL') + lang
-  const explTasks = pending.filter((t) => t.taskType === 'EXPLANATION_REQUIRED');
-  const fullTasks = pending.filter((t) => t.taskType !== 'EXPLANATION_REQUIRED');
-  const orderedGroups = [
-    ...fullTasks.filter((t) => t.lang === 'ta').map((t) => ({ ...t, mode: 'FULL' })),
-    ...fullTasks.filter((t) => t.lang === 'hi').map((t) => ({ ...t, mode: 'FULL' })),
-    ...explTasks.filter((t) => t.lang === 'ta').map((t) => ({ ...t, mode: 'EXPL' })),
-    ...explTasks.filter((t) => t.lang === 'hi').map((t) => ({ ...t, mode: 'EXPL' })),
-  ];
+  // Group into balanced interleaved Tamil & Hindi batches by priority
+  const explTa = pending.filter((t) => t.taskType === 'EXPLANATION_REQUIRED' && t.lang === 'ta').map((t) => ({ ...t, mode: 'EXPL' }));
+  const explHi = pending.filter((t) => t.taskType === 'EXPLANATION_REQUIRED' && t.lang === 'hi').map((t) => ({ ...t, mode: 'EXPL' }));
+  const fullTa = pending.filter((t) => t.taskType !== 'EXPLANATION_REQUIRED' && t.lang === 'ta').map((t) => ({ ...t, mode: 'FULL' }));
+  const fullHi = pending.filter((t) => t.taskType !== 'EXPLANATION_REQUIRED' && t.lang === 'hi').map((t) => ({ ...t, mode: 'FULL' }));
+  const orderedGroups: any[] = [];
+  const pushInterleaved = (a: any[], b: any[]) => {
+    let ia = 0, ib = 0;
+    while (ia < a.length || ib < b.length) {
+      for (let k = 0; k < BATCH_SIZE && ia < a.length; k++) orderedGroups.push(a[ia++]);
+      for (let k = 0; k < BATCH_SIZE && ib < b.length; k++) orderedGroups.push(b[ib++]);
+    }
+  };
+  pushInterleaved(fullTa, fullHi);
+  pushInterleaved(explTa, explHi);
 
   // Process in chunks of same (mode, lang) with bounded concurrency = 3
   const jobStart = Date.now();
-  const SOFT_STOP_MS = 630_000; // clean exit at 10.5m before 12m hard watchdog
+  const SOFT_STOP_MS = 300_000; // clean exit at 5m so we don't block launch readiness
   const CONCURRENCY = 3;
   let idx = 0;
 

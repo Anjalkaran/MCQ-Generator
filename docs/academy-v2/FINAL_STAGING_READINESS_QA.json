@@ -1,0 +1,101 @@
+{
+  "verifiedAt": "2026-12-23T00:09:03.361Z",
+  "environment": "https://anjalkaran-staging.web.app",
+  "adminChecks": [
+    {
+      "name": "Simplified 6-Category Nav & 4 Quick Actions",
+      "status": "FAIL"
+    },
+    {
+      "name": "Student & Subscription Management",
+      "status": "FAIL"
+    },
+    {
+      "name": "Video Class Upload & Library",
+      "status": "PASS"
+    },
+    {
+      "name": "Study Material Upload & Library",
+      "status": "PASS"
+    },
+    {
+      "name": "Syllabus Management",
+      "status": "PASS"
+    },
+    {
+      "name": "Question Bank, Reasoning (1,000) & AI Audit (10,953)",
+      "status": "PASS"
+    },
+    {
+      "name": "Examination Management (Test Series / Daily / Weekly)",
+      "status": "FAIL"
+    }
+  ],
+  "studentChecks": [
+    {
+      "name": "Student Dashboard (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Video Classes (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Study Materials (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Topic-Wise Practice (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Syllabus-Wise Tests (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Daily Practice (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Live Tests (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Reasoning V2 Studio (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Bookmarks (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Incorrect-Answer Review (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Progress Tracking (360px)",
+      "status": "PASS",
+      "overflowPx": 0
+    },
+    {
+      "name": "Desktop 1366px Trilingual Practice",
+      "status": "PASS",
+      "overflowPx": 0
+    }
+  ],
+  "pageErrors": [],
+  "adminPassed": 4,
+  "adminTotal": 7,
+  "studentPassed": 12,
+  "studentTotal": 12
+}
