@@ -8,21 +8,21 @@
 ## 2. Actual Translation Progress & Remaining Queue
 - **Eligible Canonical Inventory:** **`12,401`** (`10,953` existing canonical MCQs + `1,448` accepted `MODEL_QUESTION`s; **`2`** quarantined numerical-limit items excluded).
 - **Complete English MCQs:** **`12,401`** (100%)
-- **Complete Verified Tamil MCQs:** **`5,544`** (`4,847` reused complete + `697` newly completed/pilot; plus `2,260` valid TA missing explanation only)
-- **Complete Verified Hindi MCQs:** **`5,671`** (`5,489` reused complete + `182` newly completed/pilot; plus `2,990` valid HI missing explanation only)
-- **Complete Trilingual MCQs (`EN + TA + HI`):** **`4,440`**
+- **Complete Verified Tamil MCQs:** **`5,571`** (`4,847` reused complete + `724` newly completed/pilot; plus `2,260` valid TA missing explanation only)
+- **Complete Verified Hindi MCQs:** **`5,824`** (`5,489` reused complete + `335` newly completed/pilot; plus `2,990` valid HI missing explanation only)
+- **Complete Trilingual MCQs (`EN + TA + HI`):** **`4,593`**
 - **Reused Valid Production Variants:** **`15,465`** (`TRANSLATION_MIGRATION_MAPPING.json`, `$0.00` AI cost)
-- **Newly Completed Balanced Translations (Controlled Completion):** **`879`** (`+276` in `task-3163` balanced TA/HI recovery)
-- **Remaining Provider-Blocked Eligible Tasks:** **`10,475`** (preserved in `scratch/mcq-audit/controlled-completion-checkpoint.json` for resumption when Gemini quota resets).
+- **Newly Completed Balanced Translations (Controlled Completion):** **`1,059`** (`+180` in `task-3209` balanced TA/HI continuation)
+- **Remaining Provider-Blocked Eligible Tasks:** **`10,295`** (preserved in `scratch/mcq-audit/controlled-completion-checkpoint.json` for resumption when Gemini quota resets).
 
 ## 3. Provider Health & Actual Cumulative Expenditure
-- **Provider Health (Latest Probe & Execution):** `gemini-3.5-flash` is `HTTP 429` (quota exhausted); `gemini-3.5-flash-lite` processed `+276` balanced TA/HI items at `HTTP 200` before hitting `HTTP 429` (`CIRCUIT_OPEN_ALL_MODELS` clean exit).
-- **Actual Cumulative Academic AI Expenditure (Cap: `$10.00 USD`):** **`$1.526284 USD`** (`$1.412886` Phase 5/5A/6/Pilot + `$0.113398` Controlled Completion stage of `$3.00` stage cap; **`$8.473716 USD`** remaining overall).
+- **Provider Health (Latest Probe & Execution):** `gemini-3.5-flash` is `HTTP 429` (quota exhausted); `gemini-3.5-flash-lite` processed `+180` balanced TA/HI items at `HTTP 200` before hitting `HTTP 429` (`CIRCUIT_OPEN_ALL_MODELS` clean exit).
+- **Actual Cumulative Academic AI Expenditure (Cap: `$10.00 USD`):** **`$1.554973 USD`** (`$1.412886` Phase 5/5A/6/Pilot + `$0.142087` Controlled Completion stage of `$3.00` stage cap; **`$8.445027 USD`** remaining overall).
 
 ## 4. Academic Verification & Blockers
 - **Reasoning V2:** **`1,000`** canonical (`3,000` EN/TA/HI variants, `A:256/B:239/C:245/D:260`, 50 Venn & 24-orientation 3D cube verified, `401/400/409` exam attempt ownership, server-side scoring, zero nested `stepDeg` leakage).
 - **Phase 5/5A/6 Academic Audit:** `10,953` canonical processed; `614` unique Tier-2 verified; `28` reconciled corrections (`FINAL_MCQ_CORRECTION_REGISTER.json`); `0` unresolved exceptions; `250/250` Deterministic Arithmetic PASS; Post Office Act 2023, CCS Conduct Rule 13(2), CCS CCA Rules 10(6)/15(2)/FR53+DA, POSA 2019, KVP, MSSC, and POLI Rule 58 statutory defects corrected.
-- **Academic Blockers:** **`1,793`** existing `SOURCE_UNAVAILABLE` canonical questions remain honestly unverified pending official sources (never counted as verified); **`2`** quarantined `MDL-P6W-0127`/`0130` drafts; **`10,475`** pending translation tasks (mitigated in UI via honest English fallback indicators).
+- **Academic Blockers:** **`1,793`** existing `SOURCE_UNAVAILABLE` canonical questions remain honestly unverified pending official sources (never counted as verified); **`2`** quarantined `MDL-P6W-0127`/`0130` drafts; **`10,295`** pending translation tasks (mitigated in UI via honest English fallback indicators).
 
 ## 5. Admin Functional Verification (`anjalkaran-staging.web.app`, `web:v13`)
 - **Simplified 6-Category Navigation & 4 Quick Actions (`Upload Video Class`, `Upload Study Material`):** **PASS** (`verify-v12-consolidated-staging.mjs` `6/6 PASS`)
