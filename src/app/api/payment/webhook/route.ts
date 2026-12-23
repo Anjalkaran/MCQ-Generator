@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { getFirebaseDb } from '@/lib/firebase-admin';
 import { RAZORPAY_WEBHOOK_SECRET } from '@/lib/constants';
 import { activatePackageEntitlements, reconcileRefundEntitlements } from '@/lib/subscriptions/activation';
+import { releaseUpgradeReservation } from '@/lib/subscriptions/upgrades';
 
 export const runtime = 'nodejs';
 
@@ -105,6 +106,9 @@ export async function POST(req: NextRequest) {
           },
           { merge: true }
         );
+        if (payment.order_id) {
+          await releaseUpgradeReservation({ db, orderId: payment.order_id, reason: 'payment_failed' });
+        }
         await db.collection('paymentEvents').add({
           event,
           paymentId: payment.id,
@@ -126,6 +130,9 @@ export async function POST(req: NextRequest) {
           refundId: refund?.id || '',
           amountInPaise: Number(refund?.amount || payment?.amount || 0),
         });
+        if (payment.order_id) {
+          await releaseUpgradeReservation({ db, orderId: payment.order_id, reason: 'payment_failed' });
+        }
         await db.collection('paymentEvents').add({
           event,
           paymentId,

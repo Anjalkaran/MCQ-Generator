@@ -8,6 +8,7 @@ import {
   type PurchasableExamCode,
 } from '@/lib/subscriptions/course-catalog';
 import { calculatePlanExpiry, getPlanById } from '@/lib/subscriptions/plans';
+import { consumeUpgradeCredit } from '@/lib/subscriptions/upgrades';
 import type { ExamEntitlementRecord, ExamEntitlementsMap } from '@/lib/subscriptions/entitlements';
 
 export async function loadExamCyclesAdmin(db: Firestore): Promise<Record<PurchasableExamCode, ExamCycleConfig>> {
@@ -132,6 +133,11 @@ export async function activatePackageEntitlements(params: {
 
     await userRef.update(updateData);
 
+    const isUpgrade = Boolean(snapshot?.isUpgrade);
+    if (isUpgrade && orderId) {
+      await consumeUpgradeCredit({ db, orderId, upgradePaymentId: paymentId });
+    }
+
     await db
       .collection('payments')
       .doc(paymentId)
@@ -142,7 +148,7 @@ export async function activatePackageEntitlements(params: {
           userId,
           userName,
           planId: catalogPkg.id,
-          planName: catalogPkg.name,
+          planName: isUpgrade ? `${catalogPkg.name} (Upgrade)` : catalogPkg.name,
           courseType: catalogPkg.courseType,
           includedExams: catalogPkg.includedExams,
           pricingVersion: catalogPkg.pricingVersion,
@@ -151,6 +157,15 @@ export async function activatePackageEntitlements(params: {
           currency: 'INR',
           status: 'verified',
           refundStatus: 'none',
+          isUpgrade,
+          ...(isUpgrade
+            ? {
+                upgradePolicyVersion: snapshot?.upgradePolicyVersion || null,
+                originalPackagePricePaise: snapshot?.completeCoursePricePaise || catalogPkg.priceInPaise,
+                appliedUpgradeCreditPaise: snapshot?.eligibleCreditPaise || 0,
+                upgradedFromPaymentIds: snapshot?.originalPaymentReferences || [],
+              }
+            : {}),
           source,
           proValidUntil: finalProValidUntil ? finalProValidUntil.toISOString() : null,
           verifiedAt: now,
@@ -247,12 +262,17 @@ export async function reconcileRefundEntitlements(params: {
   if (!paySnap.exists) return { found: false };
 
   const payData = paySnap.data() || {};
+  if (payData.refundStatus === 'refunded' && payData.refundId === refundId) {
+    return { found: true, idempotent: true, userUpdated: false, revokedCount: 0 };
+  }
+  const hasConsumedCredit = Number(payData.consumedCreditPaise || 0) > 0;
   await payRef.set(
     {
       refundStatus: 'refunded',
       refundId,
       refundAmountInPaise: amountInPaise,
       refundedAt: nowIso,
+      ...(hasConsumedCredit || payData.isUpgrade ? { reconciliationRequired: true } : {}),
     },
     { merge: true }
   );

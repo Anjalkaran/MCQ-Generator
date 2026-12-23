@@ -7,7 +7,7 @@ import { SUBSCRIPTION_PLANS } from '@/lib/subscriptions/plans';
 import {
   COURSE_PACKAGES,
   DEFAULT_EXAM_CYCLES,
-  UPGRADE_POLICY_DRAFT,
+  UPGRADE_POLICY,
   type ExamCycleConfig,
   type PurchasableExamCode,
 } from '@/lib/subscriptions/course-catalog';
@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   CreditCard,
   Crown,
+  Download,
   History,
   Loader2,
   Lock,
@@ -38,6 +39,7 @@ export function SubscriptionManagement() {
   const [users, setUsers] = useState<any[]>([]);
   const [cycles, setCycles] = useState<Record<PurchasableExamCode, ExamCycleConfig>>(DEFAULT_EXAM_CYCLES);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -66,14 +68,16 @@ export function SubscriptionManagement() {
     try {
       const db = getFirebaseDb();
       if (!db) return;
-      const [paySnap, userSnap, cycSnap, logSnap] = await Promise.all([
+      const [paySnap, userSnap, cycSnap, logSnap, resSnap] = await Promise.all([
         getDocs(collection(db, 'payments')),
         getDocs(collection(db, 'users')),
         getDocs(collection(db, 'examCycles')),
         getDocs(collection(db, 'subscriptionAuditLogs')).catch(() => null),
+        getDocs(collection(db, 'creditReservations')).catch(() => null),
       ]);
       setPayments(paySnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setUsers(userSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      if (resSnap) setReservations(resSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
 
       const merged = { ...DEFAULT_EXAM_CYCLES };
       cycSnap.docs.forEach((d) => {
@@ -316,8 +320,13 @@ export function SubscriptionManagement() {
             </div>
           </div>
 
-          <div className="rounded-xl bg-amber-50/60 border border-amber-200 p-4 text-xs text-amber-900">
-            <strong>Prepared Upgrade Policy (INACTIVE — Awaiting Owner Approval):</strong> Standalone Test Batch → Complete Course differential amounts prepared: MTS ₹{UPGRADE_POLICY_DRAFT.standaloneUpgradeAmountsPaise.MTS / 100}, Postman ₹{UPGRADE_POLICY_DRAFT.standaloneUpgradeAmountsPaise.POSTMAN / 100}, PA/SA ₹{UPGRADE_POLICY_DRAFT.standaloneUpgradeAmountsPaise.PA / 100}.
+          <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 text-xs text-emerald-950 space-y-1">
+            <div>
+              <strong>Approved Upgrade Policy ({UPGRADE_POLICY.version}) — Active in Staging:</strong> Standalone upgrades: MTS ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_mts / 100}, Postman ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_postman / 100}, PA/SA ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_pa / 100}.
+            </div>
+            <div>
+              Combined upgrades: Postman+MTS ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_postman_mts / 100}, PA+MTS ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_pa_mts / 100}, PA+Postman ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_pa_postman / 100}, All 3 ₹{UPGRADE_POLICY.standardUpgradeExamplesPaise.complete_pa_postman_mts / 100}.
+            </div>
           </div>
         </div>
       )}
@@ -510,8 +519,9 @@ export function SubscriptionManagement() {
                     <th className="px-4 py-3">Payment ID</th>
                     <th className="px-4 py-3">Student</th>
                     <th className="px-4 py-3">Package</th>
-                    <th className="px-4 py-3">Amount</th>
+                    <th className="px-4 py-3">Amount / Credit</th>
                     <th className="px-4 py-3">Status / Refund</th>
+                    <th className="px-4 py-3">Receipt</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -520,17 +530,64 @@ export function SubscriptionManagement() {
                       <td className="px-4 py-2.5 font-mono">{p.id}</td>
                       <td className="px-4 py-2.5">{p.userName || p.userId}</td>
                       <td className="px-4 py-2.5">{p.planName || p.planId}</td>
-                      <td className="px-4 py-2.5 font-bold">₹{p.amountInr}</td>
+                      <td className="px-4 py-2.5 font-bold">
+                        ₹{p.amountInr}
+                        {p.consumedCreditPaise ? <span className="block text-[10px] text-amber-700">Credit consumed: ₹{p.consumedCreditPaise / 100}</span> : null}
+                        {p.appliedUpgradeCreditPaise ? <span className="block text-[10px] text-[#15803D]">Upgrade credit: ₹{p.appliedUpgradeCreditPaise / 100}</span> : null}
+                      </td>
                       <td className="px-4 py-2.5">
                         <span className="px-2 py-0.5 rounded bg-emerald-50 text-[#15803D] font-bold uppercase mr-1">{p.status}</span>
                         {p.refundStatus === 'refunded' && (
                           <span className="px-2 py-0.5 rounded bg-rose-50 text-[#D62927] font-bold uppercase">REFUNDED</span>
                         )}
                       </td>
+                      <td className="px-4 py-2.5">
+                        {p.status === 'verified' ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-[11px]"
+                            onClick={async () => {
+                              const tok = await getFirebaseAuth()?.currentUser?.getIdToken();
+                              if (!tok) return;
+                              const res = await fetch(`/api/payment/receipt?paymentId=${encodeURIComponent(p.id)}`, {
+                                headers: { Authorization: `Bearer ${tok}` },
+                              });
+                              if (!res.ok) return;
+                              const blob = await res.blob();
+                              const u = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = u;
+                              a.download = `Anjalkaran-Receipt-${p.id.slice(-10)}.pdf`;
+                              a.click();
+                              URL.revokeObjectURL(u);
+                            }}
+                          >
+                            <Download className="h-3 w-3 mr-1" /> PDF
+                          </Button>
+                        ) : '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            )}
+          </div>
+
+          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+            <h3 className="text-sm font-bold text-[#0F172A]">Upgrade Credit Reservations &amp; Consumption ({reservations.length})</h3>
+            {reservations.length === 0 ? (
+              <p className="text-xs text-slate-500">No upgrade credit reservations recorded yet.</p>
+            ) : (
+              <div className="space-y-1.5 text-xs">
+                {reservations.map((r) => (
+                  <div key={r.id} className="border-b border-slate-100 pb-1.5 flex flex-wrap justify-between gap-2">
+                    <span><strong>{r.targetPackageId}</strong> — Credit: ₹{(r.totalCreditPaise || 0) / 100} | Payable: ₹{(r.finalPayablePaise || 0) / 100}</span>
+                    <span className="uppercase font-bold text-slate-700">{r.status}</span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

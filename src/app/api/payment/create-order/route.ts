@@ -9,6 +9,7 @@ import {
   type CourseType,
 } from '@/lib/subscriptions/course-catalog';
 import { loadExamCyclesAdmin } from '@/lib/subscriptions/activation';
+import { computeUpgradeQuote, reserveUpgradeCredit } from '@/lib/subscriptions/upgrades';
 import crypto from 'crypto';
 
 export const runtime = 'nodejs';
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { userId, planType, packageId, courseType, exams, amount, amountInPaise: clientPaise } = body as {
+    const { userId, planType, packageId, courseType, exams, amount, amountInPaise: clientPaise, isUpgrade } = body as {
       userId?: string;
       planType?: string;
       packageId?: string;
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
       exams?: string[];
       amount?: number;
       amountInPaise?: number;
+      isUpgrade?: boolean;
     };
 
     if (!userId) {
@@ -73,10 +75,24 @@ export async function POST(req: NextRequest) {
       resolvedPkg = getCoursePackageById(resolvedId);
     }
 
-    // In staging, allow all 14 approved Course Packages + legacy live plans.
+    // In staging, allow all 14 approved Course Packages + approved Test Batch -> Complete Course upgrades.
     // In production, keep existing ₹99 / ₹199 live plans untouched unless explicitly approved.
     if (resolvedPkg && isStaging) {
-      const expectedPaise = resolvedPkg.priceInPaise;
+      const db = getFirebaseDb();
+      let expectedPaise = resolvedPkg.priceInPaise;
+      let upgradeQuote: Awaited<ReturnType<typeof computeUpgradeQuote>> | null = null;
+
+      if (isUpgrade) {
+        upgradeQuote = await computeUpgradeQuote({ db, userId: String(userId), targetPackageId: resolvedPkg.id });
+        if (!upgradeQuote.eligible) {
+          return NextResponse.json(
+            { code: upgradeQuote.reasonCode || 'UPGRADE_NOT_ELIGIBLE', error: upgradeQuote.reason || 'Upgrade not eligible.' },
+            { status: upgradeQuote.reasonCode === 'CROSS_ACCOUNT_PAYMENT_DENIED' ? 403 : 400 }
+          );
+        }
+        expectedPaise = upgradeQuote.finalPayablePaise;
+      }
+
       if (typeof clientPaise === 'number' && clientPaise !== expectedPaise) {
         return NextResponse.json(
           { code: 'TAMPERED_AMOUNT', error: 'Client amount does not match authoritative package price.' },
@@ -102,10 +118,23 @@ export async function POST(req: NextRequest) {
           courseType: resolvedPkg.courseType,
           includedExams: resolvedPkg.includedExams.join(','),
           pricingVersion: resolvedPkg.pricingVersion,
+          isUpgrade: isUpgrade ? 'true' : 'false',
+          ...(upgradeQuote ? { upgradePolicyVersion: upgradeQuote.upgradePolicyVersion } : {}),
         },
       });
 
-      const db = getFirebaseDb();
+      if (isUpgrade && upgradeQuote) {
+        try {
+          await reserveUpgradeCredit({ db, orderId: order.id, userId: String(userId), quote: upgradeQuote });
+        } catch (resErr: any) {
+          const code = resErr?.message === 'CREDIT_ALREADY_RESERVED' ? 'CREDIT_ALREADY_RESERVED' : 'RESERVATION_FAILED';
+          return NextResponse.json(
+            { code, error: 'Upgrade credit is already reserved or consumed by another order.' },
+            { status: 409 }
+          );
+        }
+      }
+
       const cycles = await loadExamCyclesAdmin(db);
       const cycleSnapshots: Record<string, any> = {};
       for (const ex of resolvedPkg.includedExams) {
@@ -124,6 +153,18 @@ export async function POST(req: NextRequest) {
         pricingVersion: resolvedPkg.pricingVersion,
         packageSnapshot: resolvedPkg,
         examCycleSnapshots: cycleSnapshots,
+        isUpgrade: Boolean(isUpgrade && upgradeQuote),
+        ...(upgradeQuote
+          ? {
+              upgradePolicyVersion: upgradeQuote.upgradePolicyVersion,
+              completeCoursePricePaise: upgradeQuote.completeCoursePricePaise,
+              eligibleCreditPaise: upgradeQuote.eligibleCreditPaise,
+              allocations: upgradeQuote.allocations,
+              originalPaymentReferences: Array.from(
+                new Set(upgradeQuote.allocations.map((a) => a.originalPaymentId))
+              ),
+            }
+          : {}),
         status: 'created',
         createdAt: new Date().toISOString(),
       });
@@ -133,6 +174,13 @@ export async function POST(req: NextRequest) {
         packageId: resolvedPkg.id,
         packageName: resolvedPkg.name,
         pricingVersion: resolvedPkg.pricingVersion,
+        isUpgrade: Boolean(isUpgrade && upgradeQuote),
+        ...(upgradeQuote
+          ? {
+              eligibleCreditPaise: upgradeQuote.eligibleCreditPaise,
+              completeCoursePricePaise: upgradeQuote.completeCoursePricePaise,
+            }
+          : {}),
       });
     }
 

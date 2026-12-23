@@ -21,6 +21,8 @@ interface PaymentButtonProps {
   packageName?: string;
   courseType?: CourseType;
   exams?: PurchasableExamCode[];
+  isUpgrade?: boolean;
+  label?: string;
   disabled?: boolean;
   onPaymentSuccess: (details: {
     razorpay_payment_id: string;
@@ -38,6 +40,8 @@ export default function PaymentButton({
   packageName,
   courseType,
   exams,
+  isUpgrade,
+  label,
   disabled,
   onPaymentSuccess,
   onPaymentError,
@@ -94,6 +98,7 @@ export default function PaymentButton({
           userId: user.uid,
           packageId: planType,
           planType,
+          ...(isUpgrade ? { isUpgrade: true } : {}),
           ...(courseType && exams ? { courseType, exams } : {}),
         }),
       });
@@ -164,7 +169,11 @@ export default function PaymentButton({
       className="w-full bg-[#D62927] hover:bg-[#b51f1d] text-white font-bold text-base h-12 rounded-xl"
       size="lg"
     >
-      {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : `Pay ₹${amount.toLocaleString('en-IN')}`}
+      {loading ? (
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      ) : (
+        label || `Pay ₹${amount.toLocaleString('en-IN')}`
+      )}
     </Button>
   );
 }

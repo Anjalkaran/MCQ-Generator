@@ -65,18 +65,62 @@ export const STANDALONE_PRICES_INR: Record<CourseType, Record<PurchasableExamCod
   test_batch: { MTS: 199, POSTMAN: 249, PA: 399 },
 };
 
+export const UPGRADE_POLICY_VERSION = '2026.12.upgrade.v1';
+
 /**
- * Future Test Batch -> Complete Course upgrade amounts (PREPARED ONLY — NOT ACTIVE FOR BILLING).
+ * Approved Test Batch -> Complete Course Upgrade Policy.
+ * - Activated in Cloud Staging (`NEXT_PUBLIC_APP_ENV === 'staging'`); production activation
+ *   remains gated on final production deployment approval.
+ * - Actual upgrade payable is always computed server-side from verified payment records.
  */
-export const UPGRADE_POLICY_DRAFT = {
-  active: false,
-  requiresOwnerApproval: true,
-  standaloneUpgradeAmountsPaise: {
-    MTS: 180000, // ₹1,800
-    POSTMAN: 225000, // ₹2,250
-    PA: 310000, // ₹3,100
+export const UPGRADE_POLICY = {
+  version: UPGRADE_POLICY_VERSION,
+  activeInStaging: true,
+  activeInProduction: false,
+  standardUpgradeExamplesPaise: {
+    complete_mts: 180000, // ₹1,999 - ₹199 = ₹1,800
+    complete_postman: 225000, // ₹2,499 - ₹249 = ₹2,250
+    complete_pa: 310000, // ₹3,499 - ₹399 = ₹3,100
+    complete_postman_mts: 265100, // ₹2,999 - ₹348 = ₹2,651
+    complete_pa_mts: 350100, // ₹3,999 - ₹498 = ₹3,501
+    complete_pa_postman: 395100, // ₹4,499 - ₹548 = ₹3,951
+    complete_pa_postman_mts: 435200, // ₹4,999 - ₹647 = ₹4,352
   },
 } as const;
+
+/**
+ * Deterministic proportional credit allocation for combined Test Batch payments (integer paise).
+ * Ensures sum of allocated shares across `includedExams` equals `netPaidPaise` exactly.
+ */
+export function allocateCombinedTestBatchCreditPaise(
+  includedExams: PurchasableExamCode[],
+  netPaidPaise: number
+): Record<PurchasableExamCode, number> {
+  const result: Partial<Record<PurchasableExamCode, number>> = {};
+  if (includedExams.length === 0 || netPaidPaise <= 0) {
+    return { MTS: 0, POSTMAN: 0, PA: 0 };
+  }
+  const weights = includedExams.map((ex) => ({
+    exam: ex,
+    weight: STANDALONE_PRICES_INR.test_batch[ex] || 1,
+  }));
+  const totalWeight = weights.reduce((s, w) => s + w.weight, 0);
+  let allocatedSum = 0;
+  weights.forEach((w, idx) => {
+    if (idx === weights.length - 1) {
+      result[w.exam] = Math.max(0, netPaidPaise - allocatedSum);
+    } else {
+      const share = Math.floor((netPaidPaise * w.weight) / totalWeight);
+      result[w.exam] = share;
+      allocatedSum += share;
+    }
+  });
+  return {
+    MTS: result.MTS || 0,
+    POSTMAN: result.POSTMAN || 0,
+    PA: result.PA || 0,
+  };
+}
 
 export const DEFAULT_EXAM_CYCLES: Record<PurchasableExamCode, ExamCycleConfig> = {
   MTS: {

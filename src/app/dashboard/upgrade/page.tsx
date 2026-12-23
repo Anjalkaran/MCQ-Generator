@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { collection, doc, getDocs, query, where } from 'firebase/firestore';
 import { useDashboard } from '@/context/dashboard-context';
-import { getFirebaseDb } from '@/lib/firebase';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase';
 import PaymentButton from '@/components/quiz/payment-button';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   FileText,
   GraduationCap,
   Loader2,
@@ -59,6 +60,12 @@ const UI_COPY: Record<Lang, Record<string, string>> = {
     oneTimeNote: 'One-time payment. No automatic recurring charges.',
     continueLearning: 'Continue Learning',
     viewHistory: 'Payment History',
+    upgradeOfferTitle: 'Upgrade to Complete Course',
+    originalPaidLabel: 'Original Test Batch Paid',
+    eligibleCreditLabel: 'Eligible Upgrade Credit',
+    completePriceLabel: 'Complete Course Price',
+    finalUpgradeLabel: 'Final Upgrade Payable',
+    downloadReceipt: 'Download Receipt',
   },
   ta: {
     pageTitle: 'பாடத்திட்டங்கள் & சந்தா',
@@ -81,6 +88,12 @@ const UI_COPY: Record<Lang, Record<string, string>> = {
     oneTimeNote: 'ஒருமுறை மட்டுமே கட்டணம். தானியங்கி மாதாந்திர பிடித்தம் இல்லை.',
     continueLearning: 'கற்றலைத் தொடரவும்',
     viewHistory: 'கட்டண வரலாறு',
+    upgradeOfferTitle: 'முழுப் பாடத்திட்டத்திற்கு மேம்படுத்தவும்',
+    originalPaidLabel: 'முன்பு செலுத்திய தொகை',
+    eligibleCreditLabel: 'தகுதியான கழிவு (Credit)',
+    completePriceLabel: 'முழுப் பாடத்திட்ட விலை',
+    finalUpgradeLabel: 'செலுத்த வேண்டிய மேம்படுத்தல் தொகை',
+    downloadReceipt: 'ரசீது பதிவிறக்கம்',
   },
   hi: {
     pageTitle: 'कोर्स और सब्सक्रिप्शन',
@@ -88,7 +101,7 @@ const UI_COPY: Record<Lang, Record<string, string>> = {
     myCourses: 'मेरे कोर्स और सक्रिय एक्सेस',
     chooseType: '1. कोर्स का प्रकार चुनें',
     completeTitle: 'कम्प्लीट कोर्स (Complete Course)',
-    completeSub: 'वीडियो मास्टरक्लास + स्टडी मटेरियल + सभी MCQ और मॉक टेस्ट',
+    completeSub: 'वीडियो मास्टरक्लास + स्टडी मटियल + सभी MCQ और मॉक टेस्ट',
     completeValidity: 'संबंधित परीक्षा तक मान्य',
     testTitle: 'केवल टेस्ट बैच (Test Batch)',
     testSub: 'प्रैक्टिस MCQ + सिलेबस टेस्ट + डेली/वीकली/मॉक टेस्ट + PYQ (वीडियो/PDF नहीं)',
@@ -103,6 +116,12 @@ const UI_COPY: Record<Lang, Record<string, string>> = {
     oneTimeNote: 'एक बार का भुगतान। कोई ऑटो-रिन्यूअल शुल्क नहीं।',
     continueLearning: 'पढ़ाई जारी रखें',
     viewHistory: 'भुगतान इतिहास',
+    upgradeOfferTitle: 'कम्प्लीट कोर्स में अपग्रेड करें',
+    originalPaidLabel: 'टेस्ट बैच भुगतान राशि',
+    eligibleCreditLabel: 'योग्य अपग्रेड क्रेडिट',
+    completePriceLabel: 'कम्प्लीट कोर्स मूल्य',
+    finalUpgradeLabel: 'देय अपग्रेड राशि',
+    downloadReceipt: 'रसीद डाउनलोड करें',
   },
 };
 
@@ -130,6 +149,8 @@ export default function UpgradePage() {
   const [cycles, setCycles] = useState<Record<PurchasableExamCode, ExamCycleConfig>>(DEFAULT_EXAM_CYCLES);
   const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [upgradeQuotes, setUpgradeQuotes] = useState<any[]>([]);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     const db = getFirebaseDb();
@@ -153,7 +174,50 @@ export default function UpgradePage() {
         setPaymentHistory(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       })
       .catch(() => {});
+
+    user
+      .getIdToken()
+      .then((tok) =>
+        fetch('/api/payment/upgrade-quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+          body: JSON.stringify({}),
+        })
+      )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.quotes) setUpgradeQuotes(d.quotes.filter((q: any) => q.eligible));
+      })
+      .catch(() => {});
   }, [user]);
+
+  const handleDownloadReceipt = async (paymentId: string) => {
+    if (!user) return;
+    setDownloadingId(paymentId);
+    try {
+      const tok = await user.getIdToken();
+      const res = await fetch(`/api/payment/receipt?paymentId=${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Bearer ${tok}` },
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Receipt unavailable for this payment.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Anjalkaran-Receipt-${paymentId.slice(-10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      toast({ title: 'Receipt Unavailable', description: e.message, variant: 'destructive' });
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const t = UI_COPY[lang];
 
@@ -348,6 +412,49 @@ export default function UpgradePage() {
               ))}
             </div>
 
+            {upgradeQuotes.length > 0 && (
+              <div className="rounded-xl border-2 border-[#E8B529] bg-amber-50/40 p-4 space-y-3">
+                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[#D62927]" />
+                  {t.upgradeOfferTitle}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {upgradeQuotes.map((q: any) => (
+                    <div key={q.targetPackage.id} className="rounded-xl bg-white border border-slate-200 p-4 space-y-2 text-xs">
+                      <div className="font-bold text-sm text-[#0F172A]">{q.targetPackage.name}</div>
+                      <div className="text-slate-600">Exams: {q.targetPackage.includedExams.join(' + ')} • Valid until applicable exam</div>
+                      <div className="space-y-1 pt-1 border-t border-slate-100">
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">{t.completePriceLabel}</span>
+                          <span>₹{(q.completeCoursePricePaise / 100).toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between text-[#15803D] font-semibold">
+                          <span>{t.eligibleCreditLabel}</span>
+                          <span>− ₹{(q.eligibleCreditPaise / 100).toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between font-bold text-sm text-[#0F172A] pt-1 border-t">
+                          <span>{t.finalUpgradeLabel}</span>
+                          <span className="text-[#D62927]">₹{(q.finalPayablePaise / 100).toLocaleString('en-IN')}</span>
+                        </div>
+                      </div>
+                      <PaymentButton
+                        user={userData}
+                        amount={q.finalPayablePaise / 100}
+                        planType={q.targetPackage.id}
+                        packageName={`${q.targetPackage.name} (Upgrade)`}
+                        courseType="complete"
+                        exams={q.targetPackage.includedExams}
+                        isUpgrade
+                        label={`${t.upgradeOfferTitle} — ₹${(q.finalPayablePaise / 100).toLocaleString('en-IN')}`}
+                        onPaymentSuccess={handleSuccessfulPayment}
+                        onPaymentError={() => {}}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {showHistory && (
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="text-sm font-bold text-[#0F172A] mb-2">Verified Payment History</h3>
@@ -361,9 +468,28 @@ export default function UpgradePage() {
                           <span className="font-semibold text-[#0F172A]">{p.planName || p.planId}</span>
                           <span className="text-slate-500 ml-2">ID: {p.paymentId || p.id}</span>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-[#15803D]">₹{p.amountInr}</span>
                           <span className="uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">{p.status}</span>
+                          {p.status === 'verified' ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={downloadingId === (p.paymentId || p.id)}
+                              onClick={() => handleDownloadReceipt(p.paymentId || p.id)}
+                              className="h-7 text-[11px]"
+                            >
+                              {downloadingId === (p.paymentId || p.id) ? (
+                                <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                              ) : (
+                                <Download className="h-3 w-3 mr-1" />
+                              )}
+                              {t.downloadReceipt}
+                            </Button>
+                          ) : (
+                            <span className="text-[11px] text-slate-400">Receipt unavailable</span>
+                          )}
                         </div>
                       </div>
                     ))}

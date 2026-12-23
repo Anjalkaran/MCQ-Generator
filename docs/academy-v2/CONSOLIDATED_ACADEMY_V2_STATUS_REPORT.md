@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00018-rqk`, `web:v18`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00019-ncc`, `web:v19`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -62,3 +62,18 @@
   - **Live Cloud Staging Order & Security Verification (`38-verify-pricing-staging-e2e.mjs --api-only`):** **19 / 19 PASS** (all 14 live Razorpay Test Mode orders verified in exact paise, `IP_COURSE_COMING_SOON` 400, `INVALID_PACKAGE` 400, `TAMPERED_AMOUNT` 400, `[SIMULATED]` signed webhook activation + idempotent replay + refund isolation).
   - **Headless Browser UI Screenshots:** Blocked by intermittent outbound `ERR_CONNECTION_TIMED_OUT` from the local Windows host to Firebase Hosting/Firestore WebChannel; interactive UI & live Razorpay Test Mode checkout remain open for owner acceptance on `https://anjalkaran-staging.web.app/dashboard/upgrade` and `/dashboard/admin?section=subscriptions`.
 - **Pending Owner Policy Decisions Before Production:** (1) GST / tax treatment & invoice format, (2) final refund window rules, and (3) activation approval for the prepared standalone Test Batch → Complete Course upgrade policy (`MTS ₹1,800`, `POSTMAN ₹2,250`, `PA ₹3,100`, currently `active: false`).
+
+## 9. Approved Business Policies, Course Upgrades & Payment Receipts (`web:v19`)
+- **Approved Upgrade Policy (`UPGRADE_POLICY`, `v2026.12.upgrade.v1`, Active in Staging Only):** Replaced `UPGRADE_POLICY_DRAFT` in `src/lib/subscriptions/course-catalog.ts` and implemented server-authoritative upgrade calculation, transactional credit reservation (`creditReservations/{orderId}`), consumption, and release on failure (`src/lib/subscriptions/upgrades.ts`, `/api/payment/upgrade-quote`, `/api/payment/create-order`). Production activation remains gated on final owner approval (`activeInProduction: false`).
+- **All 7 Standard Upgrade Calculations Verified Live (`web:v19`):**
+  - Standalone: `MTS` `₹1,800` (`180000` paise), `POSTMAN` `₹2,250` (`225000`), `PA/SA` `₹3,100` (`310000`).
+  - Combined: `POSTMAN + MTS` `₹2,651` (`265100`), `PA/SA + MTS` `₹3,501` (`350100`), `PA/SA + POSTMAN` `₹3,951` (`395100`), `All 3` `₹4,352` (`435200`).
+- **Combined-to-Partial Credit Allocation (`allocateCombinedTestBatchCreditPaise`):** Integer paise proportional allocation by standalone Test Batch weights (`MTS: 199`, `POSTMAN: 249`, `PA: 399`) guarantees cumulative allocated credits never exceed net eligible payment (e.g. `POSTMAN + MTS` `₹348` -> `MTS ₹154.58` + `POSTMAN ₹193.42`; `All 3` `₹647` -> `MTS ₹152.01` + `POSTMAN ₹190.20` + `PA ₹304.79`), preserving remaining credit for un-upgraded exams.
+- **Downloadable Payment Receipts (`/api/payment/receipt`, `src/lib/subscriptions/receipt-pdf.ts`):**
+  - Generates clean A4 PDFs using `jspdf` with Academy branding (`#0F172A`, `#D62927`, `#E8B529`, `#15803D`), strictly labeled **`PAYMENT RECEIPT`** (never "GST Tax Invoice"; zero invented GSTIN/tax rates).
+  - Enforces student ownership / Admin RBAC (`401` unauth, `403 UNAUTHORIZED_RECEIPT_ACCESS`) and rejects incomplete/unverified legacy records (`400 RECEIPT_UNAVAILABLE_INCOMPLETE`). Sample generated at `docs/academy-v2/SAMPLE_PAYMENT_RECEIPT.pdf`.
+- **Existing Refund Policy & Legacy Protection:** Repository inspection confirmed only `/privacy` (`src/app/privacy`) exists with **no published refund policy page** in the codebase; no unapproved refund terms were invented, and refund handling remains preserved subject to legal review. Legacy Pro subscribers (`isPro`, `proValidUntil`, `subscribedCategory`) do not receive automatic monetary upgrade credit and retain 100% of their original benefits and expiries.
+- **Verification Results (`web:v19`):**
+  - **Local Unit & Receipt PDF Suite (`37` + `39`):** **11 / 11 PASS** (14 package paise, combo/deselection, IP block, PA-only isolation, Test Batch video/PDF block, cycle expiries/postponement, legacy + mixed entitlements, refund isolation, 7 upgrade formulas, partial allocation, `%PDF-` receipt generation).
+  - **Live Cloud Staging Upgrade, Credit Security & Receipt QA (`40-verify-business-policies-staging.mjs`):** **18 / 18 PASS** (all 7 upgrade quotes, `TAMPERED_AMOUNT` 400, `IP_COURSE_COMING_SOON` 400, transactional reservation `180000`, double-credit block, `[SIMULATED]` `payment.failed` reservation release, `[SIMULATED]` `payment.captured` activation, `401` unauth receipt, `200` `%PDF-` receipt, `TEST_BATCH_EXPIRED` rejection, `CROSS_ACCOUNT_PAYMENT_DENIED`, `403` cross-account receipt).
+- **Browser Connectivity Investigation (§16):** Diagnosed intermittent `ERR_CONNECTION_TIMED_OUT` / `UND_ERR_CONNECT_TIMEOUT` as a local Windows host outbound TCP/IPv6 timeout to `172.217.x.x:443` / `anjalkaran-staging.web.app` (not a deployed app defect; `src/lib/firebase.ts` already uses `experimentalForceLongPolling: true`). Deployed UI visual review & interactive Razorpay Test Mode checkout remain pending at the **Owner Acceptance Gate** alongside GST/invoice format and legal refund policy confirmation.
