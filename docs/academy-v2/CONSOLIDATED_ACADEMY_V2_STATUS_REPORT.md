@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00020-6cg`, `web:v20`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00021-fbx`, `web:v21`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -92,3 +92,20 @@
   - **Unit & Anti-Manipulation Suite (`42-verify-leaderboard-unit.ts`):** **4 / 4 PASS** (IST period boundaries, 1-question & repeat-attempt anti-farming + exam isolation, competitive first-attempt + tie-breaking + percentile, privacy alias & Admin/QA exclusion).
   - **Live Cloud Staging `web:v20` QA (`43-verify-leaderboard-staging.mjs`):** **8 / 8 PASS** (`MTS` weekly / `POSTMAN` monthly / `PA` all-time isolation with zero PII, `IP_RANKING_HOLD` 400, PII alias rejection 400, privacy opt-out 200, premature test closure guard `RESULTS_PENDING_TEST_CLOSURE`, competitive first-attempt-only `firstScore: 14`).
   - **Visual Screenshots Note:** Local Windows outbound headless Chromium `ERR_CONNECTION_TIMED_OUT` limitation noted in §16 applies to live browser screenshot capture; deployed `web:v20` UI on `/dashboard/leaderboard`, `/dashboard/performance`, and `/dashboard` is ready for owner visual acceptance.
+
+## 11. P0 Learn by Topic Availability Regression Resolution (`web:v21`)
+- **Confirmed Root Cause:**
+  1. `getSyllabusMCQs()` (`src/lib/firestore.ts`) downloaded all **202** large `syllabusMCQs` documents (~20+ MB total after the full MODEL_QUESTION & arithmetic release) in a single client-side Firestore query inside `getDashboardData()`, silently catching timeouts/errors and returning `[]` with no error state.
+  2. `syllabus-explorer.tsx` treated `hasAny === false` as `"Coming Soon"` without separating **Content Availability** from **Student Entitlement** (`Upgrade Required`), **Loading**, or **Retrieval Failure** (`Unable to Load` + Retry).
+- **Permanent Fix Implemented:**
+  - Created `src/lib/syllabus/topic-availability.ts` (independent evaluation of MCQs, Videos, Notes, PYQs, Reasoning V2, and IP Descriptive; strict separation of availability vs entitlement; English fallback when TA/HI translations are missing; distinct `LOADING`, `ERROR`, `COMING_SOON`, `LOCKED`, `START`, `CONTINUE`, `COMPLETED` states).
+  - Created lightweight server endpoint `GET /api/syllabus/availability` (`src/app/api/syllabus/availability/route.ts`, ~24.8 KB cached summary vs 20+ MB) and wired it into `syllabus-explorer.tsx` and `topic-hub-modal.tsx` with Retry error handling.
+- **Verified Live Staging Counts (`web:v21`, `46-verify-syllabus-availability-staging.mjs`):**
+  - `Organization of the Department` (`MTS-PA-S1-T1`): **180 MCQs**
+  - `Type of Post Offices` (`MTS-PA-S1-T2`): **72 MCQs**
+  - `Business Hours` (`MTS-PA-S1-T3`): **29 MCQs**
+  - `Payment of postage, stamps and stationery` (`MTS-PA-S1-T4`): **97 MCQs**
+  - `General rules as to packing, sealing and posting...` (`MTS-PA-S1-T5`): **77 MCQs**
+  - **4-Exam Blueprint Availability:** `MTS` **25/25**, `POSTMAN` **58/60**, `PA` **20/20**, `IP` **60/71** (**163/176** accessible).
+- **12-Case Regression Suite (`45-verify-topic-availability-regression.ts`):** **12 / 12 PASS** (MCQs-only, videos-only, notes-only, all resources, no resources, unpublished drafts only, available-but-restricted -> `Upgrade Required`, missing TA/HI English fallback, loading state, retrieval failure -> `Unable to Load`, Reasoning V2, IP descriptive).
+- **Browser Acceptance Note:** Local Windows headless Chromium outbound `ERR_CONNECTION_TIMED_OUT` prevents automated local browser screenshots; owner visual verification of `Learn by Topic -> Post Office Guide Part I` on `https://anjalkaran-staging.web.app` (`web:v21`) is ready.

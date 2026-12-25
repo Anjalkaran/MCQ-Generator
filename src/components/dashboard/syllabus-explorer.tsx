@@ -20,7 +20,13 @@ import {
   IP_BLUEPRINT,
   GROUPB_BLUEPRINT,
 } from '@/lib/exam-blueprints';
-import { cn } from '@/lib/utils';
+import { cn, checkIsPro } from '@/lib/utils';
+import { hasExamVideoAccess, hasExamPremiumPdfAccess } from '@/lib/subscriptions/entitlements';
+import {
+  countPublishedMcqsInDocs,
+  resolveTopicStatusBadge,
+  type TopicResourceCounts,
+} from '@/lib/syllabus/topic-availability';
 import { TopicHubModal, type AlternativeTopicSuggestion } from './topic-hub-modal';
 import { useDashboard } from '@/context/dashboard-context';
 import { t } from '@/lib/i18n/translations';
@@ -48,6 +54,7 @@ const RECENT_SEARCHES_KEY = 'anjalkaran_recent_topic_searches';
 export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
   const {
     user,
+    userData,
     studyMaterials,
     syllabusMCQs,
     videoClasses,
@@ -56,6 +63,36 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
     preferredLanguage,
     isLoading: isDashboardLoading,
   } = useDashboard();
+
+  // Lightweight server-side availability summary (prevents 20MB client Firestore timeouts from showing "Coming Soon")
+  const [availData, setAvailData] = useState<{
+    byTopicId: Record<string, { mcqCount: number; notesCount: number; videoCount: number; pyqCount: number }>;
+    byTopicName: Record<string, { mcqCount: number; notesCount: number; videoCount: number; pyqCount: number }>;
+  } | null>(null);
+  const [availLoading, setAvailLoading] = useState(true);
+  const [availError, setAvailError] = useState(false);
+
+  const loadAvailability = async () => {
+    setAvailLoading(true);
+    setAvailError(false);
+    try {
+      const tok = user ? await user.getIdToken().catch(() => null) : null;
+      const res = await fetch('/api/syllabus/availability', {
+        headers: tok ? { Authorization: `Bearer ${tok}` } : {},
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      setAvailData({ byTopicId: json.byTopicId || {}, byTopicName: json.byTopicName || {} });
+    } catch {
+      setAvailError(true);
+    } finally {
+      setAvailLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAvailability();
+  }, [user?.uid]);
 
   // Level 1 Part filter (All | Part A | Part B)
   const [partFilter, setPartFilter] = useState<'all' | 'partA' | 'partB'>('all');
@@ -183,54 +220,62 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
     return map[examCategory];
   }, [examCategory, syllabi]);
 
-  // Pre-compute resource counts per topic
+  // Pre-compute resource counts per topic (independently across MCQs, Videos, Notes, PYQs, Reasoning, Descriptive)
   const getTopicResources = useMemo(() => {
-    return (topicId: string, topicName: string, subTopics: string[] = []) => {
+    return (topicId: string, topicName: string, subTopics: string[] = []): TopicResourceCounts => {
       const targetId = topicId?.trim();
       const targetName = topicName?.trim().toLowerCase();
 
-      const notesCount = studyMaterials.filter((m) => {
+      const srvById = targetId ? availData?.byTopicId?.[targetId] : undefined;
+      const srvByName = targetName ? availData?.byTopicName?.[targetName] : undefined;
+
+      const ctxNotesCount = studyMaterials.filter((m) => {
+        if ((m as any).status && String((m as any).status).toUpperCase() !== 'PUBLISHED') return false;
         const mId = m.topicId?.trim();
         const mName = m.topicName?.trim().toLowerCase();
         return (targetId && mId === targetId) || (targetName && mName === targetName);
       }).length;
+      const notesCount = Math.max(ctxNotesCount, srvById?.notesCount || 0, srvByName?.notesCount || 0);
 
-      const mcqDocs = syllabusMCQs.filter((m) => {
-        const mId = m.topicId?.trim();
-        const mName = m.topicName?.trim().toLowerCase();
-        return (targetId && mId === targetId) || (targetName && mName === targetName);
-      });
-
-      let mcqCount = 0;
-      mcqDocs.forEach((doc) => {
-        try {
-          if (doc.content) {
-            const parsed = JSON.parse(doc.content);
-            if (Array.isArray(parsed)) mcqCount += parsed.length;
-            else if (Array.isArray(parsed.mcqs)) mcqCount += parsed.mcqs.length;
-            else if (Array.isArray(parsed.questions)) mcqCount += parsed.questions.length;
-          }
-        } catch {
-          // Ignore malformed JSON
-        }
-      });
+      const ctxMcqCount = countPublishedMcqsInDocs(syllabusMCQs as any[], targetId, targetName);
+      const mcqCount = Math.max(ctxMcqCount, srvById?.mcqCount || 0, srvByName?.mcqCount || 0);
+      const pyqCount = Math.max(srvById?.pyqCount || 0, srvByName?.pyqCount || 0);
 
       const tnLower = topicName?.trim().toLowerCase() || '';
       const isReasoningTopic = tnLower.includes('reasoning and analytical ability');
       const isDescriptiveTopic = /noting in approx|drafting in approx|draft major penalty charge sheet/.test(tnLower);
       const effectiveMcqCount = isReasoningTopic ? 1000 : mcqCount;
 
-      const videoCount = matchVideosForTopic([...(lessons || []), ...(videoClasses || [])], topicId, topicName, subTopics).length;
+      const ctxVideoCount = matchVideosForTopic(
+        [...(lessons || []), ...(videoClasses || [])].filter(
+          (v: any) => !v.status || String(v.status).toUpperCase() === 'PUBLISHED'
+        ),
+        topicId,
+        topicName,
+        subTopics
+      ).length;
+      const videoCount = Math.max(ctxVideoCount, srvById?.videoCount || 0, srvByName?.videoCount || 0);
+
       return {
         notesCount,
         mcqCount: effectiveMcqCount,
         videoCount,
+        pyqCount,
         isReasoningTopic,
         isDescriptiveTopic,
-        hasAny: notesCount > 0 || effectiveMcqCount > 0 || videoCount > 0 || isDescriptiveTopic,
+        hasAny: notesCount > 0 || effectiveMcqCount > 0 || videoCount > 0 || pyqCount > 0 || isDescriptiveTopic,
       };
     };
-  }, [studyMaterials, syllabusMCQs, videoClasses, lessons]);
+  }, [studyMaterials, syllabusMCQs, videoClasses, lessons, availData]);
+
+  const studentEntitlements = useMemo(
+    () => ({
+      canPracticeMcqs: checkIsPro(userData || null, examCategory),
+      canWatchVideos: hasExamVideoAccess(userData as any, examCategory),
+      canReadPremiumNotes: hasExamPremiumPdfAccess(userData as any, examCategory),
+    }),
+    [userData, examCategory]
+  );
 
   // Flatten all topics for instant global search (2-tap access!)
   const allFlattenedTopics = useMemo<FlattenedSyllabusTopic[]>(() => {
@@ -363,29 +408,15 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
       .filter((t) => t.hasResources);
   }, [activeTopic, allFlattenedTopics, getTopicResources]);
 
-  const getStatusBadge = (topicId: string, hasResources: boolean) => {
-    if (!hasResources) {
-      return {
-        label: 'Preparing',
-        className: 'bg-slate-100 text-slate-600',
-      };
-    }
-    if (completedTopicIds.has(topicId)) {
-      return {
-        label: 'Completed',
-        className: 'bg-emerald-50 text-[#15803D]',
-      };
-    }
-    if (inProgressTopicIds.has(topicId)) {
-      return {
-        label: 'Continue',
-        className: 'bg-blue-50 text-blue-700',
-      };
-    }
-    return {
-      label: 'Start',
-      className: 'bg-[#FCE8E9] text-[#D62927]',
-    };
+  const getStatusBadge = (topicId: string, res: TopicResourceCounts) => {
+    return resolveTopicStatusBadge({
+      counts: res,
+      entitlements: studentEntitlements,
+      isLoading: availLoading && syllabusMCQs.length === 0,
+      hasLoadError: availError && syllabusMCQs.length === 0,
+      isCompleted: completedTopicIds.has(topicId),
+      isInProgress: inProgressTopicIds.has(topicId),
+    });
   };
 
   return (
@@ -486,7 +517,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
             <div className="space-y-2">
               {filteredSectionTopics.map((topic, idx) => {
                 const res = getTopicResources(topic.id, topic.name, topic.subTopics);
-                const status = getStatusBadge(topic.id, res.hasAny);
+                const status = getStatusBadge(topic.id, res);
                 const num = String(idx + 1).padStart(2, '0');
 
                 return (
@@ -545,7 +576,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
                           status.className
                         )}
                       >
-                        {status.label === 'Preparing' ? t(preferredLanguage, 'status.comingSoon') : status.label}
+                        {status.kind === 'COMING_SOON' ? t(preferredLanguage, 'status.comingSoon') : status.label}
                       </span>
                       <ChevronRight className="h-5 w-5 text-slate-400" aria-hidden="true" />
                     </div>
@@ -638,7 +669,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
               ) : (
                 globalSearchResults.map((topic) => {
                   const res = getTopicResources(topic.id, topic.name, topic.subTopics);
-                  const status = getStatusBadge(topic.id, res.hasAny);
+                  const status = getStatusBadge(topic.id, res);
                   return (
                     <button
                       key={topic.id}
@@ -831,6 +862,20 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
         </div>
       )}
 
+      {/* Retrieval error banner with Retry (never silently displays Coming Soon) */}
+      {availError && syllabusMCQs.length === 0 && (
+        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3 text-sm text-[#D62927]">
+          <span className="font-medium">Unable to load topic resource counts right now.</span>
+          <button
+            type="button"
+            onClick={loadAvailability}
+            className="px-3 py-1.5 rounded-lg bg-[#D62927] text-white text-xs font-bold shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* ============================================================
           LEVEL 3 — TOPIC LEARNING CENTRE (Bottom Sheet / Panel)
           ============================================================ */}
@@ -843,6 +888,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
           subjectName={activeTopic.subjectName}
           examCategory={examCategory}
           subTopics={activeTopic.subTopics}
+          initialCounts={getTopicResources(activeTopic.id, activeTopic.name, activeTopic.subTopics)}
           alternativeTopics={alternativeTopicsForSheet}
           onSelectAlternative={(alt) => {
             const found = allFlattenedTopics.find((t) => t.id === alt.id);

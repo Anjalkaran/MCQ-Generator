@@ -46,7 +46,8 @@ export function middleware(request: NextRequest) {
           request.nextUrl.pathname === '/api/admin/subscriptions' ||
           request.nextUrl.pathname === '/api/payment/receipt' ||
           request.nextUrl.pathname === '/api/leaderboard' ||
-          request.nextUrl.pathname === '/api/leaderboard/test')))
+          request.nextUrl.pathname === '/api/leaderboard/test' ||
+          request.nextUrl.pathname === '/api/syllabus/availability')))
   ) {
     const res = NextResponse.next();
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');

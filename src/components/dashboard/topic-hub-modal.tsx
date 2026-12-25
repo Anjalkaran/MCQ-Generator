@@ -45,6 +45,7 @@ interface TopicHubModalProps {
   subTopics?: string[];
   alternativeTopics?: AlternativeTopicSuggestion[];
   onSelectAlternative?: (topic: { id: string; name: string }) => void;
+  initialCounts?: { mcqCount: number; videoCount: number; notesCount: number; pyqCount?: number };
 }
 
 const LANGUAGES: { value: SupportedLanguage; label: string }[] = [
@@ -64,6 +65,7 @@ export function TopicHubModal({
   subTopics = [],
   alternativeTopics = [],
   onSelectAlternative,
+  initialCounts,
 }: TopicHubModalProps) {
   const {
     studyMaterials,
@@ -206,8 +208,8 @@ export function TopicHubModal({
         // Ignore invalid JSON
       }
     });
-    return count;
-  }, [topicMCQs]);
+    return Math.max(count, initialCounts?.mcqCount || 0);
+  }, [topicMCQs, initialCounts?.mcqCount]);
 
   const questionCountOptions = useMemo(() => {
     const base = [10, 20, 25, 50];
