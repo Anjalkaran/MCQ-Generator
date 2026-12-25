@@ -1,365 +1,501 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { LeaderboardEntry, UserData, LiveTest } from '@/lib/types';
-import { Trophy, Award, Medal, Loader2, Calendar, Target, Hash, UserCircle2, Clock } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
-import { getLiveTestRankingsAction } from '@/app/dashboard/leaderboard/actions';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { normalizeDate } from '@/lib/utils';
-import { format } from 'date-fns';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useDashboard } from '@/context/dashboard-context';
-
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Award, ChevronLeft, ChevronRight, Clock, Lock, Shield, TrendingUp, Trophy, UserCheck } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import type { PurchasableExamCode } from '@/lib/subscriptions/course-catalog';
+import type { RankingPeriod } from '@/lib/leaderboard/ranking-engine';
 
 interface LeaderboardClientProps {
-  initialTopicLeaderboards: Record<UserData['examCategory'], LeaderboardEntry[]>;
-  initialMockTestLeaderboards: Record<UserData['examCategory'], LeaderboardEntry[]>;
-  initialDailyTestLeaderboards: Record<UserData['examCategory'], LeaderboardEntry[]>;
-  pastWeeklyTests: any[];
-  pastDailyTests: any[];
+  initialSnapshot: any;
+  pastWeeklyTests: Array<{ id: string; title: string; examCategory?: string }>;
+  pastDailyTests: Array<{ id: string; title: string; examCategory?: string }>;
 }
 
-type ExamCategory = UserData['examCategory'];
+const LABELS = {
+  English: {
+    title: 'Competitive & Practice Leaderboard',
+    subtitle: 'Fair, examination-wise rankings (IST) using first-attempt accuracy and verified mock/live tests.',
+    weekly: 'Weekly',
+    monthly: 'Monthly',
+    allTime: 'All-Time',
+    scheduledTests: 'Scheduled / Mock Tests',
+    yourRank: 'Your Standing',
+    privacyTitle: 'Privacy & Display Name',
+    optOutLabel: 'Opt out of public leaderboard',
+    savePref: 'Save Privacy',
+    noData: 'No eligible participants in this period yet.',
+  },
+  Tamil: {
+    title: 'போட்டி & பயிற்சி தரவரிசை',
+    subtitle: 'முதல் முயற்சி துல்லியம் மற்றும் சரிபார்க்கப்பட்ட தேர்வுகள் அடிப்படையிலான தேர்வு வாரியான தரவரிசை.',
+    weekly: 'வாராந்திரம்',
+    monthly: 'மாதாந்திரம்',
+    allTime: 'முழு காலம்',
+    scheduledTests: 'நேரலை / மாதிரித் தேர்வுகள்',
+    yourRank: 'உங்கள் நிலை',
+    privacyTitle: 'தனியுரிமை & பெயர் விருப்பம்',
+    optOutLabel: 'பொது தரவரிசையிலிருந்து விலகுக',
+    savePref: 'சேமி',
+    noData: 'இந்த காலகட்டத்தில் தகுதியான பங்கேற்பாளர்கள் இன்னும் இல்லை.',
+  },
+  Hindi: {
+    title: 'प्रतियोगी एवं अभ्यास लीडरबोर्ड',
+    subtitle: 'प्रथम-प्रयास सटीकता और सत्यापित मॉक/लाइव परीक्षाओं पर आधारित परीक्षा-वार रैंकिंग (IST)।',
+    weekly: 'साप्ताहिक',
+    monthly: 'मासिक',
+    allTime: 'सर्वकालिक',
+    scheduledTests: 'शेड्यूल / मॉक टेस्ट',
+    yourRank: 'आपकी रैंकिंग',
+    privacyTitle: 'गोपनीयता एवं प्रदर्शन नाम',
+    optOutLabel: 'सार्वजनिक लीडरबोर्ड से बाहर रहें',
+    savePref: 'सहेजें',
+    noData: 'इस अवधि में अभी कोई पात्र प्रतिभागी नहीं है।',
+  },
+};
 
-
-function TopThreeHighlights({ data, type = 'general' }: { data: LeaderboardEntry[], type?: 'general' | 'live' }) {
-    const topThree = data.slice(0, 3);
-    if (topThree.length === 0) return null;
-
-    // Reorder to 2, 1, 3 for podium effect
-    const podium = [
-        topThree[1] || null,
-        topThree[0],
-        topThree[2] || null
-    ].filter(Boolean) as (LeaderboardEntry | null)[];
-
-    return (
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8 items-end">
-            {podium.map((entry, idx) => {
-                if (!entry) return <div key={`empty-${idx}`} />;
-                const isFirst = entry.rank === 1;
-                const isSecond = entry.rank === 2;
-                const isThird = entry.rank === 3;
-
-                return (
-                    <div key={entry.userId} className={cn(
-                        "flex flex-col items-center p-3 sm:p-6 rounded-2xl transition-all duration-300",
-                        isFirst ? "bg-gradient-to-b from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-2 border-yellow-400 scale-105 z-10 shadow-lg" : 
-                        isSecond ? "bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700" :
-                        "bg-amber-50/50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800"
-                    )}>
-                        <div className="relative mb-2">
-                            <div className={cn(
-                                "w-10 h-10 sm:w-16 sm:h-16 rounded-full flex items-center justify-center font-bold text-xl sm:text-2xl shadow-inner",
-                                isFirst ? "bg-yellow-400 text-yellow-900" :
-                                isSecond ? "bg-slate-300 text-slate-700" :
-                                "bg-amber-600/80 text-white"
-                            )}>
-                                {entry.userName.charAt(0)}
-                            </div>
-                            <div className="absolute -top-2 -right-2">
-                                <Trophy className={cn(
-                                    "h-5 w-5 sm:h-8 sm:w-8",
-                                    isFirst ? "text-yellow-500" : isSecond ? "text-slate-400" : "text-amber-700"
-                                )} />
-                            </div>
-                        </div>
-                        <p className="font-bold text-center text-xs sm:text-sm line-clamp-1 truncate w-full">{entry.userName}</p>
-                        <p className={cn(
-                            "text-lg sm:text-2xl font-black mt-1",
-                            isFirst ? "text-yellow-600" : "text-muted-foreground"
-                        )}>
-                            {type === 'general' ? `${entry.averageScore.toFixed(1)}%` : `${entry.score}/${entry.totalQuestions}`}
-                        </p>
-                        <Badge variant="outline" className={cn(
-                            "mt-2 text-[10px] uppercase tracking-wider",
-                            isFirst ? "bg-yellow-400/20 border-yellow-500/50" : ""
-                        )}>Rank {entry.rank}</Badge>
-                    </div>
-                );
-            })}
-        </div>
-    );
-}
-
-function LeaderboardTable({ data, type = 'general' }: { data: LeaderboardEntry[], type?: 'general' | 'live' }) {
-  if (data.length === 0) {
-    return (
-      <div className="text-center text-muted-foreground py-10">
-        No data available yet. Be the first one on the leaderboard!
-      </div>
-    );
-  }
-
-  const getRankStyle = (rank: number) => {
-    if (rank === 1) return "bg-yellow-400/10 text-yellow-700 dark:bg-yellow-400/5 dark:text-yellow-500 font-bold";
-    if (rank === 2) return "bg-slate-100 text-slate-600 dark:bg-slate-800/50 dark:text-slate-400 font-semibold";
-    if (rank === 3) return "bg-amber-50 text-amber-700 dark:bg-amber-900/10 dark:text-amber-600 font-semibold";
-    return "";
-  }
-  
-  const formatDuration = (seconds?: number) => {
-    if (seconds === undefined || seconds === null) return 'N/A';
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}m ${secs}s`;
-  }
-
-  return (
-    <div className="space-y-4">
-        {data.length >= 3 && <TopThreeHighlights data={data} type={type} />}
-        <div className="border rounded-xl overflow-hidden bg-background">
-        <Table>
-            <TableHeader className="bg-muted/50">
-            <TableRow>
-                <TableHead className="w-20 text-center font-bold">Rank</TableHead>
-                <TableHead>User Name</TableHead>
-                {type === 'general' ? (
-                    <>
-                        <TableHead className="text-center">Tests</TableHead>
-                        <TableHead className="text-right">Avg Score</TableHead>
-                    </>
-                ) : (
-                    <>
-                        <TableHead className="text-center">Correct</TableHead>
-                        <TableHead className="text-right">Completion Time</TableHead>
-                    </>
-                )}
-            </TableRow>
-            </TableHeader>
-            <TableBody>
-            {data.map((entry) => (
-                <TableRow key={entry.userId} className={cn("transition-colors hover:bg-muted/30", getRankStyle(entry.rank))}>
-                <TableCell className="text-center py-4">
-                    <span className="text-lg font-mono">#{entry.rank}</span>
-                </TableCell>
-                <TableCell>
-                   <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
-                            {entry.userName.charAt(0)}
-                        </div>
-                        <span className="font-semibold">{entry.userName}</span>
-                   </div>
-                </TableCell>
-                {type === 'general' ? (
-                    <>
-                        <TableCell className="text-center text-muted-foreground">{entry.totalExams}</TableCell>
-                        <TableCell className="text-right font-black text-primary">{entry.averageScore.toFixed(2)}%</TableCell>
-                    </>
-                ) : (
-                    <>
-                        <TableCell className="text-center font-bold text-green-600 dark:text-green-400">{entry.score}/{entry.totalQuestions}</TableCell>
-                        <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
-                                <Clock className="h-3.5 w-3.5" />
-                                {formatDuration(entry.durationInSeconds)}
-                            </div>
-                        </TableCell>
-                    </>
-                )}
-                </TableRow>
-            ))}
-            </TableBody>
-        </Table>
-        </div>
-    </div>
-  );
-}
-
-
-function LiveTestLeaderboard({ tests, initialTestId, defaultCategory, typeLabel = "weekly" }: { tests: any[], initialTestId?: string, defaultCategory: ExamCategory | 'All', typeLabel?: string }) {
-    const [selectedTestId, setSelectedTestId] = useState<string | undefined>(undefined);
-    const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
-
-    const filteredTests = useMemo(() => {
-        return tests
-            .filter(test => {
-                return test.examCategories?.includes(defaultCategory);
-            })
-            .sort((a, b) => (normalizeDate(b.createdAt)?.getTime() ?? 0) - (normalizeDate(a.createdAt)?.getTime() ?? 0));
-    }, [tests, defaultCategory]);
-
-    useEffect(() => {
-        if (initialTestId) {
-            const initialTest = tests.find(t => t.id === initialTestId);
-            if (initialTest) {
-                setSelectedTestId(initialTestId);
-                return; 
-            }
-        }
-        setSelectedTestId(filteredTests[0]?.id);
-    }, [initialTestId, tests, filteredTests]);
-    
-     useEffect(() => {
-        setSelectedTestId(filteredTests[0]?.id);
-    }, [defaultCategory, filteredTests]);
-
-    useEffect(() => {
-        const fetchLeaderboard = async () => {
-            if (!selectedTestId) {
-                setLeaderboardData([]);
-                return;
-            }
-            setIsLoading(true);
-            try {
-                const test = filteredTests.find(t => t.id === selectedTestId);
-                const data = await getLiveTestRankingsAction(selectedTestId, test?.questionPaperId);
-                setLeaderboardData(data);
-            } catch (error) {
-                console.error(`Failed to fetch ${typeLabel} test leaderboard:`, error);
-                setLeaderboardData([]);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchLeaderboard();
-    }, [selectedTestId]);
-
-    const getFormattedDate = (date: any) => {
-        const normalized = normalizeDate(date);
-        return normalized ? format(normalized, 'dd/MM/yyyy') : 'N/A';
-    };
-
-    return (
-        <div className="space-y-4">
-             <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-                <div className="flex-grow">
-                    <Select value={selectedTestId} onValueChange={setSelectedTestId}>
-                        <SelectTrigger className="w-full sm:w-[350px]">
-                            <SelectValue placeholder={`Select a ${typeLabel} test...`} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {filteredTests.map(test => (
-                                <SelectItem key={test.id} value={test.id}>
-                                    {test.title} ({getFormattedDate(test.createdAt)})
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-            {isLoading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            ) : (
-                filteredTests.length > 0 && selectedTestId ? (
-                    <LeaderboardTable data={leaderboardData} type="live" />
-                ) : (
-                    <div className="text-center text-muted-foreground py-10">
-                        No results found for the selected {typeLabel} Test in this category.
-                    </div>
-                )
-            )}
-        </div>
-    );
-}
-
-
-export function LeaderboardClient({ 
-    initialTopicLeaderboards, 
-    initialMockTestLeaderboards, 
-    initialDailyTestLeaderboards,
-    pastWeeklyTests,
-    pastDailyTests
+export function LeaderboardClient({
+  initialSnapshot,
+  pastWeeklyTests,
+  pastDailyTests,
 }: LeaderboardClientProps) {
-  const { userData } = useDashboard();
+  const { user, userData, preferredLanguage } = useDashboard();
+  const { toast } = useToast();
   const searchParams = useSearchParams();
-  const liveTestIdFromUrl = searchParams.get('liveTestId');
-  const dailyTestIdFromUrl = searchParams.get('dailyTestId');
-  const initialTab = liveTestIdFromUrl ? "live" : dailyTestIdFromUrl ? "daily" : "topic";
+  const urlTestId = searchParams.get('liveTestId') || '';
 
-  
+  const t = LABELS[preferredLanguage] || LABELS.English;
 
+  const defaultExam = ((): PurchasableExamCode => {
+    const c = String(userData?.examCategory || 'MTS').toUpperCase();
+    return c === 'POSTMAN' ? 'POSTMAN' : c === 'PA' ? 'PA' : 'MTS';
+  })();
+
+  const [exam, setExam] = useState<PurchasableExamCode>(defaultExam);
+  const [period, setPeriod] = useState<RankingPeriod>('weekly');
+  const [activeTab, setActiveTab] = useState<string>(urlTestId ? 'tests' : 'weekly');
+  const [page, setPage] = useState(1);
+  const [snapshot, setSnapshot] = useState<any>(initialSnapshot);
+  const [loading, setLoading] = useState(false);
+
+  // Privacy prefs
+  const [optOut, setOptOut] = useState(false);
+  const [alias, setAlias] = useState('');
+  const [savingPref, setSavingPref] = useState(false);
+
+  // Scheduled test ranking
+  const allTests = [...pastWeeklyTests, ...pastDailyTests];
+  const [selectedTestId, setSelectedTestId] = useState<string>(urlTestId || allTests[0]?.id || '');
+  const [testRanking, setTestRanking] = useState<any>(null);
+  const [loadingTest, setLoadingTest] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const tok = user ? await user.getIdToken().catch(() => null) : null;
+        const res = await fetch(
+          `/api/leaderboard?exam=${exam}&period=${period}&page=${page}&pageSize=20`,
+          { headers: tok ? { Authorization: `Bearer ${tok}` } : {} }
+        );
+        if (res.ok && active) {
+          const data = await res.json();
+          setSnapshot(data);
+          if (data.viewerSummary) {
+            setOptOut(Boolean(data.viewerSummary.rankingOptOut));
+            setAlias(String(data.viewerSummary.publicDisplayName || ''));
+          }
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [exam, period, page, user]);
+
+  useEffect(() => {
+    if (activeTab !== 'tests' || !selectedTestId) return;
+    let active = true;
+    const loadTest = async () => {
+      setLoadingTest(true);
+      try {
+        const tok = user ? await user.getIdToken().catch(() => null) : null;
+        const res = await fetch(
+          `/api/leaderboard/test?testId=${encodeURIComponent(selectedTestId)}&exam=${exam}`,
+          { headers: tok ? { Authorization: `Bearer ${tok}` } : {} }
+        );
+        if (res.ok && active) {
+          setTestRanking(await res.json());
+        }
+      } finally {
+        if (active) setLoadingTest(false);
+      }
+    };
+    loadTest();
+    return () => {
+      active = false;
+    };
+  }, [activeTab, selectedTestId, exam, user]);
+
+  const handleSavePrivacy = async () => {
+    if (!user) return;
+    setSavingPref(true);
+    try {
+      const tok = await user.getIdToken();
+      const res = await fetch('/api/leaderboard/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+        body: JSON.stringify({ rankingOptOut: optOut, publicDisplayName: alias }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update privacy settings.');
+      toast({ title: 'Privacy preferences saved' });
+    } catch (e: any) {
+      toast({ title: 'Error', description: e.message, variant: 'destructive' });
+    } finally {
+      setSavingPref(false);
+    }
+  };
+
+  const entries: any[] = snapshot?.entries || [];
+  const topThree = entries.slice(0, 3);
+  const viewer = snapshot?.viewerSummary;
 
   return (
-    <Tabs defaultValue={initialTab} className="w-full">
-      <TabsList className="grid w-full grid-cols-4">
-        <TabsTrigger value="topic">Topic-wise</TabsTrigger>
-        <TabsTrigger value="daily">Daily Test</TabsTrigger>
-        <TabsTrigger value="mock">Syllabus Mock</TabsTrigger>
-        <TabsTrigger value="live">Weekly Test</TabsTrigger>
-      </TabsList>
-      <TabsContent value="topic">
-        <Card>
-          <CardHeader>
-            <CardTitle>Topic-wise Leaderboard</CardTitle>
-            <CardDescription>Ranking based on average scores from all topic-wise quizzes. Only users who have completed more than six exams are included.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <LeaderboardTable data={initialTopicLeaderboards[userData?.examCategory || 'MTS'] || []} />
-          </CardContent>
-        </Card>
-      </TabsContent>
-      <TabsContent value="daily">
-        <Card>
-          <CardHeader>
-            <CardTitle>Daily Test Consistency Leaderboard</CardTitle>
-            <CardDescription>Ranking based on average scores from all daily tests. Stay consistent to climb the ranks!</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-8">
-            <div>
-                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                    <Target className="h-5 w-5 text-primary" />
-                    Top Performance (Aggregate)
-                </h3>
-                <LeaderboardTable data={initialDailyTestLeaderboards[userData?.examCategory || 'MTS'] || []} />
-            </div>
+    <div className="space-y-6 max-w-5xl mx-auto">
+      {/* Header + Exam Selector */}
+      <div className="rounded-2xl bg-[#0F172A] text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <Trophy className="h-6 w-6 text-[#E8B529]" />
+            {t.title}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">{t.subtitle}</p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(['MTS', 'POSTMAN', 'PA'] as PurchasableExamCode[]).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => {
+                setExam(code);
+                setPage(1);
+              }}
+              className={cn(
+                'px-3.5 py-2 rounded-xl text-xs font-bold transition-colors',
+                exam === code
+                  ? 'bg-[#D62927] text-white'
+                  : 'bg-slate-800 text-slate-300 hover:text-white'
+              )}
+            >
+              {code === 'PA' ? 'PA / SA' : code === 'POSTMAN' ? 'Postman / MG' : 'MTS'}
+            </button>
+          ))}
+        </div>
+      </div>
 
-            <div className="pt-6 border-t">
-                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-primary" />
-                    Individual Daily Test Ranking
-                </h3>
-                <LiveTestLeaderboard 
-                    tests={pastDailyTests} 
-                    initialTestId={dailyTestIdFromUrl ?? undefined}
-                    defaultCategory={userData?.examCategory || 'MTS'}
-                    typeLabel="daily"
-                />
-            </div>
-          </CardContent>
-        </Card>
-      </TabsContent>
-      <TabsContent value="mock">
-        <Card>
-          <CardHeader>
-            <CardTitle>Mock Test Leaderboard</CardTitle>
-            <CardDescription>Ranking based on average scores from all syllabus-wise mock tests. Only users who have completed more than six exams are included.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <LeaderboardTable data={initialMockTestLeaderboards[userData?.examCategory || 'MTS'] || []} />
-          </CardContent>
-        </Card>
-      </TabsContent>
-       <TabsContent value="live">
-        <Card>
-          <CardHeader>
-            <CardTitle>Weekly Test Leaderboard</CardTitle>
-            <CardDescription>View rankings for our permanent weekly challenges. Ranks are determined by percentage score, then by time taken.</CardDescription>
-          </CardHeader>
-          <CardContent>
-             {pastWeeklyTests.length > 0 ? (
-                <LiveTestLeaderboard 
-                    tests={pastWeeklyTests} 
-                    initialTestId={liveTestIdFromUrl ?? undefined}
-                    defaultCategory={userData?.examCategory || 'MTS'}
-                    typeLabel="weekly"
-                />
-             ) : (
-                <div className="text-center text-muted-foreground py-10">
-                    No weekly tests have been completed yet.
+      {/* Viewer Personal Standing + Privacy Controls */}
+      {user && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <Card className="lg:col-span-2 border-slate-200 bg-[#F8FAFC]">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                <UserCheck className="h-4 w-4 text-[#15803D]" />
+                {t.yourRank} ({exam} • {snapshot?.periodKey || period})
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm space-y-2">
+              {viewer?.entry ? (
+                <div className="flex flex-wrap items-center gap-4">
+                  <div>
+                    <div className="text-xs text-slate-500">Rank</div>
+                    <div className="text-2xl font-extrabold text-[#0F172A]">
+                      {viewer.entry.eligible && viewer.entry.rank > 0 ? `#${viewer.entry.rank}` : 'Unranked'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500">Points</div>
+                    <div className="text-xl font-bold text-[#D62927]">{viewer.entry.points} / 1000</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500">1st-Attempt Acc.</div>
+                    <div className="text-lg font-bold text-[#15803D]">{viewer.entry.firstAttemptAccuracyPct}%</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500">Unique Qs</div>
+                    <div className="text-lg font-bold text-[#0F172A]">{viewer.entry.uniqueQuestionsCount}</div>
+                  </div>
+                  {typeof viewer.entry.rankMovement === 'number' && viewer.entry.rankMovement !== 0 && (
+                    <div className="text-xs font-bold text-[#15803D] flex items-center gap-1">
+                      <TrendingUp className="h-3.5 w-3.5" />
+                      {viewer.entry.rankMovement > 0 ? `+${viewer.entry.rankMovement}` : viewer.entry.rankMovement}
+                    </div>
+                  )}
                 </div>
-             )}
-          </CardContent>
-        </Card>
-      </TabsContent>
-    </Tabs>
+              ) : (
+                <p className="text-xs text-slate-600">
+                  Complete practice quizzes and mock tests in {exam} to appear in your personal standing.
+                </p>
+              )}
+              {viewer?.entry?.eligibilityProgressText && (
+                <p className="text-xs text-amber-700 font-medium">{viewer.entry.eligibilityProgressText}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200 bg-white">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-bold text-[#0F172A] flex items-center gap-1.5">
+                <Shield className="h-4 w-4 text-[#0F172A]" />
+                {t.privacyTitle}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span>{t.optOutLabel}</span>
+                <Switch checked={optOut} onCheckedChange={setOptOut} />
+              </div>
+              <div className="flex gap-2">
+                <Input
+                  value={alias}
+                  onChange={(e) => setAlias(e.target.value)}
+                  placeholder="Public alias (optional)"
+                  className="h-8 text-xs"
+                />
+                <Button size="sm" onClick={handleSavePrivacy} disabled={savingPref} className="h-8 bg-[#0F172A] text-white">
+                  {t.savePref}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Period & Competitive Test Tabs */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => {
+          setActiveTab(v);
+          if (v === 'weekly' || v === 'monthly' || v === 'all_time') {
+            setPeriod(v);
+            setPage(1);
+          }
+        }}
+      >
+        <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full h-auto gap-1 bg-slate-100 p-1 rounded-xl">
+          <TabsTrigger value="weekly" className="text-xs font-bold py-2">{t.weekly}</TabsTrigger>
+          <TabsTrigger value="monthly" className="text-xs font-bold py-2">{t.monthly}</TabsTrigger>
+          <TabsTrigger value="all_time" className="text-xs font-bold py-2">{t.allTime}</TabsTrigger>
+          <TabsTrigger value="tests" className="text-xs font-bold py-2">{t.scheduledTests}</TabsTrigger>
+        </TabsList>
+
+        {(['weekly', 'monthly', 'all_time'] as RankingPeriod[]).map((pKey) => (
+          <TabsContent key={pKey} value={pKey} className="space-y-4 mt-4">
+            {/* Top 3 Highlight Cards */}
+            {topThree.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {topThree.map((e: any) => (
+                  <div
+                    key={e.userId}
+                    className={cn(
+                      'rounded-xl border p-4 bg-white flex items-center justify-between gap-3',
+                      e.rank === 1 ? 'border-[#E8B529] bg-amber-50/30' : 'border-slate-200'
+                    )}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={cn(
+                          'h-10 w-10 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0',
+                          e.rank === 1
+                            ? 'bg-[#E8B529] text-[#0F172A]'
+                            : e.rank === 2
+                            ? 'bg-slate-200 text-slate-800'
+                            : 'bg-amber-700 text-white'
+                        )}
+                      >
+                        #{e.rank}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm text-[#0F172A] truncate">{e.publicName}</div>
+                        <div className="text-xs text-slate-500">
+                          {e.firstAttemptAccuracyPct}% 1st-Attempt • {e.uniqueQuestionsCount} Qs
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-extrabold text-base text-[#D62927]">{e.points}</div>
+                      <div className="text-[10px] text-slate-500 uppercase">pts</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Ranked Table */}
+            <Card className="border-slate-200">
+              <CardHeader className="pb-2 flex flex-row items-center justify-between flex-wrap gap-2">
+                <div>
+                  <CardTitle className="text-base text-[#0F172A]">
+                    {exam} — {snapshot?.periodKey} ({snapshot?.totalEligibleParticipants || 0} Eligible)
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Weights: 50% 1st-Attempt Accuracy • 30% Mock/Live Tests • 10% Consistency • 10% Unique Qs
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {loading ? (
+                  <div className="py-10 text-center text-sm text-slate-500">Loading rankings...</div>
+                ) : entries.length === 0 ? (
+                  <div className="py-10 text-center text-sm text-slate-500">{t.noData}</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-16">Rank</TableHead>
+                          <TableHead>Candidate</TableHead>
+                          <TableHead className="text-right">Points</TableHead>
+                          <TableHead className="text-right">1st-Acc</TableHead>
+                          <TableHead className="text-right hidden sm:table-cell">Days</TableHead>
+                          <TableHead className="text-right hidden sm:table-cell">Unique Qs</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {entries.map((e: any) => (
+                          <TableRow key={e.userId}>
+                            <TableCell className="font-mono font-bold">#{e.rank}</TableCell>
+                            <TableCell className="font-semibold text-[#0F172A]">{e.publicName}</TableCell>
+                            <TableCell className="text-right font-bold text-[#D62927]">{e.points}</TableCell>
+                            <TableCell className="text-right text-[#15803D] font-semibold">
+                              {e.firstAttemptAccuracyPct}%
+                            </TableCell>
+                            <TableCell className="text-right hidden sm:table-cell">{e.activeDays}</TableCell>
+                            <TableCell className="text-right hidden sm:table-cell">{e.uniqueQuestionsCount}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+
+                {snapshot?.totalEligibleParticipants > 20 && (
+                  <div className="flex items-center justify-end gap-2 mt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <span className="text-xs font-semibold">Page {page}</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page * 20 >= snapshot.totalEligibleParticipants}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        ))}
+
+        {/* Individual Scheduled / Mock Test Ranking */}
+        <TabsContent value="tests" className="space-y-4 mt-4">
+          <Card className="border-slate-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base text-[#0F172A] flex items-center gap-2">
+                <Award className="h-4 w-4 text-[#D62927]" />
+                Individual Scheduled &amp; Live Test Ranking ({exam})
+              </CardTitle>
+              <CardDescription className="text-xs">
+                First eligible competitive attempt only. Ranked by verified marks, accuracy, fewer wrong answers, and completion time.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {allTests.length > 0 && (
+                <Select value={selectedTestId} onValueChange={setSelectedTestId}>
+                  <SelectTrigger className="w-full sm:max-w-md">
+                    <SelectValue placeholder="Select a scheduled test" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {allTests.map((tst) => (
+                      <SelectItem key={tst.id} value={tst.id}>
+                        {tst.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+
+              {loadingTest ? (
+                <div className="py-8 text-center text-sm text-slate-500">Loading test rankings...</div>
+              ) : testRanking && testRanking.published === false ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 flex items-center gap-2">
+                  <Lock className="h-4 w-4 shrink-0" />
+                  <span>
+                    Rankings will be published after the scheduled test closes ({testRanking.closesAt}).
+                  </span>
+                </div>
+              ) : !testRanking?.entries?.length ? (
+                <div className="py-8 text-center text-sm text-slate-500">{t.noData}</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-16">Rank</TableHead>
+                        <TableHead>Candidate</TableHead>
+                        <TableHead className="text-right">Marks</TableHead>
+                        <TableHead className="text-right">Accuracy</TableHead>
+                        <TableHead className="text-right">Percentile</TableHead>
+                        <TableHead className="text-right hidden sm:table-cell">Time</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {testRanking.entries.map((e: any) => (
+                        <TableRow key={e.userId}>
+                          <TableCell className="font-mono font-bold">#{e.rank}</TableCell>
+                          <TableCell className="font-semibold">{e.publicName}</TableCell>
+                          <TableCell className="text-right font-bold text-[#0F172A]">
+                            {e.score}/{e.totalQuestions}
+                          </TableCell>
+                          <TableCell className="text-right text-[#15803D]">{e.accuracyPct}%</TableCell>
+                          <TableCell className="text-right font-semibold">{e.percentile}%ile</TableCell>
+                          <TableCell className="text-right hidden sm:table-cell">
+                            <span className="inline-flex items-center gap-1 text-xs text-slate-600">
+                              <Clock className="h-3 w-3" /> {Math.floor(e.durationInSeconds / 60)}m {e.durationInSeconds % 60}s
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }

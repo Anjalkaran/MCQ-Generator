@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { checkIsPro, normalizeDate, getMembershipSummary, formatReadableDate } from '@/lib/utils';
 import { getExamHistoryForUser, getUserPlanner } from '@/lib/firestore';
 import { t } from '@/lib/i18n/translations';
+import { CompactRankSummary } from '@/components/leaderboard/compact-rank-summary';
 import type { MCQHistory, UserPlanner } from '@/lib/types';
 
 interface LastOpenedLearning {
@@ -442,6 +443,8 @@ export default function DashboardPage() {
           <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
         </Link>
       </section>
+
+      <CompactRankSummary />
     </div>
   );
 }

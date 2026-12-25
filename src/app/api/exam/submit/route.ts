@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
+import { refreshExamPeriodLeaderboard } from '@/lib/leaderboard/server-rankings';
 
 export const runtime = 'nodejs';
 
@@ -117,9 +118,11 @@ export async function POST(req: NextRequest) {
       const finalScore = Math.max(0, Number((correctCount - wrongCount * negativeMark).toFixed(2)));
       const accuracyPct = mcqs.length > 0 ? Math.round((correctCount / mcqs.length) * 100) : 0;
 
+      const quizExam = String(quizData.examCategory || quizData.exam || 'MTS').toUpperCase();
       const historyRecord = {
         userId: decoded.uid,
         attemptId,
+        examCategory: quizExam,
         topicId: quizData.topic?.id || quizId,
         topicTitle: quizData.topic?.title || 'Formal Mock Examination',
         score: finalScore,
@@ -188,6 +191,16 @@ export async function POST(req: NextRequest) {
       exceededDuration: txResult.exceededDuration,
       createdAt: new Date(),
     });
+
+    // Incrementally refresh cached leaderboard summaries (non-blocking)
+    const examCat = String(quizData.examCategory || quizData.exam || 'MTS').toUpperCase();
+    if (examCat === 'MTS' || examCat === 'POSTMAN' || examCat === 'PA') {
+      Promise.all([
+        refreshExamPeriodLeaderboard(db, examCat, 'weekly'),
+        refreshExamPeriodLeaderboard(db, examCat, 'monthly'),
+        refreshExamPeriodLeaderboard(db, examCat, 'all_time'),
+      ]).catch((err) => console.error('Incremental leaderboard refresh warning:', err));
+    }
 
     return NextResponse.json(txResult);
   } catch (error: any) {
