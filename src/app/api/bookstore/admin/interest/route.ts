@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { isBookstoreAdmin } from '@/lib/bookstore/server';
+import { NINE_PLANNED_BOOKS } from '@/lib/bookstore/interest-catalog';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,20 +45,84 @@ export async function GET(req: NextRequest) {
 
     const requests = reqSnap.docs
       .map((d) => ({ id: d.id, ...(d.data() as any) }))
-      .sort((a: any, b: any) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+      .sort((a: any, b: any) =>
+        String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))
+      );
+
+    // Compute 9-book demand matrix excluding explicit NOT_INTERESTED & unanswered responses from Total Interested
+    const demandMatrix = NINE_PLANNED_BOOKS.map((book) => {
+      let english = 0;
+      let tamil = 0;
+      let hindi = 0;
+      let notInterested = 0;
+
+      for (const r of requests as any[]) {
+        const resp = r.bookResponses && typeof r.bookResponses === 'object' ? r.bookResponses[book.key] : undefined;
+        if (resp === 'English') english += 1;
+        else if (resp === 'Tamil') tamil += 1;
+        else if (resp === 'Hindi') hindi += 1;
+        else if (resp === 'NOT_INTERESTED') notInterested += 1;
+      }
+
+      return {
+        key: book.key,
+        exam: book.exam,
+        examLabel: book.examLabel,
+        bookType: book.bookType,
+        bookLabel: book.bookLabel,
+        english,
+        tamil,
+        hindi,
+        notInterested,
+        totalInterested: english + tamil + hindi,
+      };
+    });
+
+    if (format === 'demand_csv') {
+      const header = 'Examination,Book Type,English,Tamil,Hindi,Not Interested,Total Interested';
+      const rows = demandMatrix.map((d) =>
+        [
+          `"${d.examLabel}"`,
+          `"${d.bookLabel}"`,
+          d.english,
+          d.tamil,
+          d.hindi,
+          d.notInterested,
+          d.totalInterested,
+        ].join(',')
+      );
+      return new NextResponse([header, ...rows].join('\n'), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="anjalkaran-book-demand-summary.csv"',
+        },
+      });
+    }
 
     if (format === 'csv') {
-      const header = 'Mobile,FullName,SelectedBooks,ContactStatus,RegisteredAt,UpdatedAt';
-      const rows = requests.map((r: any) =>
-        [
+      const bookHeaders = NINE_PLANNED_BOOKS.map((b) => `"${b.exam} - ${b.bookLabel}"`).join(',');
+      const header = `Mobile,FullName,SelectedExams,${bookHeaders},ContactStatus,RegisteredAt,UpdatedAt`;
+      const rows = requests.map((r: any) => {
+        const exams = Array.isArray(r.selectedExams)
+          ? r.selectedExams
+          : Array.isArray(r.selectedBooks)
+          ? r.selectedBooks
+          : [];
+        const respCols = NINE_PLANNED_BOOKS.map((b) => {
+          const val = r.bookResponses?.[b.key];
+          return `"${val || 'Unanswered'}"`;
+        }).join(',');
+        return [
           r.mobile || r.id,
           `"${String(r.fullName || '').replace(/"/g, '""')}"`,
-          `"${(Array.isArray(r.selectedBooks) ? r.selectedBooks : []).join('; ')}"`,
+          `"${exams.join('; ')}"`,
+          respCols,
           r.contactStatus || 'PENDING',
           r.createdAt || '',
           r.updatedAt || '',
-        ].join(',')
-      );
+        ].join(',');
+      });
       return new NextResponse([header, ...rows].join('\n'), {
         status: 200,
         headers: {
@@ -70,22 +135,17 @@ export async function GET(req: NextRequest) {
     const todayIst = getIstDateKey(new Date().toISOString());
     const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
-    let mtsCount = 0;
-    let postmanCount = 0;
-    let paCount = 0;
     let dailyCount = 0;
     let weeklyCount = 0;
-
     for (const r of requests as any[]) {
-      const books: string[] = Array.isArray(r.selectedBooks) ? r.selectedBooks : [];
-      if (books.includes('MTS')) mtsCount += 1;
-      if (books.includes('POSTMAN')) postmanCount += 1;
-      if (books.includes('PA')) paCount += 1;
-
       const createdIso = String(r.createdAt || '');
       if (createdIso && getIstDateKey(createdIso) === todayIst) dailyCount += 1;
       if (createdIso && new Date(createdIso).getTime() >= sevenDaysAgoMs) weeklyCount += 1;
     }
+
+    const mtsCount = demandMatrix.filter((d) => d.exam === 'MTS').reduce((s, d) => s + d.totalInterested, 0);
+    const postmanCount = demandMatrix.filter((d) => d.exam === 'POSTMAN').reduce((s, d) => s + d.totalInterested, 0);
+    const paCount = demandMatrix.filter((d) => d.exam === 'PA').reduce((s, d) => s + d.totalInterested, 0);
 
     const campaigns = campSnap.exists
       ? { ...DEFAULT_CAMPAIGNS, ...(campSnap.data() as any) }
@@ -101,6 +161,7 @@ export async function GET(req: NextRequest) {
         dailyCount,
         weeklyCount,
       },
+      demandMatrix,
       campaigns,
       requests,
     });

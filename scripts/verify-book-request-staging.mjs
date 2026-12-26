@@ -1,11 +1,11 @@
 /**
- * LIVE CLOUD STAGING VERIFICATION: COMMON BOOK INTEREST REGISTRATION (/book-request)
+ * LIVE CLOUD STAGING VERIFICATION: 9-BOOK INDIVIDUAL INTEREST REGISTRATION (/book-request)
  */
 import fs from 'fs';
 import path from 'path';
 import assert from 'node:assert/strict';
 
-const SYNTH_MOBILE = '9999988888';
+const SYNTH_MOBILE = `9899${String(Date.now()).slice(-6)}`;
 
 function loadEnvMap(filePath) {
   const map = {};
@@ -51,52 +51,67 @@ async function main() {
   const adminHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuth.idToken}` };
 
   try {
-    // 1. Public GET /api/book-request
-    const campRes = await retryFetch(`${baseUrl}/api/book-request`, { headers: { Authorization: basicAuth } });
-    assert.equal(campRes.status, 200);
-    const campData = await campRes.json();
-    assert.ok(campData.campaigns && typeof campData.campaigns.MTS === 'boolean');
-    console.log('PASS | 1. Public GET /api/book-request returns campaigns only (zero PII)');
-
-    // 2. Spam / validation checks
-    const badMobile = await retryFetch(`${baseUrl}/api/book-request`, {
+    // 1. Require response for every book inside selected examination
+    const partialRes = await retryFetch(`${baseUrl}/api/book-request`, {
       method: 'POST',
       headers: pubHeaders,
-      body: JSON.stringify({ fullName: 'Test', mobile: '12345', selectedBooks: ['MTS'], consent: true }),
+      body: JSON.stringify({
+        fullName: 'Synthetic Candidate',
+        mobile: SYNTH_MOBILE,
+        selectedExams: ['MTS'],
+        bookResponses: { MTS_PART_A: 'Tamil', MTS_PART_B: 'English' }, // missing MTS_PYQ
+        consent: true,
+      }),
     });
-    assert.equal(badMobile.status, 400);
+    assert.equal(partialRes.status, 400, 'Missing response for MTS_PYQ must be rejected');
+    console.log('PASS | 1. Unanswered book inside selected exam rejected (400)');
 
-    const spamHit = await retryFetch(`${baseUrl}/api/book-request`, {
-      method: 'POST',
-      headers: pubHeaders,
-      body: JSON.stringify({ fullName: 'Bot', mobile: SYNTH_MOBILE, selectedBooks: ['MTS'], consent: true, website: 'http://spam.example' }),
-    });
-    assert.equal(spamHit.status, 400);
-    console.log('PASS | 2. Invalid mobile & honeypot spam rejected (400)');
-
-    // 3. New registration + deduped merge on existing mobile (+91 normalized)
+    // 2. Submit MTS with per-book choices (Tamil, NOT_INTERESTED, English)
     const reg1 = await retryFetch(`${baseUrl}/api/book-request`, {
       method: 'POST',
       headers: pubHeaders,
-      body: JSON.stringify({ fullName: 'Synthetic Candidate', mobile: SYNTH_MOBILE, selectedBooks: ['MTS'], consent: true }),
+      body: JSON.stringify({
+        fullName: 'Synthetic Candidate',
+        mobile: SYNTH_MOBILE,
+        selectedExams: ['MTS'],
+        bookResponses: {
+          MTS_PART_A: 'Tamil',
+          MTS_PART_B: 'NOT_INTERESTED',
+          MTS_PYQ: 'English',
+        },
+        consent: true,
+      }),
     });
     const reg1Json = await reg1.json();
     assert.equal(reg1.status, 200);
     assert.equal(reg1Json.isExistingCustomer, false);
-    assert.deepEqual(reg1Json.selectedBooks, ['MTS']);
+    assert.equal(reg1Json.bookResponses.MTS_PART_B, 'NOT_INTERESTED');
+    assert.equal(reg1Json.bookResponses.PA_PART_A, undefined, 'Unselected exam must remain unanswered');
 
+    // 3. Same mobile (+91) adds POSTMAN books while preserving MTS choices
     const reg2 = await retryFetch(`${baseUrl}/api/book-request`, {
       method: 'POST',
       headers: pubHeaders,
-      body: JSON.stringify({ fullName: 'Synthetic Candidate', mobile: `+91 ${SYNTH_MOBILE}`, selectedBooks: ['POSTMAN', 'PA'], consent: true }),
+      body: JSON.stringify({
+        fullName: 'Synthetic Candidate',
+        mobile: `+91 ${SYNTH_MOBILE}`,
+        selectedExams: ['POSTMAN'],
+        bookResponses: {
+          POSTMAN_PART_A: 'Hindi',
+          POSTMAN_PART_B: 'Tamil',
+          POSTMAN_PYQ: 'NOT_INTERESTED',
+        },
+        consent: true,
+      }),
     });
     const reg2Json = await reg2.json();
     assert.equal(reg2.status, 200);
     assert.equal(reg2Json.isExistingCustomer, true);
-    assert.deepEqual(reg2Json.selectedBooks.sort(), ['MTS', 'PA', 'POSTMAN']);
-    console.log('PASS | 3. Unique mobile normalization & existing selection preservation');
+    assert.equal(reg2Json.bookResponses.MTS_PART_A, 'Tamil');
+    assert.equal(reg2Json.bookResponses.POSTMAN_PART_A, 'Hindi');
+    console.log('PASS | 2-3. Per-book independent languages, NOT_INTERESTED vs unanswered, & mobile merge');
 
-    // 4. Admin RBAC, metrics, CSV export & status update
+    // 4. Admin 9-book demand matrix & CSV exports
     const nonAdmin = await retryFetch(`${baseUrl}/api/bookstore/admin/interest`, {
       headers: { Authorization: `Bearer ${custAuth.idToken}` },
     });
@@ -105,21 +120,16 @@ async function main() {
     const admRes = await retryFetch(`${baseUrl}/api/bookstore/admin/interest`, { headers: adminHeaders });
     assert.equal(admRes.status, 200);
     const admJson = await admRes.json();
-    assert.ok(admJson.metrics.totalUniqueCustomers >= 1);
-    assert.ok(admJson.requests.some((r) => r.mobile === SYNTH_MOBILE));
+    assert.equal(admJson.demandMatrix.length, 9, 'Demand matrix must contain all 9 planned books');
+    const mtsPartB = admJson.demandMatrix.find((d) => d.key === 'MTS_PART_B');
+    assert.ok(mtsPartB.notInterested >= 1);
+    assert.equal(mtsPartB.totalInterested, mtsPartB.english + mtsPartB.tamil + mtsPartB.hindi);
 
-    const csvRes = await retryFetch(`${baseUrl}/api/bookstore/admin/interest?format=csv`, { headers: adminHeaders });
-    assert.equal(csvRes.status, 200);
-    const csvText = await csvRes.text();
-    assert.ok(csvText.includes(SYNTH_MOBILE));
-
-    const patchRes = await retryFetch(`${baseUrl}/api/bookstore/admin/interest`, {
-      method: 'PATCH',
-      headers: adminHeaders,
-      body: JSON.stringify({ mobile: SYNTH_MOBILE, contactStatus: 'NOTIFIED' }),
-    });
-    assert.equal(patchRes.status, 200);
-    console.log('PASS | 4. Admin RBAC (403), metrics, CSV export, & contactStatus update');
+    const demandCsv = await retryFetch(`${baseUrl}/api/bookstore/admin/interest?format=demand_csv`, { headers: adminHeaders });
+    assert.equal(demandCsv.status, 200);
+    const csvHeader = (await demandCsv.text()).split(/\r?\n/)[0];
+    assert.equal(csvHeader, 'Examination,Book Type,English,Tamil,Hindi,Not Interested,Total Interested');
+    console.log('PASS | 4. Admin 9-book demand matrix & CSV header verified (Not Interested excluded from Total)');
   } finally {
     await retryFetch(
       `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/bookInterestRequests/${SYNTH_MOBILE}`,

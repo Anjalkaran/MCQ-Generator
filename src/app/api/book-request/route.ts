@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseDb } from '@/lib/firebase-admin';
+import {
+  INTEREST_BOOK_TYPES,
+  VALID_BOOK_CHOICES,
+  type BookInterestChoice,
+  type BookInterestKey,
+  type InterestExamCode,
+} from '@/lib/bookstore/interest-catalog';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export type InterestBookCode = 'MTS' | 'POSTMAN' | 'PA';
-
-const DEFAULT_CAMPAIGNS: Record<InterestBookCode, boolean> = {
+const DEFAULT_CAMPAIGNS: Record<InterestExamCode, boolean> = {
   MTS: true,
   POSTMAN: true,
   PA: true,
@@ -38,7 +43,7 @@ export async function GET() {
     const db = getFirebaseDb();
     const snap = await db.collection('bookstoreConfig').doc('interestCampaigns').get();
     const campaigns = snap.exists
-      ? { ...DEFAULT_CAMPAIGNS, ...(snap.data() as Partial<Record<InterestBookCode, boolean>>) }
+      ? { ...DEFAULT_CAMPAIGNS, ...(snap.data() as Partial<Record<InterestExamCode, boolean>>) }
       : DEFAULT_CAMPAIGNS;
     return NextResponse.json({ campaigns });
   } catch (error: any) {
@@ -63,7 +68,6 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
 
-    // Basic spam honeypot guard
     if (body?.website || body?.company) {
       return NextResponse.json({ error: 'Invalid submission.' }, { status: 400 });
     }
@@ -71,7 +75,9 @@ export async function POST(req: NextRequest) {
     const fullName = String(body?.fullName || '').trim();
     const mobile = normalizeIndianMobile(String(body?.mobile || ''));
     const consent = body?.consent === true;
-    const rawBooks = Array.isArray(body?.selectedBooks) ? body.selectedBooks : [];
+    const rawExams = Array.isArray(body?.selectedExams) ? body.selectedExams : [];
+    const rawResponses =
+      body?.bookResponses && typeof body.bookResponses === 'object' ? body.bookResponses : {};
 
     if (fullName.length < 2 || fullName.length > 100) {
       return NextResponse.json({ error: 'Please enter your full name (at least 2 characters).' }, { status: 400 });
@@ -92,23 +98,41 @@ export async function POST(req: NextRequest) {
     const db = getFirebaseDb();
     const campSnap = await db.collection('bookstoreConfig').doc('interestCampaigns').get();
     const campaigns = campSnap.exists
-      ? { ...DEFAULT_CAMPAIGNS, ...(campSnap.data() as Partial<Record<InterestBookCode, boolean>>) }
+      ? { ...DEFAULT_CAMPAIGNS, ...(campSnap.data() as Partial<Record<InterestExamCode, boolean>>) }
       : DEFAULT_CAMPAIGNS;
 
-    const validCodes = new Set<InterestBookCode>(['MTS', 'POSTMAN', 'PA']);
-    const requestedBooks = Array.from(
+    const validExams = new Set<InterestExamCode>(['MTS', 'POSTMAN', 'PA']);
+    const selectedExams = Array.from(
       new Set(
-        rawBooks
-          .map((b: any) => String(b).toUpperCase().trim() as InterestBookCode)
-          .filter((b: InterestBookCode) => validCodes.has(b) && campaigns[b] !== false)
+        rawExams
+          .map((e: any) => String(e).toUpperCase().trim() as InterestExamCode)
+          .filter((e: InterestExamCode) => validExams.has(e) && campaigns[e] !== false)
       )
     );
 
-    if (requestedBooks.length === 0) {
+    if (selectedExams.length === 0) {
       return NextResponse.json(
-        { error: 'Please select at least one available examination book.' },
+        { error: 'Please select at least one available examination.' },
         { status: 400 }
       );
+    }
+
+    // Require an explicit choice (English, Tamil, Hindi, or NOT_INTERESTED) for every book in selected exams
+    const validatedResponses: Partial<Record<BookInterestKey, BookInterestChoice>> = {};
+    for (const exam of selectedExams) {
+      for (const bt of INTEREST_BOOK_TYPES) {
+        const key = `${exam}_${bt.code}` as BookInterestKey;
+        const val = String(rawResponses[key] || '').trim() as BookInterestChoice;
+        if (!VALID_BOOK_CHOICES.has(val)) {
+          return NextResponse.json(
+            {
+              error: `Please select a language or "Not Interested" for ${exam} — ${bt.label}.`,
+            },
+            { status: 400 }
+          );
+        }
+        validatedResponses[key] = val;
+      }
     }
 
     const nowIso = new Date().toISOString();
@@ -118,33 +142,57 @@ export async function POST(req: NextRequest) {
       const snap = await tx.get(docRef);
       if (snap.exists) {
         const existing = snap.data() as Record<string, any>;
-        const prevBooks: InterestBookCode[] = Array.isArray(existing.selectedBooks) ? existing.selectedBooks : [];
-        const mergedBooks = Array.from(new Set<InterestBookCode>([...prevBooks, ...requestedBooks]));
+        const prevResponses =
+          existing.bookResponses && typeof existing.bookResponses === 'object' ? existing.bookResponses : {};
+        const mergedResponses: Partial<Record<BookInterestKey, BookInterestChoice>> = {
+          ...prevResponses,
+          ...validatedResponses,
+        };
+        const prevExams: InterestExamCode[] = Array.isArray(existing.selectedExams)
+          ? existing.selectedExams
+          : Array.isArray(existing.selectedBooks)
+          ? existing.selectedBooks
+          : [];
+        const mergedExams = Array.from(new Set<InterestExamCode>([...prevExams, ...selectedExams]));
+
         tx.update(docRef, {
           fullName,
-          selectedBooks: mergedBooks,
+          selectedExams: mergedExams,
+          selectedBooks: mergedExams, // backward-compatible exam list
+          bookResponses: mergedResponses,
           consent: true,
           updatedAt: nowIso,
         });
-        return { isExistingCustomer: true, selectedBooks: mergedBooks };
+        return {
+          isExistingCustomer: true,
+          selectedExams: mergedExams,
+          bookResponses: mergedResponses,
+        };
       }
 
       tx.set(docRef, {
         mobile,
         fullName,
-        selectedBooks: requestedBooks,
+        selectedExams,
+        selectedBooks: selectedExams,
+        bookResponses: validatedResponses,
         consent: true,
         contactStatus: 'PENDING',
         createdAt: nowIso,
         updatedAt: nowIso,
       });
-      return { isExistingCustomer: false, selectedBooks: requestedBooks };
+      return {
+        isExistingCustomer: false,
+        selectedExams,
+        bookResponses: validatedResponses,
+      };
     });
 
     return NextResponse.json({
       success: true,
       isExistingCustomer: result.isExistingCustomer,
-      selectedBooks: result.selectedBooks,
+      selectedExams: result.selectedExams,
+      bookResponses: result.bookResponses,
       message:
         'Thank you for registering your interest in Anjalkaran examination preparation books. We will notify you when your selected printed books are available for purchase. Registration is free and does not create a purchase obligation.',
     });

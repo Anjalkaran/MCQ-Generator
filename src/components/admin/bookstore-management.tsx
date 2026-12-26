@@ -49,6 +49,7 @@ export function BookstoreManagement() {
   const [metrics, setMetrics] = useState<any>(null);
   const [interestRequests, setInterestRequests] = useState<any[]>([]);
   const [interestMetrics, setInterestMetrics] = useState<any>(null);
+  const [demandMatrix, setDemandMatrix] = useState<any[]>([]);
   const [interestCampaigns, setInterestCampaigns] = useState<{ MTS: boolean; POSTMAN: boolean; PA: boolean }>({ MTS: true, POSTMAN: true, PA: true });
   const [interestSearch, setInterestSearch] = useState('');
   const [interestExamFilter, setInterestExamFilter] = useState('ALL');
@@ -139,6 +140,7 @@ export function BookstoreManagement() {
       setCategories(Array.isArray(cfgData.categories) ? cfgData.categories : []);
       setInterestRequests(Array.isArray(intData.requests) ? intData.requests : []);
       setInterestMetrics(intData.metrics || null);
+      setDemandMatrix(Array.isArray(intData.demandMatrix) ? intData.demandMatrix : []);
       if (intData.campaigns) setInterestCampaigns(intData.campaigns);
     } catch (e: any) {
       toast({ title: 'Load failed', description: e?.message, variant: 'destructive' });
@@ -276,13 +278,15 @@ export function BookstoreManagement() {
     }
   };
 
-  const downloadCsv = async (type: 'orders' | 'inventory' | 'interest') => {
+  const downloadCsv = async (type: 'orders' | 'inventory' | 'interest' | 'demand') => {
     const token = await getToken();
     const url =
       type === 'orders'
         ? '/api/bookstore/admin/orders?format=csv'
         : type === 'interest'
         ? '/api/bookstore/admin/interest?format=csv'
+        : type === 'demand'
+        ? '/api/bookstore/admin/interest?format=demand_csv'
         : '/api/bookstore/admin/config?csv=inventory';
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     const blob = await res.blob();
@@ -663,10 +667,47 @@ export function BookstoreManagement() {
                 </label>
               ))}
             </div>
-            <Button size="sm" variant="outline" onClick={() => downloadCsv('interest')}>
-              <Download className="h-3.5 w-3.5 mr-1" /> Export Interest CSV
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => downloadCsv('demand')}>
+                <Download className="h-3.5 w-3.5 mr-1" /> Demand Summary CSV
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => downloadCsv('interest')}>
+                <Download className="h-3.5 w-3.5 mr-1" /> Customer Responses CSV
+              </Button>
+            </div>
           </div>
+
+          {demandMatrix.length > 0 && (
+            <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto space-y-2">
+              <h4 className="font-bold text-sm text-[#0F172A]">Printing Demand Report (9 Planned Books)</h4>
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                    <th className="py-2 pr-3">Examination</th>
+                    <th className="py-2 pr-3">Book Type</th>
+                    <th className="py-2 px-2 text-right">English</th>
+                    <th className="py-2 px-2 text-right">Tamil</th>
+                    <th className="py-2 px-2 text-right">Hindi</th>
+                    <th className="py-2 px-2 text-right">Not Interested</th>
+                    <th className="py-2 pl-2 text-right">Total Interested</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {demandMatrix.map((row) => (
+                    <tr key={row.key}>
+                      <td className="py-2 pr-3 font-semibold text-[#0F172A]">{row.examLabel}</td>
+                      <td className="py-2 pr-3 text-slate-700">{row.bookLabel}</td>
+                      <td className="py-2 px-2 text-right font-semibold">{row.english}</td>
+                      <td className="py-2 px-2 text-right font-semibold">{row.tamil}</td>
+                      <td className="py-2 px-2 text-right font-semibold">{row.hindi}</td>
+                      <td className="py-2 px-2 text-right text-slate-500">{row.notInterested}</td>
+                      <td className="py-2 pl-2 text-right font-extrabold text-[#D62927]">{row.totalInterested}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             <div className="relative flex-1 min-w-[200px]">
