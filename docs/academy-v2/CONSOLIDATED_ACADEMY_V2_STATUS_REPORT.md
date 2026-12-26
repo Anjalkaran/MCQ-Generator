@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00022-98z`, `web:v22`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00025-b5z`, `web:v25`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -121,3 +121,22 @@
   - **Measured Live Performance (`web:v22`):** Cold `GET /api/syllabus/availability`: `200 (recomputed)` in `15,833 ms` (`22,900 bytes`, `deduplicated=true`); Warm `GET`: `200 (memory)` in **`374 ms`**; zero answer/question leakage.
 - **Final Reconciled Academic Inventory:** `14` corrected / `3` verified historical / `9` already correct / `2` excluded (`28/28` register entries); `1,406 / 1,448` new `MODEL_QUESTION`s released (`250/250` deterministic arithmetic, `13` deduplicated, `29` unmatched `DRAFT`, `2` quarantined); `12,401` EN / `5,571` TA / `5,824` HI / `4,593` trilingual (`10,295` remaining translation tasks); `11` remaining IP syllabus gaps.
 - **Mandatory Release Regression Gate (`45-verify-topic-availability-regression.ts` + `46-verify-syllabus-availability-staging.mjs`):** **17 / 17** unit/security/boundary checks PASS + **100%** live `web:v22` cold/warm cache & 4-exam coverage checks PASS.
+
+## 13. Admin Video Class Upload & Management (`web:v25`, Commit `a181297b`)
+- **Existing Functionality Reused & Upgraded:**
+  - `src/components/admin/video-class-management.tsx`, `/api/video/upload-url`, `/api/video/verify-object`, `/api/video/playback-token`, `src/lib/video/r2-client.ts`, `src/lib/syllabus/availability-server.ts`, and preserved BRAG Studio manifest import (`A-EP001` remains strictly `DRAFT`).
+- **Exact Admin Navigation Path & Direct URL:**
+  - **Navigation Path:** `Admin Dashboard → Learning Content → Video Class Management` (plus `Upload Video Class` quick action and `Settings → Storage Management`).
+  - **Direct Admin URL:** `https://anjalkaran-staging.web.app/dashboard/admin?section=video-classes`
+- **Admin Upload, Multi-Exam Reuse & Library Upgrades:**
+  - Added quick status tabs (`Video Class Library`, `Published Classes`, `Draft Classes`, `Archived Classes`), `Upload Video Class`, and `Import BRAG Manifest`.
+  - Added **Subtopic**, **Lesson Display Order**, **Additional Mapped Syllabus Topics** (multi-exam reuse without duplicating physical R2 files), and **Independent Per-Language Publication Status** (`PUBLISHED` / `DRAFT` / `ARCHIVED`).
+  - Upgraded direct private R2 upload with **uploaded / total bytes** (`formatBytes(uploadedBytes) / formatBytes(fileSizeBytes)`), **Cancel** (`xhr.abort()`), **Retry**, **duplicate file guard**, server-side `verify-object` **non-zero size & permitted MIME validation**, and **safe cleanup** (`DELETE /api/video/verify-object` checks shared lesson references before deleting R2 objects).
+  - Upgraded Library cards to display **Thumbnail**, **Duration**, **File Size**, **Upload/Updated Date**, **Exam & Topic Mappings**, **Per-Language Status**, and **Replace Video** (preserving lesson ID & student viewing history), plus automatic `/api/syllabus/availability` cache invalidation on publish/unpublish/archive/delete.
+  - Added `GET /api/video/storage-usage` and `R2StorageStatusCard` displaying live R2 bucket usage (`0.1962 GB`, `12` objects, `OK` — `7/9/10 GB` thresholds).
+- **Live Cloud Staging Verification (`web:v25`, `anjalkaran-staging-web-00025-b5z`, `scripts/verify-admin-video-upload-staging.mjs`):**
+  - **Storage Usage API:** `401` unauthenticated, `200` Admin (`0.1962 GB`, `12 objects`, `OK`).
+  - **Upload, Abort & Retry + Thumbnail/Subtitle:** Interrupted upload aborted cleanly; `1.52 MB` BRAG Studio MP4 (`ANJALKARAN_A_EP001_SHORT2_ACT2023_RULES2024_TA.mp4`) retry upload + `verify-object` + `206` Range preview PASS; thumbnail & `.vtt` subtitle upload + verification PASS. *(Note: `65.38 MB` masterclass upload exceeded the 7-minute local uplink timeout on this Windows host; `65.38 MB` / `60.78 MB` / `59.68 MB` A-EP001 objects were previously verified on R2 in `115_R2_TRILINGUAL_UPLOAD_EVIDENCE.json`.)*
+  - **Student Playback & Seeking:** `DRAFT` blocked (`403 LESSON_UNPUBLISHED`); `PUBLISHED` multi-exam lesson invalidated availability cache (`videoCount 2 -> 3`); student signed R2 playback URL verified with HTTP `206` seeking (`bytes=524288-525311`); unpublish immediately blocked playback (`403`).
+  - **Subscription Access Verification:** Free (`403`), Test Batch (`403`), Expired (`403`), Cross-Exam PA-only (`403`), Legacy Pro MCQ-only (`403`), Legacy Premium (`200`), and Complete Course MTS (`200`) all verified against live staging.
+  - **Browser Screenshots Note:** Automated headless Chromium capture of the live staging Upload Form and Video Library remains blocked on this Windows host by outbound `Timeout 20000ms` to `anjalkaran-staging.web.app/auth/login`; owner visual review is ready at `https://anjalkaran-staging.web.app/dashboard/admin?section=video-classes`.
