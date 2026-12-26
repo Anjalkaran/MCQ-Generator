@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00031-8gs`, `web:v31`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00032-x5k`, `web:v32`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -193,3 +193,20 @@
 - **Per-Book Single-Selection Radio Options (`src/app/book-request/page.tsx`):** Every book inside selected examination(s) displays 4 independent radio buttons (`English`, `Tamil (தமிழ்)`, `Hindi (हिन्दी)`, `Not Interested`) with **no preselection** and required completion for every book in selected exam(s). Unselected exams remain unanswered and distinct from explicit `NOT_INTERESTED`.
 - **Admin 9-Row Demand Report (`src/app/api/bookstore/admin/interest/route.ts`, `src/components/admin/bookstore-management.tsx`):** Displays `Examination | Book Type | English | Tamil | Hindi | Not Interested | Total Interested` (excluding `Not Interested` from `Total Interested`), plus `Demand Summary CSV` (`?format=demand_csv`) and `Customer Responses CSV` (`?format=csv`).
 - **Live Cloud Staging Verification (`web:v31`, `scripts/verify-book-request-staging.mjs`):** **4 / 4 PASS** (unanswered book 400 rejection, independent per-book languages & `NOT_INTERESTED` vs unanswered, unique mobile merge, Admin 403 RBAC + 9-row demand matrix & CSV header verified).
+
+## 18. Isolated Production Release Preparation — Public Book Interest Registration (`web:v32`, Commit `b2434e17`)
+- **Proposed Production Registration URL:** `https://anjalkaran.in/book-request` (no student login, no staging Basic Auth, no payment).
+- **Isolated Production Release Scope (Cherry-Pick / Isolated Branch from `master` `308a9ffc` — NOT full `academy-v2`):**
+  1. `src/lib/bookstore/interest-catalog.ts` (9 planned books × 3 languages = 27 editions).
+  2. `src/app/book-request/page.tsx` (mobile-first EN/TA/HI form, 4 single-selection radio options per book, no preselection, consent + Privacy Notice).
+  3. `src/app/api/book-request/route.ts` (mobile normalization, `409 EXISTING_RESPONSE_PROTECTED` preventing unverified overwrites of existing customer responses/names, honeypot + IP rate limit).
+  4. `src/app/api/bookstore/admin/interest/route.ts` (Admin-only 9-row demand matrix, `NOT_INTERESTED` & synthetic record exclusion, CSV exports, campaign toggles).
+  5. Minimal Admin UI integration in `src/components/admin/admin-panel.tsx` (or `BookInterestAdmin` standalone panel) + `firestore.rules` rule for `bookInterestRequests/{mobile}` (`allow read, write: if isAdmin()`).
+  - **Explicitly Excluded from Production Release:** Full Bookstore checkout (`/bookstore/checkout`), Complete Course activation, unapproved `academy-v2` features, and any Razorpay/Test Batch modifications.
+- **Pre-Release Verification Results (`web:v32`, `anjalkaran-staging-web-00032-x5k`):**
+  - **9-Book / 27-Edition & Security Gate (`scripts/verify-book-request-staging.mjs`):** **PASS** (unanswered 400, 9 books × 3 editions, `409 EXISTING_RESPONSE_PROTECTED` overwrite block, safe append for unanswered exam, Admin 403 RBAC, synthetic test exclusion from printing demand).
+  - **Launch Controls & Test Batch Regression (`scripts/verify-launch-controls-staging.mjs`):** **4 / 4 PASS** (Test Batch `200` OPEN; Complete Course & Upgrade `403 COMING_SOON`; Printed Book Sales `403 COMING_SOON`).
+- **Rollback Procedure:**
+  1. Create a pre-release Git tag `prod-pre-book-request-<date>` on `master` (`308a9ffc`) and record the active Firebase Hosting / Cloud Run revision on `quizwiz-be479`.
+  2. If rollback is required: run `firebase hosting:rollback` (or redeploy `prod-pre-book-request-<date>` to `quizwiz-be479`); `bookInterestRequests` documents in Firestore remain safely preserved read-only without affecting existing users, payments, or Test Batch subscriptions.
+- **Status:** **STOPPED AT OWNER APPROVAL GATE.** Production (`quizwiz-be479` & `master`) remains 100% untouched.
