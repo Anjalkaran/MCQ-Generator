@@ -210,3 +210,20 @@
   1. Create a pre-release Git tag `prod-pre-book-request-<date>` on `master` (`308a9ffc`) and record the active Firebase Hosting / Cloud Run revision on `quizwiz-be479`.
   2. If rollback is required: run `firebase hosting:rollback` (or redeploy `prod-pre-book-request-<date>` to `quizwiz-be479`); `bookInterestRequests` documents in Firestore remain safely preserved read-only without affecting existing users, payments, or Test Batch subscriptions.
 - **Status:** **STOPPED AT OWNER APPROVAL GATE.** Production (`quizwiz-be479` & `master`) remains 100% untouched.
+
+## 19. Approved Isolated Production Release — Book Interest Registration (`https://anjalkaran.in/book-request`)
+- **Verified Public Registration URL:** `https://anjalkaran.in/book-request` (no login, no payment, no Basic Auth).
+- **Production Admin Management URL:** `https://anjalkaran.in/dashboard/admin` → **Book Interest** tab (`AdminPanel`).
+- **Isolated Release Branch & Commit:** `release/book-request-prod` at **`41731b7e`** (branched from `master` `308a9ffc`; `master` and `academy-v2` were NOT merged).
+- **Production Deployment Revisions (`quizwiz-be479`):**
+  - **Firebase App Hosting (`anjalkaran-new`, `us-east4`):** `anjalkaran-new-build-2026-12-26-001` (serving `https://anjalkaran.in`).
+  - **Firebase Hosting + SSR (`anjalkaran-new` / `ssranjalkarannew`, `us-central1`):** `ssranjalkarannew-00038-leq` -> updated Node.js 22 deployment.
+  - **Firestore Rules:** Released `firestore.rules` restricting `bookInterestRequests/{mobile}` to `isAdmin()` only and `bookstoreConfig/{docId}` to public read / `isAdmin()` write, while preserving `request.auth != null` on all existing production collections.
+- **Live Production Verification Results (`https://anjalkaran.in/book-request`):**
+  - **Browser Verification (Mobile `360 × 800` & Desktop `1366 × 768`, no login, no Basic Auth):** **PASS** (`0px` horizontal overflow, `0` page errors, EN / தமிழ் / हिन्दी verified, 3 exams × 3 books = 9 books / 36 radio options, `0` preselected).
+  - **Screenshots:** `docs/academy-v2/screenshots/prod_book_request_mobile.png`, `docs/academy-v2/screenshots/prod_book_request_desktop.png`.
+  - **API & Security Verification:** Public `GET /api/book-request` `200`; unauthenticated Admin `/api/bookstore/admin/interest` `401`; invalid mobile & unanswered book `400`; existing `/dashboard/upgrade` `200` (Test Batch remains open; Complete Course & Printed Book Sales remain Coming Soon).
+  - **Security Refinements Included:** Only `isSyntheticQa === true` records (settable only by Admin + `x-qa-synthetic: 1`) are excluded from printing demand; unverified additions to existing mobile numbers are flagged (`hasUnverifiedAddition: true`, `unverifiedAdditions[]`) without overwriting `fullName` or prior selections (`409 EXISTING_RESPONSE_PROTECTED`).
+- **Rollback Reference:**
+  - Pre-release Git tag on `master`: **`prod-pre-book-request-20261226`** (`308a9ffc`).
+  - Previous App Hosting revision: `anjalkaran-new-build-2026-11-04-002` (`npx firebase apphosting:rollouts:create anjalkaran-new --git-commit 308a9ffcbd3c858cc77e77d8e253015ee08735c8 --project quizwiz-be479 --force`).
