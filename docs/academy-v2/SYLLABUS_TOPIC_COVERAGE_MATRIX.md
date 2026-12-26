@@ -6,12 +6,12 @@
 - **Model & Arithmetic Release:** **1,406 / 1,448** accepted `MODEL_QUESTION`s released into `syllabusMCQs` (including **250 / 250** deterministic arithmetic `MDL-P6A-*`; **13** deduplicated against existing stems; **29** unmatched specialized FR/SR/TA/Postcard items retained in `DRAFT`; **2** quarantined).
 - **Confidential Exam Isolation (`liveTestBank`):** **111** docs (**6,096** unique `FORMAL_EXAM_RESERVED` questions, excluded from open topic practice).
 - **Source-Unavailable (`1,793`):** **1,712** Non-Postal GK/NCERT/Constitution/IT/English (standard authoritative reference) + **81** Departmental/Postal queued for DoP citation (never counted as source-verified).
-- **Exam-Wise Accessible Coverage (Objective + Reasoning + Descriptive):**
+- **Exam-Wise Accessible Coverage (Objective + Reasoning + Descriptive, `web:v22`):**
   - **MTS:** **25 / 25 (100.00%)**
   - **POSTMAN:** **60 / 60 (100.00%)**
   - **PA:** **20 / 20 (100.00%)**
-  - **IP:** **59 / 71 (83.10%)**
-  - **Overall Accessible:** **164 / 176 (93.18%)** | **Genuine Content Gaps:** **12**
+  - **IP:** **60 / 71 (84.51%)** (`POLI Rules 2011 (SANKALAN)` populated from `MODEL_QUESTION` release)
+  - **Overall Accessible:** **165 / 176 (93.75%)** | **Genuine Content Gaps:** **11** (all IP Paper-I/II)
 
 ## 2. Full Syllabus Topic Coverage Matrix
 | Exam | Subject / Section | Topic | Type | Existing | New | Reasoning | PYQ | TA | HI | Status | Depth |
@@ -236,10 +236,9 @@
 - **Descriptive Assessments (IP Paper-III):** **3** interactive exercise prompts + model answers (ACCESSIBLE_DESCRIPTIVE)
 - **Unicode Defects in Staging syllabusMCQs:** **0**
 
-### Remaining 12 IP LDCE Genuine Content Gaps (Suggested Quantities & Priority)
+### Remaining 11 IP LDCE Genuine Content Gaps (Suggested Quantities & Priority)
 | Topic | Official Ref | Reason | Suggested Qty | Priority |
 |---|---|---|---:|---|
-| POLI Rules 2011 (SANKALAN) | IP Paper-I | Title keyword mismatch vs PLI pool | 25 | High |
 | Product Consolidation Guidelines | IP Paper-I | Directorate orders not in MCQs | 15 | Medium |
 | DoP Annual Reports & Book of Info | IP Paper-I | Annual stats not in MCQs | 15 | Medium |
 | Preservation & Disposal of Records | IP Paper-I | Postal Manual Vol VI/VIII rules | 15 | Medium |

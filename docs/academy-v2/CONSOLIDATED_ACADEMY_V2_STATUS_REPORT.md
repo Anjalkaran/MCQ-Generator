@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00021-fbx`, `web:v21`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00022-98z`, `web:v22`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -108,4 +108,16 @@
   - `General rules as to packing, sealing and posting...` (`MTS-PA-S1-T5`): **77 MCQs**
   - **4-Exam Blueprint Availability:** `MTS` **25/25**, `POSTMAN` **58/60**, `PA` **20/20**, `IP` **60/71** (**163/176** accessible).
 - **12-Case Regression Suite (`45-verify-topic-availability-regression.ts`):** **12 / 12 PASS** (MCQs-only, videos-only, notes-only, all resources, no resources, unpublished drafts only, available-but-restricted -> `Upgrade Required`, missing TA/HI English fallback, loading state, retrieval failure -> `Unable to Load`, Reasoning V2, IP descriptive).
-- **Browser Acceptance Note:** Local Windows headless Chromium outbound `ERR_CONNECTION_TIMED_OUT` prevents automated local browser screenshots; owner visual verification of `Learn by Topic -> Post Office Guide Part I` on `https://anjalkaran-staging.web.app` (`web:v21`) is ready.
+- **Browser Acceptance Note:** Local Windows headless Chromium outbound `ERR_CONNECTION_TIMED_OUT` prevents automated local browser screenshots; owner visual verification of `Learn by Topic -> Post Office Guide Part I` on `https://anjalkaran-staging.web.app` (`web:v22`) is ready.
+
+## 12. Final Topic Availability, Performance & Coverage Reconciliation (`web:v22`)
+- **Coverage Diff Reconciled (`163/176` -> `165/176`, `93.75%`):**
+  - **POSTMAN (`58/60` -> `60/60`, 100%):** `Head Postman` (`POSTMAN-1-1-0`, `Postal Manual Volume VI - Part III`) and `Stamps and Seals` (`POSTMAN-1-2-0`, `Postal Manual Vol. VII`) were ALREADY populated in `anjalkaran-staging/syllabusMCQs` (`4` docs each) and accessible in `SyllabusExplorer`; the earlier `46` verification script had checked `tid=""` for string blueprint topics instead of `${exam}-${partIdx}-${secIdx}-${tIdx}`.
+  - **IP (`59/71` -> `60/71`, 84.51%):** `POLI Rules 2011 (SANKALAN)` gained genuine availability from the `1,406 / 1,448` `MODEL_QUESTION` release, reducing genuine IP content gaps from `12` to **`11`**.
+  - **MTS (`25/25`, 100%) & PA (`20/20`, 100%):** Unchanged at 100%.
+- **Permanent Performance & Cache Hardening (`src/lib/firestore.ts`, `src/lib/syllabus/availability-server.ts`, `/api/syllabus/availability`):**
+  - Removed `getSyllabusMCQs()` from `getDashboardData()` so dashboard initialization no longer downloads 20+ MB of full `syllabusMCQs` blobs; full question content loads only when starting an authorised practice session.
+  - Added deduplicated stem counting (`buildDeduplicatedAvailabilitySummary`) + Firestore summary cache (`syllabusAvailability/summary`) + in-memory cache + automatic invalidation (`invalidateSyllabusAvailabilityCache`) on MCQ upload/admin refresh.
+  - **Measured Live Performance (`web:v22`):** Cold `GET /api/syllabus/availability`: `200 (recomputed)` in `15,833 ms` (`22,900 bytes`, `deduplicated=true`); Warm `GET`: `200 (memory)` in **`374 ms`**; zero answer/question leakage.
+- **Final Reconciled Academic Inventory:** `14` corrected / `3` verified historical / `9` already correct / `2` excluded (`28/28` register entries); `1,406 / 1,448` new `MODEL_QUESTION`s released (`250/250` deterministic arithmetic, `13` deduplicated, `29` unmatched `DRAFT`, `2` quarantined); `12,401` EN / `5,571` TA / `5,824` HI / `4,593` trilingual (`10,295` remaining translation tasks); `11` remaining IP syllabus gaps.
+- **Mandatory Release Regression Gate (`45-verify-topic-availability-regression.ts` + `46-verify-syllabus-availability-staging.mjs`):** **17 / 17** unit/security/boundary checks PASS + **100%** live `web:v22` cold/warm cache & 4-exam coverage checks PASS.

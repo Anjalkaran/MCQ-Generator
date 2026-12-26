@@ -17,6 +17,8 @@
  */
 
 import * as assert from 'assert';
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   countPublishedMcqsInDocs,
   resolveTopicModalActions,
@@ -24,6 +26,11 @@ import {
   type TopicEntitlementFlags,
   type TopicResourceCounts,
 } from '../../src/lib/syllabus/topic-availability';
+import {
+  buildDeduplicatedAvailabilitySummary,
+  invalidateSyllabusAvailabilityCache,
+} from '../../src/lib/syllabus/availability-server';
+import { resolveExamEntitlement } from '../../src/lib/subscriptions/entitlements';
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -190,6 +197,106 @@ check('12_ip_descriptive_assessment_topic', () => {
   const modal = resolveTopicModalActions(counts, freeUser);
   assert.strictEqual(badge.kind, 'START');
   assert.strictEqual(modal.descriptive.enabled, true);
+});
+
+// 13. Duplicate MCQ count prevention across multiple docs for the same topicId
+check('13_duplicate_mcq_count_prevention', () => {
+  const summary = buildDeduplicatedAvailabilitySummary({
+    mcqDocs: [
+      {
+        topicId: 'POSTMAN-1-1-0',
+        topicName: 'Postal Manual Volume VI - Part III',
+        content: JSON.stringify([
+          { question: 'What is the duty of Head Postman?', options: ['A', 'B'], correctAnswer: 'A' },
+          { question: 'What is a Postman Book?', options: ['A', 'B'], correctAnswer: 'A' },
+        ]),
+      },
+      {
+        topicId: 'POSTMAN-1-1-0',
+        topicName: 'Postal Manual Volume VI - Part III',
+        content: JSON.stringify([
+          { question: 'What is the duty of Head Postman?', options: ['A', 'B'], correctAnswer: 'A' }, // duplicate!
+          { question: 'What is Form MS-27?', options: ['A', 'B'], correctAnswer: 'B' },
+        ]),
+      },
+    ],
+    notesDocs: [],
+    videoDocs: [],
+  });
+  assert.strictEqual(summary.byTopicId['POSTMAN-1-1-0'].mcqCount, 3);
+  assert.strictEqual(summary.deduplicated, true);
+});
+
+// 14. Availability summary never exposes questions or answers
+check('14_availability_api_no_answer_leakage', () => {
+  const summary = buildDeduplicatedAvailabilitySummary({
+    mcqDocs: [
+      {
+        topicId: 'T_SEC',
+        topicName: 'Secret Topic',
+        content: JSON.stringify([{ question: 'Secret Q?', options: ['Ans1'], correctAnswer: 'Ans1' }]),
+      },
+    ],
+    notesDocs: [],
+    videoDocs: [],
+  });
+  const serialized = JSON.stringify(summary);
+  assert.ok(!serialized.includes('Secret Q?'));
+  assert.ok(!serialized.includes('correctAnswer'));
+  assert.ok(!serialized.includes('Ans1'));
+});
+
+// 15. Cache invalidation helper works cleanly
+check('15_cache_invalidation_after_publication', async () => {
+  await invalidateSyllabusAvailabilityCache(null);
+});
+
+// 16. getDashboardData() no longer calls getSyllabusMCQs()
+check('16_dashboard_init_no_full_syllabusmcqs', () => {
+  const src = fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'firestore.ts'), 'utf8');
+  const idx = src.indexOf('export const getDashboardData');
+  const block = src.slice(idx, idx + 1500);
+  assert.ok(!block.includes('getSyllabusMCQs()'), 'getDashboardData must NOT download full syllabusMCQs!');
+});
+
+// 17. Free, Legacy Pro, Test Batch, and Complete Course entitlement boundaries
+check('17_free_legacy_testbatch_complete_boundaries', () => {
+  const free = resolveExamEntitlement({ isPro: false }, 'MTS');
+  assert.strictEqual(free.hasMcqAndTestAccess, false);
+  assert.strictEqual(free.hasVideoAccess, false);
+
+  const legacy = resolveExamEntitlement(
+    { isPro: true, subscribedCategory: 'MTS', proValidUntil: new Date(Date.now() + 86_400_000).toISOString() },
+    'MTS'
+  );
+  assert.strictEqual(legacy.hasMcqAndTestAccess, true);
+  assert.strictEqual(legacy.hasVideoAccess, false);
+
+  const tb = resolveExamEntitlement(
+    {
+      isPro: true,
+      activePlanId: 'test_mts',
+      examEntitlements: {
+        MTS: { examCategory: 'MTS', courseType: 'test_batch', packageId: 'test_mts', status: 'active', purchasedAt: new Date().toISOString(), validUntil: new Date(Date.now() + 86_400_000).toISOString() },
+      },
+    },
+    'MTS'
+  );
+  assert.strictEqual(tb.hasMcqAndTestAccess, true);
+  assert.strictEqual(tb.hasVideoAccess, false);
+
+  const cc = resolveExamEntitlement(
+    {
+      isPro: true,
+      activePlanId: 'complete_mts',
+      examEntitlements: {
+        MTS: { examCategory: 'MTS', courseType: 'complete', packageId: 'complete_mts', status: 'active', purchasedAt: new Date().toISOString(), validUntil: null },
+      },
+    },
+    'MTS'
+  );
+  assert.strictEqual(cc.hasMcqAndTestAccess, true);
+  assert.strictEqual(cc.hasVideoAccess, true);
 });
 
 console.log(`\nALL ${passed}/${passed} MANDATORY TOPIC AVAILABILITY REGRESSION TESTS PASSED.`);

@@ -1374,18 +1374,19 @@ export const isQuestionBookmarked = async (userId: string, questionIdOrText: str
         // 1. Fetch categories first so they can be reused
         const categories = await getCategories();
 
-        // 2. Fetch other pieces, passing categories to getTopics to avoid double-read
-        const [topics, videoClasses, studyMaterialsLegacy, syllabusMaterials, syllabusMCQs, notifications, weeklyTests, dailyTests, syllabi] = await Promise.all([
+        // 2. Fetch lightweight metadata only — DO NOT download full `syllabusMCQs` (~20+ MB) during dashboard init.
+        // Topic counts use `/api/syllabus/availability` and full MCQs load only on authorised practice start.
+        const [topics, videoClasses, studyMaterialsLegacy, syllabusMaterials, notifications, weeklyTests, dailyTests, syllabi] = await Promise.all([
             getTopics(categories),
             getVideoClasses(),
             getStudyMaterials(),
             getSyllabusMaterials(),
-            getSyllabusMCQs(),
             notificationsPromise,
             getWeeklyTests(),
             getDailyTests(),
             getSyllabi()
         ]);
+        const syllabusMCQs: TopicMCQ[] = [];
 
         // Merge both legacy and new syllabus-style study materials
         const studyMaterials = [...studyMaterialsLegacy, ...syllabusMaterials];

@@ -1,128 +1,67 @@
-import { NextResponse } from 'next/server';
-import { getFirebaseDb } from '@/lib/firebase-admin';
+import { NextRequest, NextResponse } from 'next/server';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
+import { ADMIN_EMAILS } from '@/lib/constants';
+import {
+  getCachedSyllabusAvailability,
+  invalidateSyllabusAvailabilityCache,
+} from '@/lib/syllabus/availability-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-interface CachedSummary {
-  expiresAt: number;
-  byTopicId: Record<string, { mcqCount: number; notesCount: number; videoCount: number; pyqCount: number }>;
-  byTopicName: Record<string, { mcqCount: number; notesCount: number; videoCount: number; pyqCount: number }>;
-  totalMcqDocs: number;
-}
-
-let cached: CachedSummary | null = null;
-const CACHE_TTL_MS = 5 * 60 * 1000;
-
-function ensureBucket(
-  map: Record<string, { mcqCount: number; notesCount: number; videoCount: number; pyqCount: number }>,
-  key: string
-) {
-  if (!map[key]) map[key] = { mcqCount: 0, notesCount: 0, videoCount: 0, pyqCount: 0 };
-  return map[key];
-}
-
 /**
- * Lightweight Syllabus Availability Summary API (~10 KB payload vs ~20 MB full MCQ dump).
- * Prevents client-side Firestore timeouts from turning populated topics into "Coming Soon".
+ * Lightweight, Deduplicated Syllabus Availability Summary API.
+ * - Reads single cached `syllabusAvailability/summary` doc (~25 KB) on warm requests.
+ * - Never exposes question stems, options, correct answers, or `liveTestBank`.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    if (cached && Date.now() < cached.expiresAt) {
-      return NextResponse.json({
-        cached: true,
-        byTopicId: cached.byTopicId,
-        byTopicName: cached.byTopicName,
-        totalMcqDocs: cached.totalMcqDocs,
-      });
+    const authHeader = req.headers.get('authorization') || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    let isAdmin = false;
+    if (token) {
+      try {
+        const decoded = await getFirebaseAuth().verifyIdToken(token);
+        isAdmin =
+          decoded?.admin === true ||
+          Boolean(decoded?.email && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(String(decoded.email).toLowerCase()));
+      } catch {
+        return NextResponse.json({ error: 'Invalid authentication token.' }, { status: 401 });
+      }
     }
+
+    const { searchParams } = new URL(req.url);
+    const forceRefresh = isAdmin && searchParams.get('refresh') === '1';
 
     const db = getFirebaseDb();
-    const [sylSnap, matSnap, sylMatSnap, lessonSnap, vidSnap] = await Promise.all([
-      db.collection('syllabusMCQs').get(),
-      db.collection('studyMaterials').select('topicId', 'topicName', 'status').get().catch(() => null),
-      db.collection('syllabusMaterials').select('topicId', 'topicName', 'status').get().catch(() => null),
-      db.collection('lessons').select('topicId', 'topicName', 'status').get().catch(() => null),
-      db.collection('videoClasses').select('topicId', 'topicName', 'status').get().catch(() => null),
-    ]);
-
-    const byTopicId: CachedSummary['byTopicId'] = {};
-    const byTopicName: CachedSummary['byTopicName'] = {};
-
-    for (const d of sylSnap.docs) {
-      const data = d.data() || {};
-      if (data.status && String(data.status).toUpperCase() === 'DRAFT') continue;
-      if (data.published === false) continue;
-
-      let mcqsInDoc = 0;
-      let pyqsInDoc = 0;
-      if (data.content) {
-        try {
-          const parsed = JSON.parse(data.content);
-          const arr = Array.isArray(parsed) ? parsed : parsed?.mcqs || parsed?.questions || [];
-          if (Array.isArray(arr)) {
-            for (const q of arr) {
-              if (
-                q &&
-                String(q.status || '').toUpperCase() !== 'QUARANTINED' &&
-                String(q.academicStatus || '').toUpperCase() !== 'EXCLUDED'
-              ) {
-                mcqsInDoc++;
-                if (q.isPyq) pyqsInDoc++;
-              }
-            }
-          }
-        } catch {
-          // Ignore malformed JSON
-        }
-      }
-
-      const tid = String(data.topicId || '').trim();
-      const tname = String(data.topicName || data.topic || '').trim().toLowerCase();
-      if (tid) {
-        const b = ensureBucket(byTopicId, tid);
-        b.mcqCount += mcqsInDoc;
-        b.pyqCount += pyqsInDoc;
-      }
-      if (tname) {
-        const b = ensureBucket(byTopicName, tname);
-        b.mcqCount += mcqsInDoc;
-        b.pyqCount += pyqsInDoc;
-      }
-    }
-
-    const addCounts = (snap: FirebaseFirestore.QuerySnapshot | null, field: 'notesCount' | 'videoCount') => {
-      if (!snap) return;
-      for (const d of snap.docs) {
-        const data = d.data() || {};
-        if (data.status && String(data.status).toUpperCase() !== 'PUBLISHED') continue;
-        const tid = String(data.topicId || '').trim();
-        const tname = String(data.topicName || '').trim().toLowerCase();
-        if (tid) ensureBucket(byTopicId, tid)[field] += 1;
-        if (tname) ensureBucket(byTopicName, tname)[field] += 1;
-      }
-    };
-
-    addCounts(matSnap, 'notesCount');
-    addCounts(sylMatSnap, 'notesCount');
-    addCounts(lessonSnap, 'videoCount');
-    addCounts(vidSnap, 'videoCount');
-
-    cached = {
-      expiresAt: Date.now() + CACHE_TTL_MS,
-      byTopicId,
-      byTopicName,
-      totalMcqDocs: sylSnap.size,
-    };
+    const { summary, cacheSource } = await getCachedSyllabusAvailability(db, forceRefresh);
 
     return NextResponse.json({
-      cached: false,
-      byTopicId,
-      byTopicName,
-      totalMcqDocs: sylSnap.size,
+      cacheSource,
+      ...summary,
     });
   } catch (error: any) {
     console.error('Syllabus availability API error:', error);
     return NextResponse.json({ error: 'Unable to load syllabus availability.' }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const authHeader = req.headers.get('authorization') || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token) return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
+    const decoded = await getFirebaseAuth().verifyIdToken(token);
+    const isAdmin =
+      decoded?.admin === true ||
+      Boolean(decoded?.email && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(String(decoded.email).toLowerCase()));
+    if (!isAdmin) return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+
+    const db = getFirebaseDb();
+    await invalidateSyllabusAvailabilityCache(db);
+    const { summary, cacheSource } = await getCachedSyllabusAvailability(db, true);
+    return NextResponse.json({ ok: true, cacheSource, totalMcqDocs: summary.totalMcqDocs });
+  } catch {
+    return NextResponse.json({ error: 'Failed to refresh availability cache.' }, { status: 500 });
   }
 }
