@@ -66,6 +66,8 @@ const COPY: Record<
     booksSectionHint: 'Please select one option for every book in your chosen examination(s).',
     consentLabel:
       'I consent to receive book availability updates from Anjalkaran Academy on my mobile / WhatsApp number.',
+    privacyNotice:
+      'Privacy Notice: Your name and mobile number are used solely to estimate printing demand and notify you when your selected books are available. We never publish or share your contact details.',
     submit: 'Register Interest (Free)',
     submitting: 'Submitting...',
     freeNote: 'No login, email, delivery address, or payment is required.',
@@ -91,6 +93,8 @@ const COPY: Record<
     booksSectionHint: 'தேர்ந்தெடுத்த தேர்வின் அனைத்துப் புத்தகங்களுக்கும் ஒரு விருப்பத்தைத் தேர்ந்தெடுக்கவும்.',
     consentLabel:
       'புத்தகங்கள் கிடைக்கும் தகவலை என் மொபைல் / WhatsApp எண்ணில் பெற சம்மதிக்கிறேன்.',
+    privacyNotice:
+      'தனியுரிமை அறிவிப்பு: உங்கள் பெயர் மற்றும் மொபைல் எண் அச்சிடும் தேவையைக் கணக்கிடவும், புத்தகங்கள் கிடைக்கும்போது தகவல் தெரிவிக்கவும் மட்டுமே பயன்படுத்தப்படும்.',
     submit: 'இலவசமாகப் பதிவு செய்க',
     submitting: 'சமர்ப்பிக்கிறது...',
     freeNote: 'உள்நுழைவு, மின்னஞ்சல், முகவரி அல்லது கட்டணம் தேவையில்லை.',
@@ -116,6 +120,8 @@ const COPY: Record<
     booksSectionHint: 'कृपया चुनी गई परीक्षा की प्रत्येक पुस्तक के लिए एक विकल्प चुनें।',
     consentLabel:
       'मैं अपने मोबाइल / WhatsApp नंबर पर पुस्तक उपलब्धता की सूचना प्राप्त करने की सहमति देता/देती हूँ।',
+    privacyNotice:
+      'गोपनीयता सूचना: आपका नाम और मोबाइल नंबर केवल मुद्रण मांग का अनुमान लगाने और पुस्तक उपलब्ध होने पर सूचित करने के लिए उपयोग किया जाएगा।',
     submit: 'निःशुल्क पंजीकरण करें',
     submitting: 'जमा हो रहा है...',
     freeNote: 'लॉगिन, ईमेल, पता या भुगतान की आवश्यकता नहीं है।',
@@ -440,6 +446,10 @@ export default function BookRequestPage() {
                   />
                   <span>{t.consentLabel}</span>
                 </label>
+
+                <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                  {(t as any).privacyNotice}
+                </p>
 
                 <Button
                   type="submit"

@@ -43,8 +43,10 @@ export async function GET(req: NextRequest) {
       db.collection('bookstoreConfig').doc('interestCampaigns').get(),
     ]);
 
+    const includeSynthetic = searchParams.get('includeSynthetic') === '1';
     const requests = reqSnap.docs
       .map((d) => ({ id: d.id, ...(d.data() as any) }))
+      .filter((r: any) => includeSynthetic || (r.isSyntheticQa !== true && !String(r.fullName || '').startsWith('Synthetic')))
       .sort((a: any, b: any) =>
         String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))
       );

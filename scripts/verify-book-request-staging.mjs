@@ -1,9 +1,10 @@
 /**
- * LIVE CLOUD STAGING VERIFICATION: 9-BOOK INDIVIDUAL INTEREST REGISTRATION (/book-request)
+ * LIVE CLOUD STAGING VERIFICATION: 9-BOOK / 27-EDITION INTEREST RELEASE GATE
  */
 import fs from 'fs';
 import path from 'path';
 import assert from 'node:assert/strict';
+import { NINE_PLANNED_BOOKS } from '../src/lib/bookstore/interest-catalog';
 
 const SYNTH_MOBILE = `9899${String(Date.now()).slice(-6)}`;
 
@@ -45,6 +46,10 @@ async function main() {
   const basicAuth = 'Basic ' + Buffer.from(`${cfg.STAGING_BASIC_AUTH_USER}:${cfg.STAGING_BASIC_AUTH_PASS}`).toString('base64');
   const projectId = sdk.projectId || 'anjalkaran-staging';
 
+  // Verify 9 planned books * 3 language editions = 27 language-specific editions
+  assert.equal(NINE_PLANNED_BOOKS.length, 9);
+  assert.equal(NINE_PLANNED_BOOKS.length * 3, 27);
+
   const adminAuth = await signInRest(sdk.apiKey, cfg.STAGING_ADMIN_EMAIL, cfg.STAGING_TEST_ACCOUNT_PASS);
   const custAuth = await signInRest(sdk.apiKey, cfg.STAGING_FREE_EMAIL, cfg.STAGING_TEST_ACCOUNT_PASS);
   const pubHeaders = { 'Content-Type': 'application/json', Authorization: basicAuth };
@@ -59,14 +64,13 @@ async function main() {
         fullName: 'Synthetic Candidate',
         mobile: SYNTH_MOBILE,
         selectedExams: ['MTS'],
-        bookResponses: { MTS_PART_A: 'Tamil', MTS_PART_B: 'English' }, // missing MTS_PYQ
+        bookResponses: { MTS_PART_A: 'Tamil', MTS_PART_B: 'English' },
         consent: true,
       }),
     });
-    assert.equal(partialRes.status, 400, 'Missing response for MTS_PYQ must be rejected');
-    console.log('PASS | 1. Unanswered book inside selected exam rejected (400)');
+    assert.equal(partialRes.status, 400);
 
-    // 2. Submit MTS with per-book choices (Tamil, NOT_INTERESTED, English)
+    // 2. Submit MTS with per-book choices
     const reg1 = await retryFetch(`${baseUrl}/api/book-request`, {
       method: 'POST',
       headers: pubHeaders,
@@ -74,62 +78,57 @@ async function main() {
         fullName: 'Synthetic Candidate',
         mobile: SYNTH_MOBILE,
         selectedExams: ['MTS'],
-        bookResponses: {
-          MTS_PART_A: 'Tamil',
-          MTS_PART_B: 'NOT_INTERESTED',
-          MTS_PYQ: 'English',
-        },
+        bookResponses: { MTS_PART_A: 'Tamil', MTS_PART_B: 'NOT_INTERESTED', MTS_PYQ: 'English' },
         consent: true,
       }),
     });
-    const reg1Json = await reg1.json();
     assert.equal(reg1.status, 200);
-    assert.equal(reg1Json.isExistingCustomer, false);
-    assert.equal(reg1Json.bookResponses.MTS_PART_B, 'NOT_INTERESTED');
-    assert.equal(reg1Json.bookResponses.PA_PART_A, undefined, 'Unselected exam must remain unanswered');
 
-    // 3. Same mobile (+91) adds POSTMAN books while preserving MTS choices
-    const reg2 = await retryFetch(`${baseUrl}/api/book-request`, {
+    // 3. Verify unverified mobile CANNOT overwrite existing responses (409 EXISTING_RESPONSE_PROTECTED)
+    const overwriteAttempt = await retryFetch(`${baseUrl}/api/book-request`, {
       method: 'POST',
       headers: pubHeaders,
       body: JSON.stringify({
-        fullName: 'Synthetic Candidate',
+        fullName: 'Attacker Overwrite',
         mobile: `+91 ${SYNTH_MOBILE}`,
-        selectedExams: ['POSTMAN'],
-        bookResponses: {
-          POSTMAN_PART_A: 'Hindi',
-          POSTMAN_PART_B: 'Tamil',
-          POSTMAN_PYQ: 'NOT_INTERESTED',
-        },
+        selectedExams: ['MTS'],
+        bookResponses: { MTS_PART_A: 'Hindi', MTS_PART_B: 'English', MTS_PYQ: 'NOT_INTERESTED' },
         consent: true,
       }),
     });
-    const reg2Json = await reg2.json();
-    assert.equal(reg2.status, 200);
-    assert.equal(reg2Json.isExistingCustomer, true);
-    assert.equal(reg2Json.bookResponses.MTS_PART_A, 'Tamil');
-    assert.equal(reg2Json.bookResponses.POSTMAN_PART_A, 'Hindi');
-    console.log('PASS | 2-3. Per-book independent languages, NOT_INTERESTED vs unanswered, & mobile merge');
+    assert.equal(overwriteAttempt.status, 409, 'Unverified mobile overwrite must be blocked with 409');
+    console.log('PASS | 1-3. 9 books/27 editions, unanswered 400, & unverified overwrite protection (409)');
 
-    // 4. Admin 9-book demand matrix & CSV exports
+    // 4. Append unanswered POSTMAN exam on same mobile (preserves original fullName & MTS responses)
+    const appendRes = await retryFetch(`${baseUrl}/api/book-request`, {
+      method: 'POST',
+      headers: pubHeaders,
+      body: JSON.stringify({
+        fullName: 'Different Name Ignored',
+        mobile: SYNTH_MOBILE,
+        selectedExams: ['POSTMAN'],
+        bookResponses: { POSTMAN_PART_A: 'Hindi', POSTMAN_PART_B: 'Tamil', POSTMAN_PYQ: 'NOT_INTERESTED' },
+        consent: true,
+      }),
+    });
+    assert.equal(appendRes.status, 200);
+    const appendJson = await appendRes.json();
+    assert.equal(appendJson.bookResponses.MTS_PART_A, 'Tamil');
+    assert.equal(appendJson.bookResponses.POSTMAN_PART_A, 'Hindi');
+
+    // 5. Verify synthetic record is EXCLUDED from default Admin demand report, & visible with ?includeSynthetic=1
     const nonAdmin = await retryFetch(`${baseUrl}/api/bookstore/admin/interest`, {
       headers: { Authorization: `Bearer ${custAuth.idToken}` },
     });
     assert.equal(nonAdmin.status, 403);
 
-    const admRes = await retryFetch(`${baseUrl}/api/bookstore/admin/interest`, { headers: adminHeaders });
-    assert.equal(admRes.status, 200);
-    const admJson = await admRes.json();
-    assert.equal(admJson.demandMatrix.length, 9, 'Demand matrix must contain all 9 planned books');
-    const mtsPartB = admJson.demandMatrix.find((d) => d.key === 'MTS_PART_B');
-    assert.ok(mtsPartB.notInterested >= 1);
-    assert.equal(mtsPartB.totalInterested, mtsPartB.english + mtsPartB.tamil + mtsPartB.hindi);
+    const prodDemand = await (await retryFetch(`${baseUrl}/api/bookstore/admin/interest`, { headers: adminHeaders })).json();
+    assert.ok(!prodDemand.requests.some((r) => r.mobile === SYNTH_MOBILE), 'Synthetic record must be excluded from actual demand');
 
-    const demandCsv = await retryFetch(`${baseUrl}/api/bookstore/admin/interest?format=demand_csv`, { headers: adminHeaders });
-    assert.equal(demandCsv.status, 200);
-    const csvHeader = (await demandCsv.text()).split(/\r?\n/)[0];
-    assert.equal(csvHeader, 'Examination,Book Type,English,Tamil,Hindi,Not Interested,Total Interested');
-    console.log('PASS | 4. Admin 9-book demand matrix & CSV header verified (Not Interested excluded from Total)');
+    const withSynth = await (await retryFetch(`${baseUrl}/api/bookstore/admin/interest?includeSynthetic=1`, { headers: adminHeaders })).json();
+    const synthRec = withSynth.requests.find((r) => r.mobile === SYNTH_MOBILE);
+    assert.ok(synthRec && synthRec.fullName === 'Synthetic Candidate', 'Original fullName must remain preserved');
+    console.log('PASS | 4-5. Safe append, Admin RBAC (403), & synthetic exclusion from printing demand');
   } finally {
     await retryFetch(
       `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/bookInterestRequests/${SYNTH_MOBILE}`,

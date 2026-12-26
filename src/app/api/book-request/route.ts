@@ -144,9 +144,17 @@ export async function POST(req: NextRequest) {
         const existing = snap.data() as Record<string, any>;
         const prevResponses =
           existing.bookResponses && typeof existing.bookResponses === 'object' ? existing.bookResponses : {};
+
+        // Protect existing customer responses and fullName from unverified overwrites
+        const conflictingKeys = Object.keys(validatedResponses).filter((k) => Boolean(prevResponses[k]));
+        if (conflictingKeys.length > 0) {
+          return { conflict: true as const, existingName: existing.fullName };
+        }
+
+        // Only allow appending previously unanswered examinations; never overwrite fullName or existing answers
         const mergedResponses: Partial<Record<BookInterestKey, BookInterestChoice>> = {
-          ...prevResponses,
           ...validatedResponses,
+          ...prevResponses,
         };
         const prevExams: InterestExamCode[] = Array.isArray(existing.selectedExams)
           ? existing.selectedExams
@@ -156,14 +164,13 @@ export async function POST(req: NextRequest) {
         const mergedExams = Array.from(new Set<InterestExamCode>([...prevExams, ...selectedExams]));
 
         tx.update(docRef, {
-          fullName,
           selectedExams: mergedExams,
-          selectedBooks: mergedExams, // backward-compatible exam list
+          selectedBooks: mergedExams,
           bookResponses: mergedResponses,
-          consent: true,
           updatedAt: nowIso,
         });
         return {
+          conflict: false as const,
           isExistingCustomer: true,
           selectedExams: mergedExams,
           bookResponses: mergedResponses,
@@ -182,11 +189,23 @@ export async function POST(req: NextRequest) {
         updatedAt: nowIso,
       });
       return {
+        conflict: false as const,
         isExistingCustomer: false,
         selectedExams,
         bookResponses: validatedResponses,
       };
     });
+
+    if (result.conflict) {
+      return NextResponse.json(
+        {
+          code: 'EXISTING_RESPONSE_PROTECTED',
+          error:
+            'This mobile number is already registered for one or more selected books. Existing responses cannot be overwritten without verification.',
+        },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
