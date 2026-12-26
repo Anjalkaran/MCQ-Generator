@@ -13,8 +13,9 @@ import { ReasoningBankManagement } from '@/components/admin/reasoning-bank-manag
 import { FeedbackManagement } from '@/components/admin/feedback-management';
 import { VideoClassManagement } from '@/components/admin/video-class-management';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
+import { BookInterestManagement } from '@/components/admin/book-interest-management';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Users, Shield, BookCopy, FileText, BarChart3, Download, Trophy, FileQuestion, MessageSquare, Video, Layers } from "lucide-react";
+import { Loader2, Users, Shield, BookCopy, FileText, BarChart3, Download, Trophy, FileQuestion, MessageSquare, Video, Layers, BookOpen } from "lucide-react";
 import { NewLogoIcon } from '@/components/icons/new-logo-icon';
 import { getAllUsers, getQnAUsage, getLiveTests, getReasoningQuestions, getAllFeedback, getStudyMaterials } from "@/lib/firestore";
 import type { UserData, QnAUsage, LiveTest, ReasoningQuestion, Feedback, StudyMaterial } from "@/lib/types";
@@ -60,6 +61,7 @@ const adminSections = [
     { value: 'topics', label: 'Topic Management', icon: BookCopy, group: 'Management' },
     { value: 'video-classes', label: 'Video Classes', icon: Video, group: 'Management' },
     { value: 'syllabus', label: 'Syllabus', icon: Layers, group: 'Management' },
+    { value: 'book-interest', label: 'Book Interest', icon: BookOpen, group: 'Management' },
     { value: 'topic-mcq', label: 'MCQ Bank', icon: FileQuestion, group: 'Assessments' },
     { value: 'question-bank', label: 'Question Bank', icon: FileText, group: 'Assessments' },
     { value: 'reasoning-bank', label: 'Reasoning Bank', icon: NewLogoIcon, group: 'Assessments' },
@@ -160,6 +162,8 @@ export default function AdminPage() {
             return <LiveTestManagement initialLiveTestBank={[]} initialLiveTests={allLiveTests} />;
         case 'syllabus':
             return <SyllabusManagement />;
+        case 'book-interest':
+            return <BookInterestManagement />;
         case 'analytics':
             return <AnalyticsTab qnaUsage={qnaUsage} />;
         case 'feedback':
