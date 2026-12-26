@@ -185,23 +185,49 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check lesson publication state (non-admins can NEVER play DRAFT/ARCHIVED lessons)
-    if (!isAdmin && lessonData && lessonData.status && lessonData.status !== 'PUBLISHED') {
-      return NextResponse.json(
-        {
-          authorized: false,
-          code: 'LESSON_UNPUBLISHED',
-          error: 'This lesson is not published yet.',
-        },
-        { status: 403 }
-      );
+    // Check lesson publication state (non-admins can NEVER play DRAFT/ARCHIVED lessons or unpublished variants)
+    if (!isAdmin && lessonData) {
+      if (lessonData.status && lessonData.status !== 'PUBLISHED') {
+        return NextResponse.json(
+          {
+            authorized: false,
+            code: 'LESSON_UNPUBLISHED',
+            error: 'This lesson is not published yet.',
+          },
+          { status: 403 }
+        );
+      }
+      const variantsObj = lessonData.variants && typeof lessonData.variants === 'object' ? Object.values(lessonData.variants) : [];
+      const matchingVariant = variantsObj.find(
+        (v: any) => v && (v.providerAssetId === assetId.trim() || v.assetId === assetId.trim())
+      ) as Record<string, any> | undefined;
+      if (matchingVariant && matchingVariant.status && matchingVariant.status !== 'PUBLISHED') {
+        return NextResponse.json(
+          {
+            authorized: false,
+            code: 'LESSON_UNPUBLISHED',
+            error: 'This language version is not published yet.',
+          },
+          { status: 403 }
+        );
+      }
     }
 
     if (!isAdmin) {
-      const targetExam = String(lessonData?.examCategory || examCategory || 'MTS').toUpperCase();
-      const resolved = resolveExamEntitlement(userData, targetExam);
+      const lessonExams: string[] = Array.isArray(lessonData?.examCategories) && lessonData.examCategories.length > 0
+        ? lessonData.examCategories.map((e: any) => String(e).toUpperCase())
+        : [String(lessonData?.examCategory || examCategory || 'MTS').toUpperCase()];
 
-      if (resolved.status === 'expired') {
+      const resolvedCandidates = lessonExams.map((ex) => ({
+        exam: ex,
+        resolved: resolveExamEntitlement(userData, ex),
+      }));
+
+      const granted = resolvedCandidates.find((c) => c.resolved.hasVideoAccess);
+      const targetExam = granted?.exam || lessonExams[0] || 'MTS';
+      const resolved = granted?.resolved || resolvedCandidates[0].resolved;
+
+      if (!granted && resolvedCandidates.every((c) => c.resolved.status === 'expired')) {
         return NextResponse.json(
           {
             authorized: false,
@@ -212,18 +238,19 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (resolved.hasMcqAndTestAccess && !resolved.hasVideoAccess) {
-        return NextResponse.json(
-          {
-            authorized: false,
-            code: 'PREMIUM_VIDEO_REQUIRED',
-            error: `${resolved.packageName} does not include protected Video Classes. Upgrade to the ${targetExam} Complete Course.`,
-          },
-          { status: 403 }
-        );
-      }
+      if (!granted) {
+        const testBatchOnly = resolvedCandidates.find((c) => c.resolved.hasMcqAndTestAccess && !c.resolved.hasVideoAccess);
+        if (testBatchOnly) {
+          return NextResponse.json(
+            {
+              authorized: false,
+              code: 'PREMIUM_VIDEO_REQUIRED',
+              error: `${testBatchOnly.resolved.packageName} does not include protected Video Classes. Upgrade to the ${testBatchOnly.exam} Complete Course.`,
+            },
+            { status: 403 }
+          );
+        }
 
-      if (!resolved.hasVideoAccess) {
         return NextResponse.json(
           {
             authorized: false,

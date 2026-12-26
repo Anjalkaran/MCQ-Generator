@@ -126,10 +126,29 @@ export function buildDeduplicatedAvailabilitySummary(params: {
 
   for (const data of videoDocs) {
     if (data.status && String(data.status).toUpperCase() !== 'PUBLISHED') continue;
-    const tid = String(data.topicId || '').trim();
-    const tname = String(data.topicName || '').trim().toLowerCase();
-    if (tid) ensureBucket(byTopicId, tid).videoCount += 1;
-    if (tname) ensureBucket(byTopicName, tname).videoCount += 1;
+    const topicIdSet = new Set<string>();
+    const topicNameSet = new Set<string>();
+
+    const primaryTid = String(data.topicId || '').trim();
+    if (primaryTid) topicIdSet.add(primaryTid);
+    if (Array.isArray(data.topicIds)) {
+      for (const t of data.topicIds) {
+        const clean = String(t || '').trim();
+        if (clean) topicIdSet.add(clean);
+      }
+    }
+
+    const primaryTname = String(data.topicName || '').trim().toLowerCase();
+    if (primaryTname) topicNameSet.add(primaryTname);
+    if (Array.isArray(data.topicMappings)) {
+      for (const m of data.topicMappings) {
+        const cleanName = String(m?.topicName || '').trim().toLowerCase();
+        if (cleanName) topicNameSet.add(cleanName);
+      }
+    }
+
+    for (const tid of topicIdSet) ensureBucket(byTopicId, tid).videoCount += 1;
+    for (const tname of topicNameSet) ensureBucket(byTopicName, tname).videoCount += 1;
   }
 
   return {

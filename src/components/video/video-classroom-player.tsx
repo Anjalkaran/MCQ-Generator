@@ -67,12 +67,17 @@ export function VideoClassroomPlayer({
     setHideBottomNav,
   } = useDashboard();
 
-  const membership = getMembershipSummary(userData as any, userData?.examCategory);
+  const lessonExams = Array.isArray(lesson.examCategories) && lesson.examCategories.length > 0
+    ? lesson.examCategories
+    : [userData?.examCategory || 'MTS'];
+  const examMemberships = lessonExams.map((ex) => getMembershipSummary(userData as any, ex));
+  const membership = examMemberships.find((m) => m.hasVideoAccess) || examMemberships[0];
   const canAccess = lesson.accessTier === 'free' || membership.hasVideoAccess;
 
-  const availableLanguages = (Object.keys(lesson.variants) as SupportedLanguage[]).filter(
-    (l) => Boolean(lesson.variants[l])
-  );
+  const availableLanguages = (Object.keys(lesson.variants) as SupportedLanguage[]).filter((l) => {
+    const v = lesson.variants[l];
+    return Boolean(v) && (!v?.status || v.status === 'PUBLISHED');
+  });
   const activeLanguage: SupportedLanguage = lesson.variants[preferredLanguage]
     ? preferredLanguage
     : availableLanguages[0] || 'English';

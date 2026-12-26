@@ -27,13 +27,24 @@ export interface VideoChapterTimestamp {
 export interface LessonLanguageVariant {
   language: ContentLanguage;
   provider: VideoProviderType;
-  providerAssetId: string; // YouTube ID, Cloudflare Stream UID, or mock asset ID
+  providerAssetId: string; // YouTube ID, Cloudflare R2 object key, Stream UID, or mock asset ID
+  subtitleAssetId?: string;
   durationSeconds?: number;
+  fileSizeBytes?: number;
+  uploadedAt?: string;
+  title?: string;
+  description?: string;
   captionsUrl?: string;
   transcriptText?: string;
   revisionPdfId?: string;
   chapters?: VideoChapterTimestamp[];
   status: VideoProcessingState;
+}
+
+export interface LessonTopicMapping {
+  topicId: string;
+  topicName: string;
+  subjectName?: string;
 }
 
 export interface AcademyLesson {
@@ -42,13 +53,19 @@ export interface AcademyLesson {
   title: string;
   description: string;
   examCategories: ('MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B')[];
+  part?: 'Part A' | 'Part B';
   subjectName: string;
   chapterName?: string;
   topicId?: string;
   topicName?: string;
+  subtopicName?: string;
+  topicIds?: string[];
+  topicMappings?: LessonTopicMapping[];
+  displayOrder?: number;
   accessTier: VideoAccessTier;
   permittedPlans?: string[]; // e.g., ['premium_monthly', 'premium_quarterly']
   thumbnailUrl?: string;
+  thumbnailObjectKey?: string;
   variants: Partial<Record<ContentLanguage, LessonLanguageVariant>>;
   relatedMaterialIds?: string[];
   relatedMcqTopicId?: string;

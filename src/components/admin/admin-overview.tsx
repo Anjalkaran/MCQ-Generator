@@ -110,7 +110,7 @@ export function AdminOverview({
       icon: GraduationCap,
       badgeBg: 'bg-[#FCE8E9] text-[#D62927]',
       items: [
-        { label: 'Video Classes', action: () => onNavigate('video-classes') },
+        { label: 'Video Class Management', action: () => onNavigate('video-classes') },
         { label: 'Study Materials', action: () => onNavigate('study-material') },
         { label: 'Syllabus & Topics', action: () => onNavigate('syllabus-topics') },
       ],

@@ -16,6 +16,7 @@ import { FeedbackManagement } from '@/components/admin/feedback-management';
 import { VideoClassManagement } from '@/components/admin/video-class-management';
 import { SubscriptionManagement } from '@/components/admin/subscription-management';
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
+import { R2StorageStatusCard } from '@/components/admin/r2-storage-status-card';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
 import { McqAuditPanel } from '@/components/admin/mcq-audit-panel';
@@ -90,7 +91,7 @@ const SECTION_META: Record<string, { label: string; group: string; subtitle: str
   overview: { label: 'Admin Dashboard', group: 'Home', subtitle: 'Manage your Academy from one place.' },
   users: { label: 'Student Management', group: 'Students', subtitle: 'View and manage registered students.' },
   subscriptions: { label: 'Subscriptions & Payments', group: 'Payments', subtitle: 'Manage subscription plans and payment transactions.' },
-  'video-classes': { label: 'Video Classes', group: 'Learning Content', subtitle: 'Upload, preview, and publish trilingual video classes.' },
+  'video-classes': { label: 'Video Class Management', group: 'Learning Content', subtitle: 'Upload, preview, and publish trilingual video classes.' },
   'study-material': { label: 'Study Materials', group: 'Learning Content', subtitle: 'Upload and manage protected PDF study materials.' },
   'syllabus-topics': { label: 'Syllabus & Topics', group: 'Learning Content', subtitle: 'Manage Topics & Chapters, Syllabus Management, and Syllabus-wise Tests.' },
   topics: { label: 'Topics & Chapters', group: 'Learning Content', subtitle: 'Manage subjects, topics, and chapters.' },
@@ -293,30 +294,7 @@ function AdminContent(props: any) {
       case 'settings-storage':
         return (
           <div className="space-y-4">
-            <Card className="border-slate-200">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <HardDrive className="h-5 w-5 text-[#D62927]" /> Private Cloudflare R2 Storage
-                </CardTitle>
-                <CardDescription>
-                  Videos and protected PDFs are stored privately with short-lived signed URLs (600s TTL) and zero egress fees.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Video Lessons</p>
-                  <p className="text-xl font-bold text-[#0F172A] mt-0.5">{lessons.length}</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Study Materials</p>
-                  <p className="text-xl font-bold text-[#0F172A] mt-0.5">{studyMaterials.length}</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Storage Alert Thresholds</p>
-                  <p className="text-sm font-semibold text-[#0F172A] mt-1">7 GB / 9 GB / 10 GB (Decimal)</p>
-                </div>
-              </CardContent>
-            </Card>
+            <R2StorageStatusCard lessonsCount={lessons.length} materialsCount={studyMaterials.length} />
             <DownloadHistoryManagement />
           </div>
         );

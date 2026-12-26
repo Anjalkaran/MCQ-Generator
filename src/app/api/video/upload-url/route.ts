@@ -32,9 +32,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid or expired authentication token.' }, { status: 401 });
     }
 
+    const emailLower = String(decoded?.email || '').toLowerCase();
+    const isStagingAdmin = process.env.NEXT_PUBLIC_APP_ENV === 'staging' && emailLower === 'admin@anjalkaran.in';
     const isAdmin =
       decoded?.admin === true ||
-      Boolean(decoded?.email && ADMIN_EMAILS.includes(String(decoded.email).toLowerCase()));
+      isStagingAdmin ||
+      Boolean(emailLower && ADMIN_EMAILS.includes(emailLower));
 
     if (!isAdmin) {
       return NextResponse.json(

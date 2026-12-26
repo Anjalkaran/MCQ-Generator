@@ -52,9 +52,12 @@ export async function POST(req: NextRequest) {
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     if (!token) return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
     const decoded = await getFirebaseAuth().verifyIdToken(token);
+    const emailLower = String(decoded?.email || '').toLowerCase();
+    const isStagingAdmin = process.env.NEXT_PUBLIC_APP_ENV === 'staging' && emailLower === 'admin@anjalkaran.in';
     const isAdmin =
       decoded?.admin === true ||
-      Boolean(decoded?.email && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(String(decoded.email).toLowerCase()));
+      isStagingAdmin ||
+      Boolean(emailLower && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(emailLower));
     if (!isAdmin) return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
 
     const db = getFirebaseDb();

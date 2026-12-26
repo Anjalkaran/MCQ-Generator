@@ -181,10 +181,18 @@ function VideoClassesContent() {
       };
     });
 
-    const existingIds = new Set(effectivePublishedLessons.map((l) => l.episodeId));
+    const publishedWithVariants = effectivePublishedLessons.filter((l) => {
+      if (l.status !== 'PUBLISHED') return false;
+      const variants = Object.values(l.variants || {});
+      return variants.some((v: any) => v && (!v.status || v.status === 'PUBLISHED'));
+    });
+
+    const existingIds = new Set(publishedWithVariants.map((l) => l.episodeId));
     const fallbackStaging = STAGING_PREMIUM_LESSONS.filter((s) => !existingIds.has(s.episodeId));
 
-    return [...existingFree, ...effectivePublishedLessons, ...fallbackStaging];
+    return [...existingFree, ...publishedWithVariants, ...fallbackStaging].sort(
+      (a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999)
+    );
   }, [videoClasses, effectivePublishedLessons]);
 
   useEffect(() => {

@@ -29,9 +29,10 @@ export function middleware(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || '';
   if (
     authHeader.startsWith('Bearer ') &&
-    ((request.method === 'POST' &&
+    (((request.method === 'POST' || request.method === 'DELETE') &&
+      request.nextUrl.pathname === '/api/video/verify-object') ||
+      (request.method === 'POST' &&
       (request.nextUrl.pathname === '/api/video/upload-url' ||
-        request.nextUrl.pathname === '/api/video/verify-object' ||
         request.nextUrl.pathname === '/api/study-material/upload-url' ||
         request.nextUrl.pathname === '/api/study-material/access-url' ||
         request.nextUrl.pathname === '/api/study-material/upload' ||
@@ -43,7 +44,8 @@ export function middleware(request: NextRequest) {
         request.nextUrl.pathname === '/api/leaderboard/preferences' ||
         request.nextUrl.pathname === '/api/syllabus/availability')) ||
       (request.method === 'GET' &&
-        (request.nextUrl.pathname === '/api/reasoning/exam-paper' ||
+        (request.nextUrl.pathname === '/api/video/storage-usage' ||
+          request.nextUrl.pathname === '/api/reasoning/exam-paper' ||
           request.nextUrl.pathname === '/api/admin/subscriptions' ||
           request.nextUrl.pathname === '/api/payment/receipt' ||
           request.nextUrl.pathname === '/api/leaderboard' ||
