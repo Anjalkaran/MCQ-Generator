@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00028-cfm`, `web:v28`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00029-6k8`, `web:v29`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -165,3 +165,13 @@
   2. Book & shipping GST / tax treatment and invoice format.
   3. Book cancellation, return, and refund policy before enabling automatic book refunds.
   4. Owner approval to publish real book titles, ISBNs, prices, and stock quantities (zero real books published).
+
+## 15. Common Printed Book Interest Registration (`/book-request`, `web:v29`, Commit `b57f3abb`)
+- **Public Registration Link:** `https://anjalkaran-staging.web.app/book-request` (no student login, payment, email, or delivery address required; EN / TA / HI interface).
+- **Admin Book Interest Dashboard:** `https://anjalkaran-staging.web.app/dashboard/admin?section=bookstore` → `Book Interest` tab.
+- **Deduplication & Anti-Spam (`src/app/api/book-request/route.ts`):**
+  - Normalizes 10-digit Indian mobile/WhatsApp numbers (`^[6-9]\d{9}$`), enforces one canonical record per unique mobile (`bookInterestRequests/{mobile}`), and merges/preserves existing `selectedBooks` (`MTS`, `POSTMAN`, `PA`) when a customer adds more books later.
+  - Includes honeypot spam guard and sliding-window IP rate limiting (10 req / 5 min), with zero public exposure of registered customer data.
+- **Admin Dashboard (`src/app/api/bookstore/admin/interest/route.ts`, `src/components/admin/bookstore-management.tsx`):**
+  - Displays real counts: total unique interested customers, MTS requests, Postman/MG requests, PA/SA requests, total book requests, daily/weekly counts, exam filter, search, contact status (`PENDING` / `NOTIFIED` / `CONVERTED`), campaign enable/disable toggles, and CSV export.
+- **Live Cloud Staging Verification (`web:v29`, `scripts/verify-book-request-staging.mjs`):** **4 / 4 PASS** (public campaign GET zero-PII, invalid mobile & honeypot 400, unique mobile normalization + selection merge, Admin RBAC 403 + metrics + CSV export + contact status update).
