@@ -156,6 +156,7 @@ export function AdminOverview({
       icon: Settings,
       badgeBg: 'bg-slate-100 text-slate-700',
       items: [
+        { label: 'Launch & Availability Controls', action: () => onNavigate('launch-controls') },
         { label: 'Storage Management', action: () => onNavigate('settings-storage') },
         { label: 'System Settings', action: () => onNavigate('settings-system') },
         { label: 'Admin Access', action: () => onNavigate('settings-access') },

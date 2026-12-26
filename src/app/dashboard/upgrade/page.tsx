@@ -20,6 +20,12 @@ import {
 } from '@/lib/subscriptions/course-catalog';
 import { resolveExamEntitlement } from '@/lib/subscriptions/entitlements';
 import {
+  DEFAULT_LAUNCH_CONTROLS,
+  formatAvailabilityLabel,
+  getOfferingStatusForExams,
+  type LaunchControlsConfig,
+} from '@/lib/launch-controls';
+import {
   Award,
   BookOpen,
   CheckCircle2,
@@ -141,7 +147,8 @@ export default function UpgradePage() {
     return p === 'ta' || p === 'hi' ? p : 'en';
   })();
   const [lang, setLang] = useState<Lang>(initialLang);
-  const [courseType, setCourseType] = useState<CourseType>('complete');
+  const [courseType, setCourseType] = useState<CourseType>('test_batch');
+  const [launchControls, setLaunchControls] = useState<LaunchControlsConfig>(DEFAULT_LAUNCH_CONTROLS);
   const [selectedExams, setSelectedExams] = useState<PurchasableExamCode[]>(() => {
     const cat = String(userData?.examCategory || 'MTS').toUpperCase();
     return cat === 'POSTMAN' || cat === 'PA' ? [cat] : ['MTS'];
@@ -172,6 +179,13 @@ export default function UpgradePage() {
     getDocs(query(collection(db, 'payments'), where('userId', '==', user.uid)))
       .then((snap) => {
         setPaymentHistory(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      })
+      .catch(() => {});
+
+    fetch('/api/launch-controls')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.controls) setLaunchControls(d.controls);
       })
       .catch(() => {});
 
@@ -690,16 +704,51 @@ export default function UpgradePage() {
                     </li>
                   </ul>
 
-                  <PaymentButton
-                    user={userData}
-                    amount={pkg.priceInr}
-                    planType={pkg.id}
-                    packageName={pkg.name}
-                    courseType={pkg.courseType}
-                    exams={pkg.includedExams}
-                    onPaymentSuccess={handleSuccessfulPayment}
-                    onPaymentError={() => {}}
-                  />
+                  {(() => {
+                    const offeringMap =
+                      pkg.courseType === 'complete' ? launchControls.completeCourse : launchControls.testBatch;
+                    const pkgAvailability = getOfferingStatusForExams(offeringMap, pkg.includedExams);
+                    if (pkgAvailability !== 'OPEN') {
+                      return (
+                        <div className="space-y-2">
+                          <Button
+                            type="button"
+                            disabled
+                            className="w-full min-h-[44px] rounded-xl font-bold bg-slate-200 text-slate-600 cursor-not-allowed"
+                          >
+                            <Clock className="h-4 w-4 mr-2" />
+                            {formatAvailabilityLabel(pkgAvailability, true)}
+                          </Button>
+                          <p className="text-[11px] text-center text-amber-700 font-medium">
+                            {pkg.courseType === 'complete'
+                              ? 'Complete Course details & pricing shown above. Test Batch is currently open for registration.'
+                              : 'Registration for this selection is currently unavailable.'}
+                          </p>
+                        </div>
+                      );
+                    }
+                    return (
+                      <PaymentButton
+                        user={userData}
+                        amount={pkg.priceInr}
+                        planType={pkg.id}
+                        packageName={pkg.name}
+                        courseType={pkg.courseType}
+                        exams={pkg.includedExams}
+                        onPaymentSuccess={handleSuccessfulPayment}
+                        onPaymentError={() => {}}
+                      />
+                    );
+                  })()}
+
+                  <div className="pt-2 border-t border-slate-100 text-center">
+                    <a
+                      href="/book-request"
+                      className="text-xs font-bold text-[#D62927] hover:underline inline-flex items-center gap-1"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" /> Printed Books Coming Soon — Register Your Interest
+                    </a>
+                  </div>
 
                   <p className="text-[11px] text-center text-slate-500 flex items-center justify-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" />

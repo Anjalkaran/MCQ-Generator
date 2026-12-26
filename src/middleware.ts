@@ -37,6 +37,7 @@ export function middleware(request: NextRequest) {
           request.nextUrl.pathname === '/api/bookstore/admin/interest')) ||
       (request.method === 'POST' &&
       (request.nextUrl.pathname === '/api/video/upload-url' ||
+        request.nextUrl.pathname === '/api/launch-controls' ||
         request.nextUrl.pathname === '/api/bookstore/upload-asset' ||
         request.nextUrl.pathname === '/api/bookstore/checkout' ||
         request.nextUrl.pathname === '/api/bookstore/addresses' ||
@@ -53,6 +54,7 @@ export function middleware(request: NextRequest) {
         request.nextUrl.pathname === '/api/syllabus/availability')) ||
       (request.method === 'GET' &&
         (request.nextUrl.pathname === '/api/video/storage-usage' ||
+          request.nextUrl.pathname === '/api/launch-controls' ||
           request.nextUrl.pathname === '/api/bookstore/books' ||
           request.nextUrl.pathname === '/api/bookstore/orders' ||
           request.nextUrl.pathname === '/api/bookstore/addresses' ||

@@ -83,6 +83,7 @@ export default function BookstorePage() {
   const [categories, setCategories] = useState<BookCategoryConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [cartCount, setCartCount] = useState(0);
+  const [bookSalesOpen, setBookSalesOpen] = useState(false);
 
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
@@ -102,12 +103,16 @@ export default function BookstorePage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/bookstore/books')
-      .then((r) => r.json())
-      .then((data) => {
+    Promise.all([
+      fetch('/api/bookstore/books').then((r) => r.json()),
+      fetch('/api/launch-controls').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+      .then(([data, lc]) => {
         if (!active) return;
         setBooks(Array.isArray(data.books) ? data.books : []);
         setCategories(Array.isArray(data.categories) ? data.categories : []);
+        const salesVals = Object.values(lc?.controls?.printedBookSales || {});
+        setBookSalesOpen(salesVals.includes('OPEN'));
       })
       .catch(() => {})
       .finally(() => {
@@ -224,12 +229,12 @@ export default function BookstorePage() {
               size="sm"
               className={cn(
                 'flex-1 rounded-xl font-semibold min-h-[40px]',
-                isBuyable ? 'bg-[#D62927] hover:bg-[#b8201e] text-white' : 'bg-slate-200 text-slate-500'
+                isBuyable && bookSalesOpen ? 'bg-[#D62927] hover:bg-[#b8201e] text-white' : 'bg-slate-200 text-slate-600'
               )}
-              disabled={!isBuyable}
+              disabled={!isBuyable || !bookSalesOpen}
               onClick={() => handleQuickAdd(book)}
             >
-              {isBuyable ? t.addToCart : book.status === 'COMING_SOON' ? t.comingSoon : t.outOfStock}
+              {!bookSalesOpen ? t.comingSoon : isBuyable ? t.addToCart : book.status === 'COMING_SOON' ? t.comingSoon : t.outOfStock}
             </Button>
             <Button asChild size="sm" variant="outline" className="rounded-xl min-h-[40px]">
               <Link href={`/bookstore/${book.id}`}>{t.viewDetails}</Link>
@@ -304,6 +309,11 @@ export default function BookstorePage() {
             <p className="text-sm text-slate-300">{t.heroSub}</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button asChild className="bg-[#D62927] hover:bg-[#b8201e] text-white rounded-xl font-semibold">
+              <Link href="/book-request">
+                Register Your Interest (Free)
+              </Link>
+            </Button>
             <Button asChild variant="secondary" className="rounded-xl font-semibold">
               <Link href="/dashboard/orders">
                 <PackageCheck className="h-4 w-4 mr-1.5" /> {t.myOrders}

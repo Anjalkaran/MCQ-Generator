@@ -18,6 +18,7 @@ import { SubscriptionManagement } from '@/components/admin/subscription-manageme
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
 import { R2StorageStatusCard } from '@/components/admin/r2-storage-status-card';
 import { BookstoreManagement } from '@/components/admin/bookstore-management';
+import { LaunchControlsPanel } from '@/components/admin/launch-controls-panel';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
 import { McqAuditPanel } from '@/components/admin/mcq-audit-panel';
@@ -115,6 +116,7 @@ const SECTION_META: Record<string, { label: string; group: string; subtitle: str
   'settings-storage': { label: 'Storage Management', group: 'Settings', subtitle: 'Private Cloudflare R2 storage usage and download history.' },
   'settings-system': { label: 'System Settings', group: 'Settings', subtitle: 'Environment isolation and platform configuration.' },
   'settings-access': { label: 'Admin Access', group: 'Settings', subtitle: 'Authorized Academy administrator accounts.' },
+  'launch-controls': { label: 'Launch & Availability Controls', group: 'Settings', subtitle: 'Open, mark Coming Soon, or temporarily close Test Batch, Complete Course, and Bookstore.' },
 };
 
 function AdminContent(props: any) {
@@ -190,6 +192,8 @@ function AdminContent(props: any) {
         );
       case 'bookstore':
         return <BookstoreManagement />;
+      case 'launch-controls':
+        return <LaunchControlsPanel />;
       case 'syllabus-topics':
         return (
           <Tabs defaultValue="topics" className="space-y-4">

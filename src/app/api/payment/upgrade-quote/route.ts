@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { computeUpgradeQuote } from '@/lib/subscriptions/upgrades';
-import { COURSE_PACKAGES } from '@/lib/subscriptions/course-catalog';
+import { COURSE_PACKAGES, getCoursePackageById } from '@/lib/subscriptions/course-catalog';
+import { loadLaunchControlsAdmin } from '@/lib/launch-controls-server';
+import { getOfferingStatusForExams } from '@/lib/launch-controls';
 
 export const runtime = 'nodejs';
 
@@ -27,16 +29,33 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const targetPackageId = String(body?.targetPackageId || '').trim();
     const db = getFirebaseDb();
+    const launchControls = await loadLaunchControlsAdmin(db);
+
+    const checkWithLaunchControl = async (pkgId: string) => {
+      const pkg = getCoursePackageById(pkgId);
+      if (pkg) {
+        const status = getOfferingStatusForExams(launchControls.completeCourse, pkg.includedExams);
+        if (status !== 'OPEN') {
+          return {
+            eligible: false,
+            targetPackageId: pkgId,
+            reasonCode: 'COMPLETE_COURSE_COMING_SOON',
+            reason: status === 'COMING_SOON' ? 'Complete Course registration is opening soon.' : 'Complete Course upgrades are temporarily closed.',
+          };
+        }
+      }
+      return computeUpgradeQuote({ db, userId: decoded.uid, targetPackageId: pkgId });
+    };
 
     if (targetPackageId) {
-      const quote = await computeUpgradeQuote({ db, userId: decoded.uid, targetPackageId });
+      const quote = await checkWithLaunchControl(targetPackageId);
       return NextResponse.json(quote);
     }
 
     // Return quotes for all 7 Complete Course targets so UI can show eligible upgrade offers cleanly
     const completePackages = COURSE_PACKAGES.filter((p) => p.courseType === 'complete');
     const quotes = await Promise.all(
-      completePackages.map((p) => computeUpgradeQuote({ db, userId: decoded.uid, targetPackageId: p.id }))
+      completePackages.map((p) => checkWithLaunchControl(p.id))
     );
     return NextResponse.json({ quotes });
   } catch (error: any) {

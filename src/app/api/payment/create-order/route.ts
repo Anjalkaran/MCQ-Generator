@@ -10,6 +10,8 @@ import {
 } from '@/lib/subscriptions/course-catalog';
 import { loadExamCyclesAdmin } from '@/lib/subscriptions/activation';
 import { computeUpgradeQuote, reserveUpgradeCredit } from '@/lib/subscriptions/upgrades';
+import { loadLaunchControlsAdmin } from '@/lib/launch-controls-server';
+import { getOfferingStatusForExams } from '@/lib/launch-controls';
 import crypto from 'crypto';
 
 export const runtime = 'nodejs';
@@ -79,6 +81,24 @@ export async function POST(req: NextRequest) {
     // In production, keep existing ₹99 / ₹199 live plans untouched unless explicitly approved.
     if (resolvedPkg && isStaging) {
       const db = getFirebaseDb();
+      const launchControls = await loadLaunchControlsAdmin(db);
+      const offeringMap =
+        resolvedPkg.courseType === 'complete' ? launchControls.completeCourse : launchControls.testBatch;
+      const availability = getOfferingStatusForExams(offeringMap, resolvedPkg.includedExams);
+      if (availability !== 'OPEN') {
+        return NextResponse.json(
+          {
+            code: resolvedPkg.courseType === 'complete' ? 'COMPLETE_COURSE_COMING_SOON' : 'REGISTRATION_NOT_OPEN',
+            availability,
+            error:
+              availability === 'COMING_SOON'
+                ? `${resolvedPkg.courseType === 'complete' ? 'Complete Course' : 'Course'} registration is opening soon.`
+                : 'Registration for this course is temporarily closed.',
+          },
+          { status: 403 }
+        );
+      }
+
       let expectedPaise = resolvedPkg.priceInPaise;
       let upgradeQuote: Awaited<ReturnType<typeof computeUpgradeQuote>> | null = null;
 

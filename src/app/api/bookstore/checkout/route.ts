@@ -12,6 +12,8 @@ import {
   validateIndianDeliveryAddress,
 } from '@/lib/bookstore/server';
 import type { BookOrder, BookProduct } from '@/lib/bookstore/types';
+import { loadLaunchControlsAdmin } from '@/lib/launch-controls-server';
+import { getOfferingStatusForExams } from '@/lib/launch-controls';
 
 export const runtime = 'nodejs';
 
@@ -123,6 +125,19 @@ export async function POST(req: NextRequest) {
     }
 
     // Create Order Flow
+    const launchControls = await loadLaunchControlsAdmin(db);
+    const bookSalesStatus = getOfferingStatusForExams(launchControls.printedBookSales, []);
+    if (bookSalesStatus !== 'OPEN') {
+      return NextResponse.json(
+        {
+          code: 'BOOK_SALES_COMING_SOON',
+          availability: bookSalesStatus,
+          error: 'Printed book sales are coming soon. Register your interest at /book-request.',
+        },
+        { status: 403 }
+      );
+    }
+
     const isStaging =
       process.env.NEXT_PUBLIC_APP_ENV === 'staging' || process.env.APP_ENV === 'staging';
     const configuredKeyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';

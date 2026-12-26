@@ -248,6 +248,36 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Current Launch Status Strip */}
+        <section className="py-5 bg-white border-b border-slate-200">
+          <div className="max-w-5xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1">
+              <span className="inline-block font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 uppercase">
+                Registration Open
+              </span>
+              <p className="font-bold text-sm text-[#0F172A]">Test Batch (MTS, Postman/MG, PA/SA)</p>
+              <p className="text-slate-600">90-day Topic, Syllabus, Daily, Weekly, Mock Tests &amp; PYQs.</p>
+            </div>
+            <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1">
+              <span className="inline-block font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 uppercase">
+                Registration Opening Soon
+              </span>
+              <p className="font-bold text-sm text-[#0F172A]">Complete Course</p>
+              <p className="text-slate-600">Video Masterclasses, Study PDFs &amp; All Tests until exam cycle.</p>
+            </div>
+            <Link
+              href="/book-request"
+              className="p-4 rounded-xl border border-red-200 bg-red-50/40 space-y-1 hover:border-[#D62927] transition-colors block"
+            >
+              <span className="inline-block font-bold px-2 py-0.5 rounded-full bg-[#FCE8E9] text-[#D62927] uppercase">
+                Register Your Interest
+              </span>
+              <p className="font-bold text-sm text-[#0F172A]">Printed Books (Coming Soon)</p>
+              <p className="text-slate-600">Free registration for MTS, Postman/MG &amp; PA/SA printed books →</p>
+            </Link>
+          </div>
+        </section>
+
         {/* Supported Examinations */}
         <section id="courses" className="py-7 sm:py-10 scroll-mt-20">
           <div className="max-w-5xl mx-auto px-4 space-y-5">
