@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00025-b5z`, `web:v25`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00028-cfm`, `web:v28`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -140,3 +140,28 @@
   - **Student Playback & Seeking:** `DRAFT` blocked (`403 LESSON_UNPUBLISHED`); `PUBLISHED` multi-exam lesson invalidated availability cache (`videoCount 2 -> 3`); student signed R2 playback URL verified with HTTP `206` seeking (`bytes=524288-525311`); unpublish immediately blocked playback (`403`).
   - **Subscription Access Verification:** Free (`403`), Test Batch (`403`), Expired (`403`), Cross-Exam PA-only (`403`), Legacy Pro MCQ-only (`403`), Legacy Premium (`200`), and Complete Course MTS (`200`) all verified against live staging.
   - **Browser Screenshots Note:** Automated headless Chromium capture of the live staging Upload Form and Video Library remains blocked on this Windows host by outbound `Timeout 20000ms` to `anjalkaran-staging.web.app/auth/login`; owner visual review is ready at `https://anjalkaran-staging.web.app/dashboard/admin?section=video-classes`.
+
+## 14. Integrated E-Commerce Bookstore (`web:v28`, Commit `de8a430f`)
+- **Public & Customer URLs:**
+  - **Public Bookstore:** `https://anjalkaran-staging.web.app/bookstore`
+  - **Product Detail:** `https://anjalkaran-staging.web.app/bookstore/[id]`
+  - **Cart & Checkout:** `https://anjalkaran-staging.web.app/bookstore/checkout`
+  - **My Book Orders & Tracking:** `https://anjalkaran-staging.web.app/dashboard/orders` (linked from Profile & Bookstore)
+  - **Admin Bookstore Management:** `https://anjalkaran-staging.web.app/dashboard/admin?section=bookstore` (`Admin Dashboard → Learning Content → Bookstore Management`)
+- **Implemented Architecture & Isolation:**
+  - **Strict Separation from Course Entitlements:** `BOOK_ORDER` Razorpay orders (`create_order` / `verify` / `webhook`) and `commitBookOrderPayment` NEVER modify `users/{uid}.examEntitlements`, `isPro`, or course subscriptions; course refunds NEVER alter `bookOrders`. Existing 14 course prices remain untouched.
+  - **Public Storefront & Product Pages:** Browse without subscription across 10 default categories + Admin custom categories, search, language, price, and availability filters, EN/TA/HI labels, cover gallery, sample PDF preview, MRP/Selling Price/savings, and zero fabricated ratings or sales counts.
+  - **Cart, Indian Address & Transactional Inventory:** Persistent `localStorage` cart (`src/lib/bookstore/cart.ts`), 6-digit Indian PIN & 10-digit mobile validation, server-authoritative totals/coupons/shipping (`src/lib/bookstore/server.ts`), and 15-minute atomic stock reservation (`bookStockReservations`) preventing overselling and negative stock.
+  - **Admin Bookstore Management (`src/components/admin/bookstore-management.tsx`):** Dashboard metrics (real order & revenue counts, low-stock alerts, CSV exports for Orders & Inventory), Add/Edit Book form (all 22+ fields, R2 cover/sample PDF uploads, `DRAFT`/`PUBLISHED`/`COMING_SOON`/`OUT_OF_STOCK`/`ARCHIVED`), Orders + printable Packing Slip & Shipping Label + India Post manual dispatch/tracking, Offers/Coupons, and Shipping Settings (flat / weight-based / free-above / restricted PINs; inactive by default until owner approves tariffs).
+  - **Itemised Receipts:** Reused `src/lib/subscriptions/receipt-pdf.ts` (`PAYMENT RECEIPT` PDF, zero invented GSTIN/tax rates) via `GET /api/payment/receipt?orderRef=...`.
+- **Live Cloud Staging Verification (`web:v28`, `anjalkaran-staging-web-00028-cfm`, `scripts/verify-bookstore-staging.mjs`):**
+  - **Admin RBAC & Catalogue:** Non-admin `403`; cover upload; `DRAFT` invisible publicly; `PUBLISHED` visible publicly.
+  - **Checkout, Security & Concurrency:** Server quote (`59800 - 5000 = 54800` paise), tampered amount `400`, Razorpay Test Mode `BOOK_ORDER` creation, and concurrent oversell `409` PASS.
+  - **Webhook, Stock & Receipts:** HMAC-signed `payment.captured` webhook (`idempotent: true` on replay, stock deducted once), `payment.failed` stock reservation release, Admin India Post dispatch update, cross-account receipt `403`, and `%PDF-` itemised `PAYMENT RECEIPT` PASS.
+  - **Regression Gate:** `45-verify-topic-availability-regression.ts` **17 / 17 PASS**.
+  - **Browser Screenshots Note:** Automated headless Chromium capture of the live staging pages remains blocked on this Windows host by outbound `Timeout 20000ms` to `anjalkaran-staging.web.app/auth/login` (see §16); owner visual review is ready at the staging URLs above.
+- **Remaining Business Decisions Requiring Owner Approval:**
+  1. Shipping tariff structure & activation (`bookstoreConfig/shipping.active` currently `false`).
+  2. Book & shipping GST / tax treatment and invoice format.
+  3. Book cancellation, return, and refund policy before enabling automatic book refunds.
+  4. Owner approval to publish real book titles, ISBNs, prices, and stock quantities (zero real books published).
