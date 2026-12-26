@@ -34,7 +34,7 @@ import type {
 } from '@/lib/bookstore/types';
 import { cn } from '@/lib/utils';
 
-type AdminBookTab = 'dashboard' | 'catalogue' | 'orders' | 'offers' | 'settings';
+type AdminBookTab = 'dashboard' | 'catalogue' | 'orders' | 'interest' | 'offers' | 'settings';
 
 export function BookstoreManagement() {
   const { toast } = useToast();
@@ -47,6 +47,11 @@ export function BookstoreManagement() {
   const [categories, setCategories] = useState<BookCategoryConfig[]>([]);
   const [shipping, setShipping] = useState<ShippingConfig | null>(null);
   const [metrics, setMetrics] = useState<any>(null);
+  const [interestRequests, setInterestRequests] = useState<any[]>([]);
+  const [interestMetrics, setInterestMetrics] = useState<any>(null);
+  const [interestCampaigns, setInterestCampaigns] = useState<{ MTS: boolean; POSTMAN: boolean; PA: boolean }>({ MTS: true, POSTMAN: true, PA: true });
+  const [interestSearch, setInterestSearch] = useState('');
+  const [interestExamFilter, setInterestExamFilter] = useState('ALL');
 
   // Book Form State
   const [showBookForm, setShowBookForm] = useState(false);
@@ -116,20 +121,25 @@ export function BookstoreManagement() {
     setLoading(true);
     try {
       const token = await getToken();
-      const [booksRes, ordersRes, cfgRes] = await Promise.all([
+      const [booksRes, ordersRes, cfgRes, intRes] = await Promise.all([
         fetch('/api/bookstore/books?admin=1', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/bookstore/admin/orders', { headers: { Authorization: `Bearer ${token}` } }),
         fetch('/api/bookstore/admin/config', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/bookstore/admin/interest', { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       const booksData = await booksRes.json();
       const ordersData = await ordersRes.json();
       const cfgData = await cfgRes.json();
+      const intData = await intRes.json().catch(() => ({}));
       setBooks(Array.isArray(booksData.books) ? booksData.books : []);
       setOrders(Array.isArray(ordersData.orders) ? ordersData.orders : []);
       setMetrics(cfgData.metrics || null);
       setShipping(cfgData.shippingConfig || null);
       setOffers(Array.isArray(cfgData.offers) ? cfgData.offers : []);
       setCategories(Array.isArray(cfgData.categories) ? cfgData.categories : []);
+      setInterestRequests(Array.isArray(intData.requests) ? intData.requests : []);
+      setInterestMetrics(intData.metrics || null);
+      if (intData.campaigns) setInterestCampaigns(intData.campaigns);
     } catch (e: any) {
       toast({ title: 'Load failed', description: e?.message, variant: 'destructive' });
     } finally {
@@ -266,9 +276,14 @@ export function BookstoreManagement() {
     }
   };
 
-  const downloadCsv = async (type: 'orders' | 'inventory') => {
+  const downloadCsv = async (type: 'orders' | 'inventory' | 'interest') => {
     const token = await getToken();
-    const url = type === 'orders' ? '/api/bookstore/admin/orders?format=csv' : '/api/bookstore/admin/config?csv=inventory';
+    const url =
+      type === 'orders'
+        ? '/api/bookstore/admin/orders?format=csv'
+        : type === 'interest'
+        ? '/api/bookstore/admin/interest?format=csv'
+        : '/api/bookstore/admin/config?csv=inventory';
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     const blob = await res.blob();
     const href = URL.createObjectURL(blob);
@@ -311,6 +326,7 @@ export function BookstoreManagement() {
             { id: 'dashboard', label: 'Dashboard & Reports', icon: BarChart3 },
             { id: 'catalogue', label: `Catalogue & Inventory (${books.length})`, icon: BookOpen },
             { id: 'orders', label: `Orders & Dispatch (${orders.length})`, icon: Truck },
+            { id: 'interest', label: `Book Interest (${interestRequests.length})`, icon: Package },
             { id: 'offers', label: `Offers (${offers.length})`, icon: Tag },
             { id: 'settings', label: 'Shipping & Categories', icon: Settings },
           ] as const).map((item) => {
@@ -598,6 +614,121 @@ export function BookstoreManagement() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3B: BOOK INTEREST REQUESTS */}
+      {tab === 'interest' && (
+        <div className="space-y-4">
+          {interestMetrics && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {[
+                { label: 'Unique Interested Customers', value: interestMetrics.totalUniqueCustomers },
+                { label: 'GDS to MTS Requests', value: interestMetrics.mtsCount },
+                { label: 'Postman / MG Requests', value: interestMetrics.postmanCount },
+                { label: 'PA / SA Requests', value: interestMetrics.paCount },
+                { label: 'Total Book Requests', value: interestMetrics.totalBookRequests },
+                { label: 'Today / Last 7 Days', value: `${interestMetrics.dailyCount} / ${interestMetrics.weeklyCount}` },
+              ].map((s) => (
+                <div key={s.label} className="bg-white border border-slate-200 rounded-xl p-3.5">
+                  <p className="text-[11px] font-semibold text-slate-500">{s.label}</p>
+                  <p className="text-lg font-extrabold text-[#0F172A] mt-0.5">{s.value}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <span className="font-bold text-[#0F172A]">Campaigns Enabled:</span>
+              {(['MTS', 'POSTMAN', 'PA'] as const).map((code) => (
+                <label key={code} className="flex items-center gap-1.5 cursor-pointer font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={interestCampaigns[code]}
+                    onChange={async (e) => {
+                      const next = { ...interestCampaigns, [code]: e.target.checked };
+                      setInterestCampaigns(next);
+                      const token = await getToken();
+                      await fetch('/api/bookstore/admin/interest', {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ campaigns: next }),
+                      });
+                      toast({ title: `${code} campaign ${e.target.checked ? 'enabled' : 'disabled'}` });
+                    }}
+                  />
+                  {code}
+                </label>
+              ))}
+            </div>
+            <Button size="sm" variant="outline" onClick={() => downloadCsv('interest')}>
+              <Download className="h-3.5 w-3.5 mr-1" /> Export Interest CSV
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+              <Input value={interestSearch} onChange={(e) => setInterestSearch(e.target.value)} placeholder="Search by customer name or mobile..." className="pl-9" />
+            </div>
+            <select
+              value={interestExamFilter}
+              onChange={(e) => setInterestExamFilter(e.target.value)}
+              className="h-10 rounded-md border border-slate-200 px-3 text-sm bg-white"
+            >
+              <option value="ALL">All Exams</option>
+              <option value="MTS">GDS to MTS</option>
+              <option value="POSTMAN">Postman / Mail Guard</option>
+              <option value="PA">PA / SA</option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            {interestRequests
+              .filter((r) => {
+                if (interestExamFilter !== 'ALL' && !(r.selectedBooks || []).includes(interestExamFilter)) return false;
+                if (interestSearch.trim()) {
+                  const q = interestSearch.toLowerCase();
+                  return (
+                    String(r.fullName || '').toLowerCase().includes(q) ||
+                    String(r.mobile || '').includes(q)
+                  );
+                }
+                return true;
+              })
+              .map((r) => (
+                <div key={r.mobile || r.id} className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="space-y-0.5">
+                    <p className="font-bold text-sm text-[#0F172A]">{r.fullName} — <span className="font-mono">{r.mobile}</span></p>
+                    <p className="text-slate-600">
+                      Books: <strong>{(r.selectedBooks || []).join(', ')}</strong> • Registered: {r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN') : '—'}
+                    </p>
+                  </div>
+                  <select
+                    value={r.contactStatus || 'PENDING'}
+                    onChange={async (e) => {
+                      const nextStatus = e.target.value;
+                      const token = await getToken();
+                      await fetch('/api/bookstore/admin/interest', {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ mobile: r.mobile || r.id, contactStatus: nextStatus }),
+                      });
+                      setInterestRequests((prev) =>
+                        prev.map((x) => ((x.mobile || x.id) === (r.mobile || r.id) ? { ...x, contactStatus: nextStatus } : x))
+                      );
+                      toast({ title: `Updated status to ${nextStatus}` });
+                    }}
+                    className="h-8 rounded border border-slate-200 px-2 text-xs bg-white font-semibold"
+                  >
+                    <option value="PENDING">Pending</option>
+                    <option value="NOTIFIED">Notified</option>
+                    <option value="CONVERTED">Converted</option>
+                  </select>
+                </div>
+              ))}
           </div>
         </div>
       )}

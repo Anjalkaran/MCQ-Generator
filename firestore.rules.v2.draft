@@ -192,5 +192,8 @@ service cloud.firestore {
     match /users/{userId}/addresses/{addressId} {
       allow read, write: if isOwner(userId) || isAdmin();
     }
+    match /bookInterestRequests/{mobile} {
+      allow read, write: if isAdmin();
+    }
   }
 }
