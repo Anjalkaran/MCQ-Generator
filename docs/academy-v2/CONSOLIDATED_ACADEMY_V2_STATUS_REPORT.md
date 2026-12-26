@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00029-6k8`, `web:v29`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00030-4lb`, `web:v30`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -175,3 +175,15 @@
 - **Admin Dashboard (`src/app/api/bookstore/admin/interest/route.ts`, `src/components/admin/bookstore-management.tsx`):**
   - Displays real counts: total unique interested customers, MTS requests, Postman/MG requests, PA/SA requests, total book requests, daily/weekly counts, exam filter, search, contact status (`PENDING` / `NOTIFIED` / `CONVERTED`), campaign enable/disable toggles, and CSV export.
 - **Live Cloud Staging Verification (`web:v29`, `scripts/verify-book-request-staging.mjs`):** **4 / 4 PASS** (public campaign GET zero-PII, invalid mobile & honeypot 400, unique mobile normalization + selection merge, Admin RBAC 403 + metrics + CSV export + contact status update).
+
+## 16. Course Registration & Bookstore Availability Control (`web:v30`, Commit `e1ddc9c3`)
+- **Common Book Interest Registration URL:** `https://anjalkaran-staging.web.app/book-request`
+- **Admin Availability Settings URL:** `https://anjalkaran-staging.web.app/dashboard/admin?section=launch-controls` (`Admin Dashboard → Settings → Launch & Availability Controls`)
+- **Owner-Approved Default Status (`src/lib/launch-controls.ts`, `platformConfig/launchControls`):**
+  - **Test Batch (`MTS`, `POSTMAN`, `PA`):** `OPEN` (Registration Open)
+  - **Complete Course (`MTS`, `POSTMAN`, `PA`):** `COMING_SOON` (Registration Opening Soon; new purchases and Complete Course upgrades disabled server-side while preserving details, benefits, approved pricing, and existing subscribers)
+  - **Printed Book Interest (`/book-request`):** `OPEN` (MTS, Postman/MG, PA/SA)
+  - **Printed Book Sales (`/bookstore`):** `COMING_SOON` (physical checkout disabled server-side until owner approval)
+- **Server & UI Enforcement:**
+  - Enforced in `/api/payment/create-order`, `/api/payment/upgrade-quote`, `/api/bookstore/checkout`, `/api/launch-controls` (with `LAUNCH_CONTROLS_UPDATED` audit logging), and synced across Homepage (`src/app/page.tsx`), Courses & Upgrade (`src/app/dashboard/upgrade/page.tsx`), and Bookstore (`src/app/bookstore/page.tsx`).
+- **Live Cloud Staging Verification (`web:v30`, `scripts/verify-launch-controls-staging.mjs`):** **4 / 4 PASS** (default status verified, Test Batch `200`, Complete Course & Upgrade `403 COMPLETE_COURSE_COMING_SOON`, Printed Book Sales `403 BOOK_SALES_COMING_SOON`, Admin RBAC `403`, live toggle + audit log + defaults restored). Also deployed `firestore.rules.v2.draft` to `anjalkaran-staging`.
