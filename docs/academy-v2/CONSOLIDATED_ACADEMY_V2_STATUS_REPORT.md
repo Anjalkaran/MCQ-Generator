@@ -2,7 +2,7 @@
 
 ## 1. Environment & Production Protection
 - **Git Branch:** `academy-v2` | **Production (`quizwiz-be479` & `master`):** **100% UNTOUCHED**
-- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00030-4lb`, `web:v30`, `asia-south1`, `min-instances=0`)
+- **Cloud Staging Live:** `https://anjalkaran-staging.web.app` (Cloud Run `anjalkaran-staging-web-00031-8gs`, `web:v31`, `asia-south1`, `min-instances=0`)
 - **Restrictions Enforced:** Controlled Autopilot DISABLED; Amendment monitoring cron DISABLED (`12/12` sources reachable); Razorpay interactive testing ON HOLD; `A-EP001` strictly `DRAFT`; 263 legacy `reasoningBank` records archived read-only.
 
 ## 2. Actual Translation Progress & Remaining Queue
@@ -187,3 +187,9 @@
 - **Server & UI Enforcement:**
   - Enforced in `/api/payment/create-order`, `/api/payment/upgrade-quote`, `/api/bookstore/checkout`, `/api/launch-controls` (with `LAUNCH_CONTROLS_UPDATED` audit logging), and synced across Homepage (`src/app/page.tsx`), Courses & Upgrade (`src/app/dashboard/upgrade/page.tsx`), and Bookstore (`src/app/bookstore/page.tsx`).
 - **Live Cloud Staging Verification (`web:v30`, `scripts/verify-launch-controls-staging.mjs`):** **4 / 4 PASS** (default status verified, Test Batch `200`, Complete Course & Upgrade `403 COMPLETE_COURSE_COMING_SOON`, Printed Book Sales `403 BOOK_SALES_COMING_SOON`, Admin RBAC `403`, live toggle + audit log + defaults restored). Also deployed `firestore.rules.v2.draft` to `anjalkaran-staging`.
+
+## 17. Individual Book Interest Options — 9 Planned Books (`web:v31`, Commit `d3b60017`)
+- **9 Planned Book Titles (`src/lib/bookstore/interest-catalog.ts`):** `Part A – Postal Knowledge`, `Part B – General Subjects`, and `Previous Year Question Papers (PYQ)` across each of `GDS to MTS`, `Postman / Mail Guard`, and `PA / SA`.
+- **Per-Book Single-Selection Radio Options (`src/app/book-request/page.tsx`):** Every book inside selected examination(s) displays 4 independent radio buttons (`English`, `Tamil (தமிழ்)`, `Hindi (हिन्दी)`, `Not Interested`) with **no preselection** and required completion for every book in selected exam(s). Unselected exams remain unanswered and distinct from explicit `NOT_INTERESTED`.
+- **Admin 9-Row Demand Report (`src/app/api/bookstore/admin/interest/route.ts`, `src/components/admin/bookstore-management.tsx`):** Displays `Examination | Book Type | English | Tamil | Hindi | Not Interested | Total Interested` (excluding `Not Interested` from `Total Interested`), plus `Demand Summary CSV` (`?format=demand_csv`) and `Customer Responses CSV` (`?format=csv`).
+- **Live Cloud Staging Verification (`web:v31`, `scripts/verify-book-request-staging.mjs`):** **4 / 4 PASS** (unanswered book 400 rejection, independent per-book languages & `NOT_INTERESTED` vs unanswered, unique mobile merge, Admin 403 RBAC + 9-row demand matrix & CSV header verified).
