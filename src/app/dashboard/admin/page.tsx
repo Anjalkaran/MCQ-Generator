@@ -17,6 +17,7 @@ import { VideoClassManagement } from '@/components/admin/video-class-management'
 import { SubscriptionManagement } from '@/components/admin/subscription-management';
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
 import { R2StorageStatusCard } from '@/components/admin/r2-storage-status-card';
+import { BookstoreManagement } from '@/components/admin/bookstore-management';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
 import { McqAuditPanel } from '@/components/admin/mcq-audit-panel';
@@ -93,6 +94,7 @@ const SECTION_META: Record<string, { label: string; group: string; subtitle: str
   subscriptions: { label: 'Subscriptions & Payments', group: 'Payments', subtitle: 'Manage subscription plans and payment transactions.' },
   'video-classes': { label: 'Video Class Management', group: 'Learning Content', subtitle: 'Upload, preview, and publish trilingual video classes.' },
   'study-material': { label: 'Study Materials', group: 'Learning Content', subtitle: 'Upload and manage protected PDF study materials.' },
+  bookstore: { label: 'Bookstore Management', group: 'Learning Content', subtitle: 'Manage printed books, inventory, orders, India Post dispatch, offers, and shipping.' },
   'syllabus-topics': { label: 'Syllabus & Topics', group: 'Learning Content', subtitle: 'Manage Topics & Chapters, Syllabus Management, and Syllabus-wise Tests.' },
   topics: { label: 'Topics & Chapters', group: 'Learning Content', subtitle: 'Manage subjects, topics, and chapters.' },
   'syllabus-points': { label: 'Syllabus Management', group: 'Learning Content', subtitle: 'Manage syllabus point materials and MCQs.' },
@@ -186,6 +188,8 @@ function AdminContent(props: any) {
             initialView={openFormMode ? 'form' : 'library'}
           />
         );
+      case 'bookstore':
+        return <BookstoreManagement />;
       case 'syllabus-topics':
         return (
           <Tabs defaultValue="topics" className="space-y-4">

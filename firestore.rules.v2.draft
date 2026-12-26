@@ -160,5 +160,37 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+
+    // Anjalkaran Bookstore collections
+    match /books/{bookId} {
+      allow read: if isAdmin() || resource.data.status in ['PUBLISHED', 'COMING_SOON', 'OUT_OF_STOCK'];
+      allow write: if isAdmin();
+    }
+    match /bookCategories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /bookstoreConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /bookOffers/{offerId} {
+      allow read, write: if isAdmin();
+    }
+    match /bookOrders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+    match /bookStockReservations/{resId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /bookInventoryLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /users/{userId}/addresses/{addressId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
   }
 }

@@ -113,6 +113,7 @@ export function AdminOverview({
         { label: 'Video Class Management', action: () => onNavigate('video-classes') },
         { label: 'Study Materials', action: () => onNavigate('study-material') },
         { label: 'Syllabus & Topics', action: () => onNavigate('syllabus-topics') },
+        { label: 'Bookstore Management', action: () => onNavigate('bookstore') },
       ],
     },
     {

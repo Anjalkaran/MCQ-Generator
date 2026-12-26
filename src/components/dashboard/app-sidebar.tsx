@@ -107,6 +107,12 @@ const DESKTOP_NAV = [
       p.startsWith('/dashboard/study-planner'),
   },
   {
+    label: 'Bookstore',
+    href: '/bookstore',
+    icon: BookOpen,
+    match: (p: string) => p.startsWith('/bookstore') || p.startsWith('/dashboard/orders'),
+  },
+  {
     label: 'Profile',
     href: '/dashboard/profile',
     icon: UserIcon,

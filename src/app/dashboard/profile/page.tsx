@@ -229,6 +229,8 @@ export default function ProfilePage() {
       {/* Quick Shortcuts (Study Planner, Progress, Leaderboard, Support, Admin) */}
       <section className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
         {[
+          { label: 'Anjalkaran Bookstore', href: '/bookstore', icon: CreditCard },
+          { label: 'My Book Orders & Tracking', href: '/dashboard/orders', icon: Smartphone },
           { label: 'Study Planner', href: '/dashboard/study-planner', icon: CalendarCheck },
           { label: 'Performance & Progress', href: '/dashboard/performance', icon: TrendingUp },
           { label: 'Leaderboard', href: '/dashboard/leaderboard', icon: Trophy },

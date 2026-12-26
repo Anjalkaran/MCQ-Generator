@@ -168,6 +168,13 @@ export default function Home() {
             <Logo height={40} width={148} className="hidden sm:block" />
           </Link>
 
+          <nav className="hidden md:flex items-center gap-4 text-sm font-semibold text-slate-600">
+            <Link href="/" className="text-[#0F172A] hover:text-[#D62927]">Home</Link>
+            <Link href="#courses" className="hover:text-[#D62927]">Courses</Link>
+            <Link href="/bookstore" className="text-[#D62927] hover:underline">Bookstore</Link>
+            <Link href="#features" className="hover:text-[#D62927]">About</Link>
+          </nav>
+
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             {/* Language Switcher */}
             <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-[#F8FAFC] shrink-0" role="group" aria-label="Choose language">

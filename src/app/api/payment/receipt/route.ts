@@ -30,22 +30,41 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const paymentId = String(searchParams.get('paymentId') || '').trim();
+    let paymentId = String(searchParams.get('paymentId') || '').trim();
+    const orderRefParam = String(searchParams.get('orderRef') || '').trim();
     const format = String(searchParams.get('format') || 'pdf').toLowerCase();
-    if (!paymentId) {
-      return NextResponse.json({ error: 'paymentId is required.' }, { status: 400 });
-    }
 
     const db = getFirebaseDb();
+    let bookOrder: Record<string, any> | null = null;
+    if (!paymentId && orderRefParam) {
+      const ordSnap = await db.collection('bookOrders').doc(orderRefParam).get();
+      if (ordSnap.exists) {
+        bookOrder = ordSnap.data() || null;
+        paymentId = String(bookOrder?.razorpayPaymentId || '');
+      }
+    }
+
+    if (!paymentId) {
+      return NextResponse.json({ error: 'paymentId or verified orderRef is required.' }, { status: 400 });
+    }
+
     const paySnap = await db.collection('payments').doc(paymentId).get();
     if (!paySnap.exists) {
       return NextResponse.json({ error: 'Payment record not found.' }, { status: 404 });
     }
 
     const payData = paySnap.data() || {};
+    if (!bookOrder && payData.orderType === 'BOOK_ORDER' && payData.orderRef) {
+      const ordSnap = await db.collection('bookOrders').doc(String(payData.orderRef)).get();
+      if (ordSnap.exists) bookOrder = ordSnap.data() || null;
+    }
+
+    const emailLower = String(decoded?.email || '').toLowerCase();
+    const isStagingAdmin = process.env.NEXT_PUBLIC_APP_ENV === 'staging' && emailLower === 'admin@anjalkaran.in';
     const isAdmin =
       decoded?.admin === true ||
-      Boolean(decoded?.email && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(String(decoded.email).toLowerCase()));
+      isStagingAdmin ||
+      Boolean(emailLower && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(emailLower));
 
     if (!isAdmin && String(payData.userId || '') !== decoded.uid) {
       return NextResponse.json(
@@ -54,7 +73,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const receiptData = buildReceiptDataFromPaymentDoc(paySnap.id, payData);
+    const receiptData = buildReceiptDataFromPaymentDoc(paySnap.id, payData, bookOrder);
     if (!receiptData) {
       return NextResponse.json(
         {

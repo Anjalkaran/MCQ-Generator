@@ -14,6 +14,12 @@ export interface PaymentReceiptData {
   paymentId: string;
   orderId: string;
   validityLabel: string;
+  orderType?: 'COURSE_PURCHASE' | 'COURSE_UPGRADE' | 'BOOK_ORDER';
+  orderRef?: string;
+  bookItems?: Array<{ title: string; edition?: string; quantity: number; unitPricePaise: number }>;
+  subtotalPaise?: number;
+  discountPaise?: number;
+  shippingPaise?: number;
   isUpgrade?: boolean;
   originalPackagePricePaise?: number;
   appliedUpgradeCreditPaise?: number;
@@ -27,13 +33,49 @@ function formatInrText(paise: number): string {
   return `INR ${rupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function buildReceiptDataFromPaymentDoc(docId: string, p: Record<string, any>): PaymentReceiptData | null {
+export function buildReceiptDataFromPaymentDoc(
+  docId: string,
+  p: Record<string, any>,
+  bookOrder?: Record<string, any> | null
+): PaymentReceiptData | null {
   if (!p || p.status !== 'verified') return null;
   const amountPaise = Number(p.amountInPaise ?? Math.round(Number(p.amountInr || 0) * 100));
   if (!Number.isFinite(amountPaise) || amountPaise <= 0) return null;
 
   const rawDate = p.verifiedAt?.toDate ? p.verifiedAt.toDate() : p.verifiedAt || p.createdAt;
   const paymentDateIst = formatIstDate(rawDate) || formatIstDate(new Date());
+
+  if (p.orderType === 'BOOK_ORDER' || bookOrder) {
+    const items = Array.isArray(bookOrder?.items) ? bookOrder.items : [];
+    return {
+      receiptRef: `RCPT-${String(p.orderRef || bookOrder?.orderRef || docId).replace(/[^A-Za-z0-9]/g, '').slice(-12).toUpperCase()}`,
+      receiptDateIst: formatIstDate(new Date()),
+      customerName: String(bookOrder?.deliveryAddress?.name || p.userName || 'Bookstore Customer'),
+      packageName: `Anjalkaran Bookstore Order ${p.orderRef || bookOrder?.orderRef || ''}`.trim(),
+      includedExams: [],
+      amountPaise,
+      currency: String(p.currency || 'INR').toUpperCase(),
+      status: String(p.status || 'verified').toUpperCase(),
+      paymentDateIst,
+      paymentId: String(p.paymentId || docId),
+      orderId: String(p.orderId || bookOrder?.razorpayOrderId || 'N/A'),
+      validityLabel: 'Physical Book Order',
+      orderType: 'BOOK_ORDER',
+      orderRef: String(p.orderRef || bookOrder?.orderRef || ''),
+      bookItems: items.map((it: any) => ({
+        title: String(it.title || 'Book'),
+        edition: it.edition ? String(it.edition) : undefined,
+        quantity: Number(it.quantity || 1),
+        unitPricePaise: Number(it.unitPricePaise || 0),
+      })),
+      subtotalPaise: Number(bookOrder?.subtotalPaise ?? amountPaise),
+      discountPaise: Number(bookOrder?.discountPaise ?? 0),
+      shippingPaise: Number(bookOrder?.shippingPaise ?? 0),
+      refundStatus: p.refundStatus && p.refundStatus !== 'none' ? String(p.refundStatus).toUpperCase() : undefined,
+      refundAmountPaise: p.refundAmountInPaise ? Number(p.refundAmountInPaise) : undefined,
+      refundId: p.refundId ? String(p.refundId) : undefined,
+    };
+  }
   const exams: string[] = Array.isArray(p.includedExams) && p.includedExams.length > 0
     ? p.includedExams
     : p.planId?.includes('pa')
@@ -125,18 +167,36 @@ export function generatePaymentReceiptPdfBytes(data: PaymentReceiptData): Uint8A
 
   // Transaction Details Table
   let y = 88;
-  const rows: Array<[string, string]> = [
-    ['Receipt Reference', data.receiptRef],
-    ['Receipt Date (IST)', data.receiptDateIst],
-    ['Student Name', data.customerName],
-    ['Course / Package', data.packageName],
-    ['Included Examinations', data.includedExams.join(', ')],
-    ['Validity', data.validityLabel],
-    ['Payment Date (IST)', data.paymentDateIst],
-    ['Razorpay Payment ID', data.paymentId],
-    ['Razorpay Order ID', data.orderId],
-    ['Currency', data.currency],
-  ];
+  const rows: Array<[string, string]> = data.orderType === 'BOOK_ORDER'
+    ? [
+        ['Receipt Reference', data.receiptRef],
+        ['Book Order Ref', data.orderRef || 'N/A'],
+        ['Receipt Date (IST)', data.receiptDateIst],
+        ['Customer Name', data.customerName],
+        ...((data.bookItems || []).map((it, idx) => [
+          `Item ${idx + 1}`,
+          `${it.title}${it.edition ? ` (${it.edition})` : ''} × ${it.quantity} @ ${formatInrText(it.unitPricePaise)}`,
+        ]) as Array<[string, string]>),
+        ['Subtotal', formatInrText(data.subtotalPaise || data.amountPaise)],
+        ...(data.discountPaise ? ([['Discount', `- ${formatInrText(data.discountPaise)}`]] as Array<[string, string]>) : []),
+        ['Shipping Charges', formatInrText(data.shippingPaise || 0)],
+        ['Total Paid', formatInrText(data.amountPaise)],
+        ['Payment Date (IST)', data.paymentDateIst],
+        ['Razorpay Payment ID', data.paymentId],
+        ['Razorpay Order ID', data.orderId],
+      ]
+    : [
+        ['Receipt Reference', data.receiptRef],
+        ['Receipt Date (IST)', data.receiptDateIst],
+        ['Student Name', data.customerName],
+        ['Course / Package', data.packageName],
+        ['Included Examinations', data.includedExams.join(', ')],
+        ['Validity', data.validityLabel],
+        ['Payment Date (IST)', data.paymentDateIst],
+        ['Razorpay Payment ID', data.paymentId],
+        ['Razorpay Order ID', data.orderId],
+        ['Currency', data.currency],
+      ];
 
   if (data.isUpgrade && data.originalPackagePricePaise !== undefined) {
     rows.push(['Complete Course Price', formatInrText(data.originalPackagePricePaise)]);

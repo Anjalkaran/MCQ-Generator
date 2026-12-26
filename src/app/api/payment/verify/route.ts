@@ -6,6 +6,7 @@ import { razorpayInstance } from '@/lib/razorpay';
 import { getPlanById } from '@/lib/subscriptions/plans';
 import { getCoursePackageById } from '@/lib/subscriptions/course-catalog';
 import { activatePackageEntitlements } from '@/lib/subscriptions/activation';
+import { commitBookOrderPayment } from '@/lib/bookstore/server';
 
 export const runtime = 'nodejs';
 
@@ -131,6 +132,24 @@ export async function POST(req: NextRequest) {
 
     const contactStr = paymentDetails.contact ? String(paymentDetails.contact) : undefined;
     const phoneNumber = contactStr ? contactStr.replace(/^\+91/, '') : undefined;
+
+    if (snapshot?.orderType === 'BOOK_ORDER' || String((orderDetails as any)?.notes?.orderType || '') === 'BOOK_ORDER') {
+      const orderRef = String(snapshot?.orderRef || (orderDetails as any)?.notes?.orderRef || planType);
+      await commitBookOrderPayment({
+        db,
+        orderRef,
+        razorpayOrderId: razorpay_order_id,
+        paymentId: razorpay_payment_id,
+        amountInPaise: Number(paymentDetails.amount),
+        source: 'razorpay_verify',
+      });
+      return NextResponse.json({
+        status: 'success',
+        orderType: 'BOOK_ORDER',
+        orderRef,
+        message: `Payment verified for Bookstore order ${orderRef}.`,
+      });
+    }
 
     const activation = await activatePackageEntitlements({
       db,

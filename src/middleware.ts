@@ -30,9 +30,16 @@ export function middleware(request: NextRequest) {
   if (
     authHeader.startsWith('Bearer ') &&
     (((request.method === 'POST' || request.method === 'DELETE') &&
-      request.nextUrl.pathname === '/api/video/verify-object') ||
+      (request.nextUrl.pathname === '/api/video/verify-object' ||
+        request.nextUrl.pathname === '/api/bookstore/admin/books')) ||
+      (request.method === 'PATCH' &&
+        request.nextUrl.pathname === '/api/bookstore/admin/orders') ||
       (request.method === 'POST' &&
       (request.nextUrl.pathname === '/api/video/upload-url' ||
+        request.nextUrl.pathname === '/api/bookstore/upload-asset' ||
+        request.nextUrl.pathname === '/api/bookstore/checkout' ||
+        request.nextUrl.pathname === '/api/bookstore/addresses' ||
+        request.nextUrl.pathname === '/api/bookstore/admin/config' ||
         request.nextUrl.pathname === '/api/study-material/upload-url' ||
         request.nextUrl.pathname === '/api/study-material/access-url' ||
         request.nextUrl.pathname === '/api/study-material/upload' ||
@@ -45,6 +52,11 @@ export function middleware(request: NextRequest) {
         request.nextUrl.pathname === '/api/syllabus/availability')) ||
       (request.method === 'GET' &&
         (request.nextUrl.pathname === '/api/video/storage-usage' ||
+          request.nextUrl.pathname === '/api/bookstore/books' ||
+          request.nextUrl.pathname === '/api/bookstore/orders' ||
+          request.nextUrl.pathname === '/api/bookstore/addresses' ||
+          request.nextUrl.pathname === '/api/bookstore/admin/orders' ||
+          request.nextUrl.pathname === '/api/bookstore/admin/config' ||
           request.nextUrl.pathname === '/api/reasoning/exam-paper' ||
           request.nextUrl.pathname === '/api/admin/subscriptions' ||
           request.nextUrl.pathname === '/api/payment/receipt' ||

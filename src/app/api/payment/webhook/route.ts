@@ -4,6 +4,7 @@ import { getFirebaseDb } from '@/lib/firebase-admin';
 import { RAZORPAY_WEBHOOK_SECRET } from '@/lib/constants';
 import { activatePackageEntitlements, reconcileRefundEntitlements } from '@/lib/subscriptions/activation';
 import { releaseUpgradeReservation } from '@/lib/subscriptions/upgrades';
+import { commitBookOrderPayment, releaseBookStockReservation } from '@/lib/bookstore/server';
 
 export const runtime = 'nodejs';
 
@@ -66,6 +67,30 @@ export async function POST(req: NextRequest) {
       const orderSnap = orderId ? await db.collection('paymentOrders').doc(orderId).get() : null;
       const snapshot = orderSnap?.exists ? (orderSnap.data() as Record<string, any>) : null;
 
+      if (notes.orderType === 'BOOK_ORDER' || snapshot?.orderType === 'BOOK_ORDER') {
+        const orderRef = String(notes.orderRef || snapshot?.orderRef || '');
+        if (!orderRef) {
+          return NextResponse.json({ status: 'ignored', message: 'Missing BOOK_ORDER orderRef' });
+        }
+        await commitBookOrderPayment({
+          db,
+          orderRef,
+          razorpayOrderId: orderId,
+          paymentId: payment.id,
+          amountInPaise: Number(payment.amount) || 0,
+          source: 'razorpay_webhook',
+        });
+        await db.collection('paymentEvents').add({
+          event,
+          orderType: 'BOOK_ORDER',
+          orderRef,
+          paymentId: payment.id,
+          userId,
+          receivedAt: new Date(),
+        });
+        return NextResponse.json({ status: 'success', orderType: 'BOOK_ORDER', orderRef, message: 'Book order confirmed via webhook' });
+      }
+
       await activatePackageEntitlements({
         db,
         userId,
@@ -108,6 +133,15 @@ export async function POST(req: NextRequest) {
         );
         if (payment.order_id) {
           await releaseUpgradeReservation({ db, orderId: payment.order_id, reason: 'payment_failed' });
+          await releaseBookStockReservation({ db, reservationId: payment.order_id, reason: 'payment_failed' });
+          const ordSnap = await db.collection('paymentOrders').doc(payment.order_id).get();
+          const ordData = ordSnap.exists ? ordSnap.data() : null;
+          if (ordData?.orderType === 'BOOK_ORDER' && ordData?.orderRef) {
+            await db.collection('bookOrders').doc(String(ordData.orderRef)).set(
+              { paymentStatus: 'FAILED', updatedAt: new Date().toISOString() },
+              { merge: true }
+            );
+          }
         }
         await db.collection('paymentEvents').add({
           event,
@@ -124,6 +158,38 @@ export async function POST(req: NextRequest) {
       const refund = body.payload?.refund?.entity;
       const paymentId = payment?.id || refund?.payment_id;
       if (paymentId) {
+        const paySnap = await db.collection('payments').doc(paymentId).get();
+        const payData = paySnap.exists ? paySnap.data() : null;
+
+        if (payData?.orderType === 'BOOK_ORDER') {
+          const orderRef = String(payData.orderRef || '');
+          const nowIso = new Date().toISOString();
+          await paySnap.ref.set(
+            {
+              refundStatus: 'refunded',
+              refundId: refund?.id || null,
+              refundAmountInPaise: Number(refund?.amount || payment?.amount || 0),
+              updatedAt: new Date(),
+            },
+            { merge: true }
+          );
+          if (orderRef) {
+            await db.collection('bookOrders').doc(orderRef).set(
+              { paymentStatus: 'REFUNDED', updatedAt: nowIso },
+              { merge: true }
+            );
+          }
+          await db.collection('paymentEvents').add({
+            event,
+            orderType: 'BOOK_ORDER',
+            orderRef,
+            paymentId,
+            refundId: refund?.id || null,
+            receivedAt: new Date(),
+          });
+          return NextResponse.json({ status: 'recorded', event, orderType: 'BOOK_ORDER' });
+        }
+
         const res = await reconcileRefundEntitlements({
           db,
           paymentId,
@@ -132,6 +198,15 @@ export async function POST(req: NextRequest) {
         });
         if (payment.order_id) {
           await releaseUpgradeReservation({ db, orderId: payment.order_id, reason: 'payment_failed' });
+          await releaseBookStockReservation({ db, reservationId: payment.order_id, reason: 'payment_failed' });
+          const ordSnap = await db.collection('paymentOrders').doc(payment.order_id).get();
+          const ordData = ordSnap.exists ? ordSnap.data() : null;
+          if (ordData?.orderType === 'BOOK_ORDER' && ordData?.orderRef) {
+            await db.collection('bookOrders').doc(String(ordData.orderRef)).set(
+              { paymentStatus: 'FAILED', updatedAt: new Date().toISOString() },
+              { merge: true }
+            );
+          }
         }
         await db.collection('paymentEvents').add({
           event,
