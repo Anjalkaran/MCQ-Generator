@@ -97,7 +97,8 @@ async function ensureUploaded(config, objectKey, buffer, contentType) {
   const headBefore = await signedR2Request({ config, method: 'HEAD', objectKey });
   const existingLen = Number(headBefore.headers.get('content-length') || -1);
   const existingEtag = (headBefore.headers.get('etag') || '').replace(/"/g, '').toLowerCase();
-  if (headBefore.ok && existingLen === buffer.length && existingEtag === localMd5) {
+  const isSinglePartEtag = Boolean(existingEtag) && !existingEtag.includes('-');
+  if (headBefore.ok && existingLen === buffer.length && isSinglePartEtag && existingEtag === localMd5) {
     return { status: 'SKIPPED_INTEGRITY_VERIFIED', bytes: buffer.length, etag: existingEtag, md5: localMd5 };
   }
   const putRes = await signedR2Request({
