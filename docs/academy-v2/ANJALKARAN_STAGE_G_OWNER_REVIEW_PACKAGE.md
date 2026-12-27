@@ -11,6 +11,8 @@
 
 - **Login:** https://anjalkaran.in/auth/login (sign in with `shanmugasundaram.tsm@gmail.com`)
 - **Academy Video Classroom (Pilot Only):** https://anjalkaran.in/dashboard/video-classes
+  - **A-EP001 Direct Pilot URL:** https://anjalkaran.in/dashboard/video-classes?video=pilot-a-ep001
+  - **B-MATH-EP002 Direct Pilot URL:** https://anjalkaran.in/dashboard/video-classes?video=pilot-b-math-ep002
 - **Admin Video Management & R2 Storage Monitor:** https://anjalkaran.in/dashboard/admin (Learning Content → Video Classes)
 - **Book Interest Public Form:** https://anjalkaran.in/book-request
 - **Book Interest Admin & CSV Exports:** https://anjalkaran.in/dashboard/admin?section=book-interest

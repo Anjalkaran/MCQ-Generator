@@ -39,6 +39,7 @@ function extractRegisteredAssetIds(lessonData: Record<string, any>): Set<string>
     for (const v of Object.values(variants) as Array<Record<string, any>>) {
       if (v && typeof v === 'object') {
         if (typeof v.providerAssetId === 'string' && v.providerAssetId.trim()) allowed.add(v.providerAssetId.trim());
+        if (typeof v.lowDataAssetId === 'string' && v.lowDataAssetId.trim()) allowed.add(v.lowDataAssetId.trim());
         if (typeof v.assetId === 'string' && v.assetId.trim()) allowed.add(v.assetId.trim());
       }
     }
@@ -170,15 +171,31 @@ export async function POST(req: NextRequest) {
     // Free classes (including existing YouTube classes) are permitted for any signed-in student
     if (effectiveAccessTier === 'free') {
       const adapter = getVideoProvider(provider === 'youtube' ? 'youtube' : provider === 'cloudflare_r2' ? 'cloudflare_r2' : 'mock_staging');
+      const ttlSeconds = provider === 'cloudflare_r2' ? Number(process.env.R2_SIGNED_URL_TTL_SECONDS || 600) : 3600;
       const playback = await adapter.generateSignedPlayback({
         assetId,
         userRef: userId,
-        ttlSeconds: provider === 'cloudflare_r2' ? Number(process.env.R2_SIGNED_URL_TTL_SECONDS || 600) : 3600,
+        ttlSeconds,
       });
+      let captionsUrl: string | undefined;
+      if (provider === 'cloudflare_r2' && lessonData?.variants && typeof lessonData.variants === 'object') {
+        const matchingVariant = (Object.values(lessonData.variants) as Array<Record<string, any>>).find(
+          (v) => v && (v.providerAssetId === assetId.trim() || v.lowDataAssetId === assetId.trim() || v.assetId === assetId.trim())
+        );
+        if (typeof matchingVariant?.subtitleObjectKey === 'string' && matchingVariant.subtitleObjectKey.trim()) {
+          const subSigned = await adapter.generateSignedPlayback({
+            assetId: matchingVariant.subtitleObjectKey.trim(),
+            userRef: userId,
+            ttlSeconds,
+          });
+          captionsUrl = subSigned.playbackUrl;
+        }
+      }
       return NextResponse.json({
         authorized: true,
         accessTier: 'free',
         ...playback,
+        ...(captionsUrl ? { captionsUrl } : {}),
       });
     }
 

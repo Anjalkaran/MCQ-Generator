@@ -92,6 +92,7 @@ export function VideoClassroomPlayer({
   const [playbackInfo, setPlaybackInfo] = useState<{
     provider?: string;
     playbackUrl: string;
+    captionsUrl?: string;
     expiresAt?: string;
     watermarkLabel: string;
     isStagingMock: boolean;
@@ -185,6 +186,10 @@ export function VideoClassroomPlayer({
           // Ignore
         }
 
+        const activeAssetId =
+          lowDataMode && (variant as any)?.lowDataAssetId
+            ? (variant as any).lowDataAssetId
+            : variant.providerAssetId;
         const idToken = await user.getIdToken();
         const res = await fetch('/api/video/playback-token', {
           method: 'POST',
@@ -195,7 +200,7 @@ export function VideoClassroomPlayer({
           body: JSON.stringify({
             userId: user.uid,
             lessonId: lesson.id,
-            assetId: variant.providerAssetId,
+            assetId: activeAssetId,
             provider: variant.provider,
             accessTier: lesson.accessTier,
             examCategory: userData?.examCategory || 'MTS',
@@ -211,6 +216,7 @@ export function VideoClassroomPlayer({
           setPlaybackInfo({
             provider: data.provider || variant.provider,
             playbackUrl: data.playbackUrl,
+            captionsUrl: data.captionsUrl,
             expiresAt: data.expiresAt,
             watermarkLabel: data.watermarkLabel,
             isStagingMock: Boolean(data.isStagingMock),
@@ -227,7 +233,7 @@ export function VideoClassroomPlayer({
       active = false;
       if (timer) clearInterval(timer);
     };
-  }, [lesson.id, variant?.providerAssetId, variant?.provider, user?.uid, canAccess]);
+  }, [lesson.id, variant?.providerAssetId, variant?.provider, user?.uid, canAccess, lowDataMode]);
 
   const handleLanguageChange = (nextLang: SupportedLanguage) => {
     setPreferredLanguage(nextLang);
@@ -374,10 +380,10 @@ export function VideoClassroomPlayer({
                 persistProgress(sec, isCompleted);
               }}
             >
-              {variant?.captionsUrl && (
+              {(playbackInfo?.captionsUrl || variant?.captionsUrl) && (
                 <track
                   kind="subtitles"
-                  src={variant.captionsUrl}
+                  src={playbackInfo?.captionsUrl || variant?.captionsUrl}
                   label={activeLanguage}
                   default={captionsOn}
                 />
