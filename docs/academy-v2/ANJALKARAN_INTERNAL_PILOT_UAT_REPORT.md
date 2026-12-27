@@ -1,34 +1,32 @@
-# ANJALKARAN — INTERNAL PILOT UAT REPORT
+# ANJALKARAN — OWNER INTERNAL PILOT UAT GUIDE & CHECKLIST
 
 **Date:** 27 December 2026
-**Branch:** `stage-g/production-pilot`
-**Status:** `AWAITING_OWNER_APPROVAL_AND_PILOT_EMAIL`
+**Production Revision:** `anjalkaran-new-build-2026-12-27-006` (`e526382a650add0487b6158af455f4acde436caf`)
+**Approved Pilot Account:** `shanmugasundaram.tsm@gmail.com` (`uid: VFsotf3ZHah9hpat1tIbODFGe9b2`)
 
 ---
 
-## 1. Pilot Gate State (`src/lib/cutover/pilot-gate.ts`)
+## 1. Production Pilot Access URL & Login Instructions
 
-| Flag | Current Value | Requirement |
-|---|---|---|
-| `academyV2PublicEnabled` | `false` | Must remain `false` throughout Stage G |
-| `pilotAllowlistEmails` | `[]` | Populate **only** after owner confirms pilot email(s) |
-| `r2ProdBucketReady` | `false` | Set `true` **only** after `verify-prod-r2.mjs` passes 9/9 |
-| Commercial activation flags | `DISABLED` | Complete Course, Bookstore, Shipping, Notifications remain off |
+1. Open **https://anjalkaran.in/auth/login** on desktop or Android mobile.
+2. Sign in with **`shanmugasundaram.tsm@gmail.com`** (Google Sign-In).
+3. Navigate to **https://anjalkaran.in/dashboard/video-classes** (or **Dashboard → Learn / Video Classroom**).
+4. Note: Any other ordinary student account remains blocked (`HTTP 403 PILOT_ACCESS_REQUIRED`) because `academyV2PublicEnabled` is `false`.
 
 ---
 
-## 2. Pre-Deployment Gate Requirements
+## 2. Step-by-Step Owner UAT Checklist
 
-Before any internal production pilot revision is deployed to `quizwiz-be479`:
-1. Owner creates `anjalkaran-videos-prod` + scoped token and passes `npx tsx scripts/verify-prod-r2.mjs` (`9/9 PASS`).
-2. Owner confirms exact internal pilot account email(s) for `pilotAllowlistEmails`.
-3. Owner approves the exact release diff, deployment scope, and rollback command (`git revert` / Firebase App Hosting previous rollout rollback).
-4. **No production data migration** runs during internal pilot without separate explicit owner approval.
+1. **Login & Dashboard:** Confirm `shanmugasundaram.tsm@gmail.com` lands on `/dashboard`.
+2. **Existing Functionality:** Confirm existing quizzes, mock tests, leaderboards, and `/book-request` + `/dashboard/admin?section=book-interest` work normally.
+3. **Academy 2.0 Video Classroom:** Open `/dashboard/video-classes` and verify pilot access succeeds.
+4. **Trilingual & Player Controls:** Test language switching (`EN`/`TA`/`HI`), `1080p`/`360p` (where available), subtitle sync, seeking, playback speed, fullscreen, resume position, and lesson completion.
+5. **14-Step Student Journey:** Login → Dashboard → Exam → Course → Language → Subject → Chapter → Video Classroom → Lesson Completion → Chapter MCQs → Mock Exam → Results & Explanations → Progress Tracking → Resume Learning.
+6. **Non-Pilot Denial:** Sign in with a non-pilot student account (or incognito) and confirm `/dashboard/video-classes` shows the Internal Pilot restriction and `/api/cutover/pilot-status` returns `401`/`403`.
 
 ---
 
-## 3. Video Classroom Pipeline Readiness (Verified on Staging `web:v25` / `web:v33`)
+## 3. Known Limitations & Restrictions
 
-- Trilingual video variants (`EN`, `TA`, `HI`) supported in `video-classroom-player.tsx` and `/api/video/playback-token`.
-- Signed R2 playback URLs (`600s` TTL), HTTP `206` Range seeking, playback speed controls, fullscreen, resume position persistence, lesson completion tracking, and 2-device enforcement verified on staging (`anjalkaran-staging`).
-- Unapproved classroom pilots (`A-EP001`) remain `DRAFT`.
+- `anjalkaran-videos-prod` currently has `0 B` of published classroom videos; owner-approved classroom videos or private test videos must be uploaded via Admin → Video Classes before live video streaming UAT.
+- `academyV2PublicEnabled` remains `false`, and all commercial services (Complete Course, Bookstore, GST, Shipping, COD, Bulk Notifications) remain **INACTIVE**.

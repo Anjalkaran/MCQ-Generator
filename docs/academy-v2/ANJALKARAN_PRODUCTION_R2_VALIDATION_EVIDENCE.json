@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T15:19:03.694Z",
+  "timestamp": "2026-12-27T15:33:49.364Z",
   "bucket": "anjalkaran-videos-prod",
   "actualLocation": "WEUR",
   "usage": {
@@ -20,7 +20,7 @@
     {
       "check": "1. Upload permissions",
       "status": "PASS",
-      "detail": "PUT _prod_healthcheck/stage-g-probe-1798384739662.txt -> HTTP 200"
+      "detail": "PUT _prod_healthcheck/stage-g-probe-1798385624149.txt -> HTTP 200"
     },
     {
       "check": "2. Download permissions",
@@ -35,7 +35,7 @@
     {
       "check": "6. Signed URL generation & expiry/signature enforcement",
       "status": "PASS",
-      "detail": "ttl=60s, expiresAt=2026-12-27T15:20:00.044Z, tampered=403, modifiedExpiry=403"
+      "detail": "ttl=60s, expiresAt=2026-12-27T15:34:44.651Z, tampered=403, modifiedExpiry=403"
     },
     {
       "check": "7. Restricted CORS",

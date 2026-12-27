@@ -2,31 +2,29 @@
 
 **Date:** 27 December 2026
 **Branch:** `stage-g/production-pilot`
-**Production Project:** `quizwiz-be479` (UNTOUCHED)
+**Deployed Revision:** `anjalkaran-new-build-2026-12-27-006` (`e526382a650add0487b6158af455f4acde436caf`)
 
 ---
 
-## 1. Live Production HTTP Checks (Executed During Stage G)
+## 1. Post-Deployment Live Production HTTP & Browser Checks
 
-| Endpoint | HTTP Status | Size | Notes |
-|---|---|---|---|
-| `https://anjalkaran.in/` | `200` | `36,613 bytes` | Live homepage intact |
-| `https://anjalkaran.in/book-request` | `200` | `18,213 bytes` | Public Book Interest form intact (`hotfix/book-interest-mobile` `36725aa3`) |
-| `https://anjalkaran.in/robots.txt` | `200` | `23 bytes` | Production `robots.txt` intact |
-| `https://anjalkaran.in/sitemap.xml` | `404` | — | Expected until `stage-g`/`academy-v2` SEO routes are cut over in Stage H |
+| Check | Viewport / Auth | Result |
+|---|---|---|
+| `https://anjalkaran.in/` | Desktop `1366×768` & HTTP | **HTTP 200**, `44,886 bytes`, `0px` horizontal overflow |
+| `https://anjalkaran.in/book-request` | Mobile `360×800` & HTTP | **HTTP 200**, `20,948 bytes`, `0px` horizontal overflow |
+| `https://anjalkaran.in/robots.txt` | HTTP | **HTTP 200**, `264 bytes` |
+| `https://anjalkaran.in/sitemap.xml` | HTTP | **HTTP 200**, `1,205 bytes` |
+| `https://anjalkaran.in/auth/login` | Mobile `360×800` | **HTTP 200**, `0px` horizontal overflow |
+| `https://anjalkaran.in/dashboard/video-classes` | Mobile `360×800` (active auth session) | **HTTP 200**, `/api/cutover/pilot-status` `200`, `0px` horizontal overflow |
+| `/api/cutover/pilot-status` (unauth) | HTTP | **HTTP 401** (fail-closed) |
+| `/api/video/playback-token` (unauth POST) | HTTP | **HTTP 401** (fail-closed) |
 
 ---
 
-## 2. Preserved Production & Pre-Cutover Regression Baselines
+## 2. Preserved Pre-Deployment Verification Baselines
 
-- **Production Book Interest Admin (`https://anjalkaran.in/dashboard/admin?section=book-interest`):** Verified at `36725aa3` (`38` customers, `143` requests, `8/8` viewports `320`–`1920px`, CSV exports intact).
-- **Production Security Rules (`quizwiz-be479`):** Firestore `7a272bd7-6d19-477c-8d64-fc6a217f1ce8` and Storage `d42d5055-0ac2-4644-b54e-751ce16fe9cb` preserved untouched.
-- **Automated Regression & Security Baselines (from Stage F `c08e6065` + Stage G R2 unit check):**
-  - `scripts/test-r2-unit.ts`: **PASS**
-  - `npx tsc --noEmit`: **PASS (`0`)**
-  - `npm run lint`: **PASS (`0` errors)**
-  - `npm run build`: **PASS (`0`)**
-  - Unit & Regression Suites: **36/36 PASS** (`book-interest` `4/4`, `pricing` `8/8`, `upgrades` `3/3`, `leaderboard` `4/4`, `topic-availability` `17/17`)
-  - Security Emulator Suites: **61/61 PASS** (`41/41` B1 + `20/20` E expanded)
-  - Commercial Workflows (`verify-stage-d-commercial-workflows.ts`): **ALL CHECKS PASS**
-  - Migration Rehearsal (`verify-stage-c-migration-rehearsal.mjs`): **9/9 SCENARIOS + IDEMPOTENCY + PROD GUARD PASS**
+- `npx tsc --noEmit`: **PASS (`0`)** | `npm run lint`: **PASS (`0` errors)** | `npm run build`: **PASS (`0`)**
+- Unit & Regression Suites: **36/36 PASS** (`book-interest` `4/4`, `pricing` `8/8`, `upgrades` `3/3`, `leaderboard` `4/4`, `topic-availability` `17/17`) + `test-r2-unit.ts` (**PASS**)
+- Security Emulator: **41/41** B1 + **20/20** E expanded = **61/61 PASS**
+- Pilot Security Matrix (`verify-pilot-access-security.ts`): **11/11 PASS**
+- Production R2 Validation (`verify-prod-r2.mjs`): **9/9 PASS** (`WEUR`, `0 B` post-cleanup)
