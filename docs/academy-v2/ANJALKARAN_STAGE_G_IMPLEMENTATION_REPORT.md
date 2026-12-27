@@ -3,32 +3,26 @@
 **Date:** 27 December 2026
 **Branch:** `stage-g/production-pilot`
 **Stage F Baseline Commit:** `c08e6065ca6ae8a83e2d68b9696324f2052fd45e` (`stage-f/cutover-prep`)
-**Status:** **PARTIALLY COMPLETE — BLOCKED ON OWNER CLOUDFLARE R2 PROVISIONING & PILOT EMAIL CONFIRMATION**
-
-> [!WARNING]
-> Per Stage G Section 11, Stage G is **NOT** reported as fully completed because `anjalkaran-videos-prod` provisioning (`BLOCKED_BY_EXTERNAL_CREDENTIAL`) and the owner-confirmed internal production pilot remain pending owner action.
+**Status:** **STOPPED AT STAGE G INTERNAL PILOT DEPLOYMENT APPROVAL GATE**
 
 ---
 
-## 1. Completed in Stage G
+## 1. Status Classification Summary
 
-1. **Stage F Acceptance & Isolated Branch:** Verified Stage F commit `c08e6065` and created `stage-g/production-pilot` without touching `master` (`308a9ffc`) or live `anjalkaran-new`.
-2. **GCP Billing API & `$5.00 USD` (`425 INR`) Monitoring Budget:**
-   - Enabled `billingbudgets.googleapis.com` on `quizwiz-be479`.
-   - Created budget `eb08d2dd-94ce-4cc2-9004-bf9a6e769c0f` (`Anjalkaran Stage G 5USD Monitor (INR 425)`) scoped to `projects/750766638065` with `50%`, `80%`, `100%` alerts.
-   - Documented separation between GCP billing alerts and Cloudflare R2 billing alerts.
-3. **Production R2 Setup & Verification Tooling:**
-   - Created masked credential & Secret Manager sync script: `scripts/configure-r2-prod.ps1`.
-   - Created 9-point production R2 validation suite: `scripts/verify-prod-r2.mjs` (confirmed `BLOCKED_BY_EXTERNAL_CREDENTIAL` exit `2` while `.env.r2.prod.local` / bucket is absent; `r2ProdBucketReady` remains `false`).
-   - Verified `scripts/test-r2-unit.ts` (`PASS`).
-4. **Live Production Regression & Readiness Documentation:**
-   - Verified live `https://anjalkaran.in/` (`200`), `/book-request` (`200`), and `/robots.txt` (`200`).
-   - Published all 10 Stage G deliverables, including `ANJALKARAN_COMMERCIAL_READINESS_CHECKLIST.md` (all 10 commercial services kept **INACTIVE**) and `ANJALKARAN_STAGE_H_PUBLIC_LAUNCH_PLAN.md`.
-
----
-
-## 2. Outstanding Blockers & Owner Decisions Required to Complete Stage G
-
-1. **Create `anjalkaran-videos-prod` in Cloudflare Dashboard** (see `ANJALKARAN_PRODUCTION_R2_VALIDATION_REPORT.md`), configure CORS for `https://anjalkaran.in`, create the bucket-scoped Object Read & Write token, and run `.\scripts\configure-r2-prod.ps1` + `npx tsx scripts/verify-prod-r2.mjs`.
-2. **Confirm Internal Pilot Account Email(s):** Provide the exact email(s) to populate `pilotAllowlistEmails` (keeping `academyV2PublicEnabled: false`).
-3. **Approve Pilot Deployment Diff:** Once steps 1–2 are complete, review and approve the exact release diff and rollback plan before deploying the internal pilot revision to `quizwiz-be479`.
+- **Completed:**
+  - Created isolated branch `stage-g/production-pilot` preserving `master` (`308a9ffc`), Stage F (`c08e6065`), live hotfix (`36725aa3`), and hardened Firestore/Storage rules.
+  - Enabled `billingbudgets.googleapis.com` on `quizwiz-be479` and created GCP budget `eb08d2dd-94ce-4cc2-9004-bf9a6e769c0f` (`425 INR` / `~$5.00 USD`, `50%/80%/100%` alerts) while preserving the `₹5,000` budget (`f1a7b9e3-8991-4a76-a9df-44b7343dfb2c`).
+  - Hardened `scripts/configure-r2-prod.ps1` (direct Secret Manager storage + automatic cleanup of temporary plaintext files) and `scripts/verify-prod-r2.mjs` (in-memory Secret Manager read + actual bucket location check + 9 security/integration checks).
+  - Prepared complete Stage G Pilot Release Package (`ANJALKARAN_STAGE_G_PILOT_RELEASE_PACKAGE.md`), Commercial Readiness Checklist (`ANJALKARAN_COMMERCIAL_READINESS_CHECKLIST.md`, all 10 services **INACTIVE**), and Stage H Public Launch Plan (`ANJALKARAN_STAGE_H_PUBLIC_LAUNCH_PLAN.md`).
+- **Owner Verified:**
+  - Production bucket `anjalkaran-videos-prod` created (Standard storage class, Public access: Disabled, Initial size: `0 B`).
+- **Technically Verified:**
+  - `scripts/test-r2-unit.ts` (`PASS`).
+  - Live production HTTP checks: `https://anjalkaran.in/` (`200`), `/book-request` (`200`), `/robots.txt` (`200`).
+  - Stage F strict build/unit/security/migration baselines (`tsc`/`lint`/`build` `0`, `36/36` unit, `61/61` security emulator, Stage D commercial, `9`-scenario migration rehearsal).
+- **Blocked (Pending Owner Token & Verification):**
+  - Production R2 API credentials: **PENDING VERIFICATION** (scoped token not yet in `quizwiz-be479` Secret Manager).
+  - Production R2 connectivity (`npx tsx scripts/verify-prod-r2.mjs`): **PENDING VALIDATION** (`r2ProdBucketReady` remains `false`).
+- **Awaiting Owner Approval:**
+  - Exact pilot account email(s) for `pilotAllowlistEmails` (maintaining `academyV2PublicEnabled: false`).
+  - Explicit approval to deploy the internal pilot release package (`ANJALKARAN_STAGE_G_PILOT_RELEASE_PACKAGE.md`) to `quizwiz-be479`.

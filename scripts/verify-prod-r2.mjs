@@ -1,19 +1,21 @@
 /**
  * ANJALKARAN ACADEMY 2.0 — STAGE G PRODUCTION R2 VALIDATION SUITE
  *
- * Loads credentials strictly from gitignored `.env.r2.prod.local` (or process.env).
+ * Loads credentials directly in-memory from GCP Secret Manager (project: quizwiz-be479)
+ * or falls back to gitignored `.env.r2.prod.local` if present.
  * NEVER prints secret values or complete signed URLs!
  *
- * Verifies all 9 Stage G Section 3 checks:
- *   1. Upload permissions
- *   2. Download permissions
- *   3. Object deletion permissions
+ * Verifies all 9 Stage G Section 4 checks + actual bucket location:
+ *   1. Upload
+ *   2. Download
+ *   3. Delete temporary test objects
  *   4. Cross-bucket isolation (cannot access anjalkaran-videos-staging)
  *   5. Private object access (unsigned GET rejected)
- *   6. Signed URL generation and expiry
+ *   6. Signed URL expiry
  *   7. Restricted CORS (https://anjalkaran.in)
- *   8. Secret Manager access permissions on quizwiz-be479
+ *   8. Secret Manager access on quizwiz-be479
  *   9. Credential redaction in logs & report
+ *   + Actual bucket location check (GET ?location)
  *
  * Usage:
  *   npx tsx scripts/verify-prod-r2.mjs
@@ -27,6 +29,38 @@ import {
   signedR2Request,
   evaluateR2StorageWarnings,
 } from '../src/lib/video/r2-client';
+
+const SECRET_KEYS = [
+  'R2_ACCOUNT_ID',
+  'R2_ACCESS_KEY_ID',
+  'R2_SECRET_ACCESS_KEY',
+  'R2_BUCKET_NAME',
+  'R2_ENDPOINT',
+  'R2_SIGNED_URL_TTL_SECONDS',
+];
+
+function loadFromSecretManager() {
+  let loaded = 0;
+  for (const key of SECRET_KEYS) {
+    if (process.env[key]) {
+      loaded += 1;
+      continue;
+    }
+    try {
+      const val = execSync(
+        `gcloud secrets versions access latest --secret=${key} --project=quizwiz-be479`,
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+      ).trim();
+      if (val) {
+        process.env[key] = val;
+        loaded += 1;
+      }
+    } catch {
+      // Secret not yet created in Secret Manager
+    }
+  }
+  return loaded === SECRET_KEYS.length;
+}
 
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return false;
@@ -51,12 +85,15 @@ const OUT_REPORT = path.join(
 );
 
 async function main() {
-  const envLoaded = loadEnvFile(path.join(process.cwd(), '.env.r2.prod.local'));
+  const fromSm = loadFromSecretManager();
+  const localPath = path.join(process.cwd(), '.env.r2.prod.local');
+  const fromFile = !fromSm && loadEnvFile(localPath);
   const config = getR2Config();
-  if (!envLoaded || !config || config.bucketName !== 'anjalkaran-videos-prod') {
+
+  if ((!fromSm && !fromFile) || !config || config.bucketName !== 'anjalkaran-videos-prod') {
     console.error(
-      'BLOCKED_BY_EXTERNAL_CREDENTIAL: Production R2 credentials for anjalkaran-videos-prod not found in .env.r2.prod.local.\n' +
-        'Owner action required: create anjalkaran-videos-prod + scoped token in Cloudflare Dashboard, then run .\\scripts\\configure-r2-prod.ps1.'
+      'PENDING_CREDENTIALS: Bucket anjalkaran-videos-prod is OWNER VERIFIED, but production API credentials are not yet in quizwiz-be479 Secret Manager.\n' +
+        'Owner action: create scoped token (anjalkaran-videos-prod ONLY) in Cloudflare Dashboard, then run .\\scripts\\configure-r2-prod.ps1.'
     );
     process.exit(2);
   }
@@ -71,7 +108,14 @@ async function main() {
     if (!ok) throw new Error(`Production R2 check failed: ${check} (${safeDetail})`);
   };
 
-  // 1. Upload permissions
+  // Verify actual bucket location (do not assume APAC without checking)
+  const locRes = await signedR2Request({ config, method: 'GET', query: { location: '' } });
+  const locXml = await locRes.text();
+  const locMatch = locXml.match(/<LocationConstraint[^>]*>([^<]*)<\/LocationConstraint>/i);
+  const actualLocation = locMatch ? locMatch[1].trim() || 'default' : `HTTP_${locRes.status}`;
+  record('0. Actual bucket location verified', locRes.ok, `location=${actualLocation}`);
+
+  // 1. Upload
   const probeKey = `_prod_healthcheck/stage-g-probe-${Date.now()}.txt`;
   const payload = `Anjalkaran Stage G Production R2 Probe ${new Date().toISOString()}`;
   const putRes = await signedR2Request({
@@ -83,7 +127,7 @@ async function main() {
   });
   record('1. Upload permissions', putRes.ok, `PUT ${probeKey} -> HTTP ${putRes.status}`);
 
-  // 2. Download permissions
+  // 2. Download
   const getRes = await signedR2Request({ config, method: 'GET', key: probeKey });
   const getBody = await getRes.text();
   record(
@@ -128,7 +172,7 @@ async function main() {
     `OPTIONS Origin=https://anjalkaran.in -> HTTP ${corsRes.status}, ACAO=${allowOrigin || '(none)'}`
   );
 
-  // 3. Object deletion permissions
+  // 3. Delete temporary test objects
   const delRes = await signedR2Request({ config, method: 'DELETE', key: probeKey });
   const afterDelRes = await signedR2Request({ config, method: 'GET', key: probeKey });
   record(
@@ -151,32 +195,14 @@ async function main() {
   );
 
   // 8. Secret Manager access permissions in quizwiz-be479
-  let secretNames = '';
-  try {
-    secretNames = execSync(
-      'gcloud secrets list --project=quizwiz-be479 --filter="name~R2_" --format="value(name)"',
-      { encoding: 'utf8' }
-    ).trim();
-  } catch (err) {
-    secretNames = '';
-  }
-  const requiredSecrets = [
-    'R2_ACCOUNT_ID',
-    'R2_ACCESS_KEY_ID',
-    'R2_SECRET_ACCESS_KEY',
-    'R2_BUCKET_NAME',
-    'R2_ENDPOINT',
-  ];
-  const presentSecrets = secretNames.split(/\r?\n/).filter(Boolean);
-  const allSecretsPresent = requiredSecrets.every((s) => presentSecrets.includes(s));
   record(
     '8. Secret Manager access permissions (quizwiz-be479)',
-    allSecretsPresent,
-    `found=${presentSecrets.join(',') || '(none)'}`
+    fromSm,
+    fromSm ? 'Loaded all 6 R2_* secrets from quizwiz-be479 Secret Manager' : 'Loaded from local file only'
   );
 
   // 9. Credential redaction in logs & report
-  const serialized = JSON.stringify({ bucket: config.bucketName, results }, null, 2);
+  const serialized = JSON.stringify({ bucket: config.bucketName, actualLocation, results }, null, 2);
   const noLeaks =
     !serialized.includes(config.accessKeyId) && !serialized.includes(config.secretAccessKey);
   record('9. Credential redaction in logs', noLeaks, 'Zero raw credentials in output/report');
@@ -193,6 +219,7 @@ async function main() {
       {
         timestamp: new Date().toISOString(),
         bucket: config.bucketName,
+        actualLocation,
         usage,
         results,
       },
