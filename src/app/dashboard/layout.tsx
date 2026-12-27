@@ -188,7 +188,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <div className="relative z-20">
           <AppSidebar />
         </div>
-        <main className="flex-1 bg-muted/40 flex flex-col min-h-0 relative">
+        <main className="flex-1 min-w-0 bg-muted/40 flex flex-col min-h-0 relative">
           <SocialLinksSidebar />
           <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
             <SidebarTrigger className="sm:hidden" />
