@@ -1,0 +1,124 @@
+{
+  "timestamp": "2026-12-27T16:17:34.422Z",
+  "unauthenticatedVideoClasses": {
+    "url": "https://anjalkaran.in/auth/login",
+    "pilotStatusHttp": null,
+    "hasRestrictedNotice": true,
+    "leakedSignedUrl": false,
+    "status": "PASS"
+  },
+  "viewportChecks": [
+    {
+      "route": "/",
+      "viewport": "320x640",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "320x640",
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "360x800",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "360x800",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "375x812",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "412x915",
+      "scrollWidth": 412,
+      "innerWidth": 412,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "412x915",
+      "scrollWidth": 412,
+      "innerWidth": 412,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "1024x768",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "1024x768",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "status": "PASS"
+    },
+    {
+      "route": "/",
+      "viewport": "1366x768",
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "status": "PASS"
+    },
+    {
+      "route": "/book-request",
+      "viewport": "1366x768",
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "status": "PASS"
+    }
+  ]
+}
