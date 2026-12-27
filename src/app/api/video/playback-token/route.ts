@@ -4,6 +4,7 @@ import { getVideoProvider } from '@/lib/video/provider';
 import { ADMIN_EMAILS } from '@/lib/constants';
 import { normalizeDate } from '@/lib/utils';
 import { resolveExamEntitlement } from '@/lib/subscriptions/entitlements';
+import { verifyPilotAccessFromRequest } from '@/lib/cutover/pilot-gate-server';
 import type { VideoProviderType } from '@/lib/types-v2';
 
 export const runtime = 'nodejs';
@@ -58,9 +59,17 @@ function extractRegisteredAssetIds(lessonData: Record<string, any>): Set<string>
  */
 export async function POST(req: NextRequest) {
   try {
+    const pilotAuth = await verifyPilotAccessFromRequest(req);
+    if (!pilotAuth.ok) {
+      return NextResponse.json(
+        { authorized: false, code: pilotAuth.code, error: pilotAuth.error },
+        { status: pilotAuth.status }
+      );
+    }
+
     const body = await req.json();
     const {
-      userId,
+      userId: requestedUserId,
       lessonId,
       assetId,
       provider = 'cloudflare_stream',
@@ -77,9 +86,22 @@ export async function POST(req: NextRequest) {
       deviceId?: string;
     };
 
-    if (!userId || !assetId) {
+    if (requestedUserId && requestedUserId !== pilotAuth.uid) {
       return NextResponse.json(
-        { error: 'Authentication and video asset reference are required.' },
+        {
+          authorized: false,
+          code: 'SPOOFED_IDENTITY_DENIED',
+          error: 'Authenticated user identity mismatch.',
+        },
+        { status: 403 }
+      );
+    }
+
+    const userId = pilotAuth.uid;
+
+    if (!assetId) {
+      return NextResponse.json(
+        { authorized: false, error: 'Video asset reference is required.' },
         { status: 400 }
       );
     }

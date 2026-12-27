@@ -116,9 +116,36 @@ function VideoClassesContent() {
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(requestedVideoId);
   const [publishedLessons, setPublishedLessons] = useState<AcademyLesson[]>([]);
   const [loadedFromFirestore, setLoadedFromFirestore] = useState(false);
+  const [pilotStatus, setPilotStatus] = useState<'loading' | 'allowed' | 'denied'>('loading');
 
   useEffect(() => {
-    if (!user?.uid) return;
+    if (isLoading) return;
+    if (!user) {
+      setPilotStatus('denied');
+      return;
+    }
+    let active = true;
+    const verifyPilot = async () => {
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/cutover/pilot-status', {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!active) return;
+        const data = await res.json().catch(() => ({}));
+        setPilotStatus(res.ok && data?.allowed === true ? 'allowed' : 'denied');
+      } catch {
+        if (active) setPilotStatus('denied');
+      }
+    };
+    verifyPilot();
+    return () => {
+      active = false;
+    };
+  }, [user, isLoading]);
+
+  useEffect(() => {
+    if (!user?.uid || pilotStatus !== 'allowed') return;
     let active = true;
     const loadPublished = async () => {
       try {
@@ -138,7 +165,7 @@ function VideoClassesContent() {
     return () => {
       active = false;
     };
-  }, [user?.uid]);
+  }, [user?.uid, pilotStatus]);
 
   const effectivePublishedLessons = loadedFromFirestore
     ? publishedLessons
@@ -224,10 +251,24 @@ function VideoClassesContent() {
   );
   const selectedLesson = selectedIndex >= 0 ? allLessons[selectedIndex] : null;
 
-  if (isLoading) {
+  if (isLoading || pilotStatus === 'loading') {
     return (
       <div className="flex h-64 w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-[#D62927]" />
+      </div>
+    );
+  }
+
+  if (pilotStatus === 'denied') {
+    return (
+      <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm space-y-3 my-8">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h1 className="text-xl font-bold text-[#0F172A]">Video Classroom — Internal Pilot</h1>
+        <p className="text-sm text-slate-600">
+          Academy 2.0 Video Classroom is currently in a controlled internal pilot and is not yet open to general student accounts.
+        </p>
       </div>
     );
   }
