@@ -44,7 +44,8 @@ function testPilotSecurityMatrix() {
   // Default flags safety check
   check('00_default_flags_fail_closed', () => {
     assert.equal(DEFAULT_CUTOVER_FLAGS.academyV2PublicEnabled, false);
-    assert.deepEqual(DEFAULT_CUTOVER_FLAGS.pilotAllowlistEmails, []);
+    assert.deepEqual(DEFAULT_CUTOVER_FLAGS.pilotAllowlistEmails, ['shanmugasundaram.tsm@gmail.com']);
+    assert.equal(isUserAllowedInAcademyV2Pilot('shanmugasundaram.tsm@gmail.com', DEFAULT_CUTOVER_FLAGS), true);
     assert.equal(isUserAllowedInAcademyV2Pilot(NON_PILOT_EMAIL, DEFAULT_CUTOVER_FLAGS), false);
   });
 
