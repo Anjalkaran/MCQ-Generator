@@ -68,7 +68,7 @@ const COPY: Record<
       'I consent to receive book availability updates from Anjalkaran Academy on my mobile / WhatsApp number.',
     privacyNotice:
       'Privacy Notice: Your name and mobile number are used solely to estimate printing demand and notify you when your selected books are available. We never publish or share your contact details.',
-    submit: 'Register Interest (Free)',
+    submit: 'Register Interest',
     submitting: 'Submitting...',
     freeNote: 'No login, email, delivery address, or payment is required.',
     confirmTitle: 'Interest Registered Successfully',
@@ -95,7 +95,7 @@ const COPY: Record<
       'புத்தகங்கள் கிடைக்கும் தகவலை என் மொபைல் / WhatsApp எண்ணில் பெற சம்மதிக்கிறேன்.',
     privacyNotice:
       'தனியுரிமை அறிவிப்பு: உங்கள் பெயர் மற்றும் மொபைல் எண் அச்சிடும் தேவையைக் கணக்கிடவும், புத்தகங்கள் கிடைக்கும்போது தகவல் தெரிவிக்கவும் மட்டுமே பயன்படுத்தப்படும்.',
-    submit: 'இலவசமாகப் பதிவு செய்க',
+    submit: 'விருப்பத்தைப் பதிவு செய்க',
     submitting: 'சமர்ப்பிக்கிறது...',
     freeNote: 'உள்நுழைவு, மின்னஞ்சல், முகவரி அல்லது கட்டணம் தேவையில்லை.',
     confirmTitle: 'விருப்பம் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது',
@@ -122,7 +122,7 @@ const COPY: Record<
       'मैं अपने मोबाइल / WhatsApp नंबर पर पुस्तक उपलब्धता की सूचना प्राप्त करने की सहमति देता/देती हूँ।',
     privacyNotice:
       'गोपनीयता सूचना: आपका नाम और मोबाइल नंबर केवल मुद्रण मांग का अनुमान लगाने और पुस्तक उपलब्ध होने पर सूचित करने के लिए उपयोग किया जाएगा।',
-    submit: 'निःशुल्क पंजीकरण करें',
+    submit: 'रुचि पंजीकृत करें',
     submitting: 'जमा हो रहा है...',
     freeNote: 'लॉगिन, ईमेल, पता या भुगतान की आवश्यकता नहीं है।',
     confirmTitle: 'रुचि सफलतापूर्वक पंजीकृत हो गई',
