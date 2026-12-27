@@ -18,6 +18,7 @@ import { SubscriptionManagement } from '@/components/admin/subscription-manageme
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
 import { R2StorageStatusCard } from '@/components/admin/r2-storage-status-card';
 import { BookstoreManagement } from '@/components/admin/bookstore-management';
+import { BookInterestManagement } from '@/components/admin/book-interest-management';
 import { LaunchControlsPanel } from '@/components/admin/launch-controls-panel';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
@@ -96,6 +97,7 @@ const SECTION_META: Record<string, { label: string; group: string; subtitle: str
   'video-classes': { label: 'Video Class Management', group: 'Learning Content', subtitle: 'Upload, preview, and publish trilingual video classes.' },
   'study-material': { label: 'Study Materials', group: 'Learning Content', subtitle: 'Upload and manage protected PDF study materials.' },
   bookstore: { label: 'Bookstore Management', group: 'Learning Content', subtitle: 'Manage printed books, inventory, orders, India Post dispatch, offers, and shipping.' },
+  'book-interest': { label: 'Book Interest', group: 'Learning Content', subtitle: 'View printed book demand across 9 planned books and 27 language editions.' },
   'syllabus-topics': { label: 'Syllabus & Topics', group: 'Learning Content', subtitle: 'Manage Topics & Chapters, Syllabus Management, and Syllabus-wise Tests.' },
   topics: { label: 'Topics & Chapters', group: 'Learning Content', subtitle: 'Manage subjects, topics, and chapters.' },
   'syllabus-points': { label: 'Syllabus Management', group: 'Learning Content', subtitle: 'Manage syllabus point materials and MCQs.' },
@@ -192,6 +194,8 @@ function AdminContent(props: any) {
         );
       case 'bookstore':
         return <BookstoreManagement />;
+      case 'book-interest':
+        return <BookInterestManagement />;
       case 'launch-controls':
         return <LaunchControlsPanel />;
       case 'syllabus-topics':

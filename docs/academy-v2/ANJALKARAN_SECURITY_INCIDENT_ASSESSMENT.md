@@ -12,7 +12,7 @@
 - **Observed Logs:** Only `firebaserules.googleapis.com` Admin Activity logs (`CreateRuleset` at `2026-12-26T17:18:19Z` and `UpdateRelease` at `2026-12-26T17:26:05Z` by `shanmugasundaram.tsm@gmail.com`).
 - **Critical Logging Limitation:** GCP/Firebase **Data Access audit logs (`DATA_READ` / `DATA_WRITE`)** for Cloud Firestore and Cloud Storage are **disabled by default**. Consequently, the absence of `firestore.googleapis.com` or `storage.googleapis.com` entries in default logs does **not** prove that no unauthorised reads, writes, or deletions occurred during the exposure window.
 
-## 3. Recommended Containment & Post-Remediation Actions
-1. **Immediate (Stage B1 Approval Gate):** Deploy unified `firestore.rules` and `storage.rules` to `quizwiz-be479` (security-rules-only release).
-2. **Post-Deployment Audit:** Inspect `users` documents in `quizwiz-be479` where `isPro == true` without a corresponding verified `payments` record, and verify `study-materials` object integrity.
-3. **Optional Hardening:** Consider enabling Cloud Audit Data Access logs for sensitive buckets/collections if retention cost is approved.
+## 3. Containment & Post-Remediation Status
+1. **Completed (Stage B1, `2026-12-27T10:30:53Z`):** Deployed unified `firestore.rules` (`7a272bd7-6d19-477c-8d64-fc6a217f1ce8`) and `storage.rules` (`d42d5055-0ac2-4644-b54e-751ce16fe9cb`) to `quizwiz-be479`, closing both P0 exposures.
+2. **Post-Deployment Audit (Pending):** Inspect `users` documents in `quizwiz-be479` where `isPro == true` without a corresponding verified `payments` record, and verify `study-materials` object integrity.
+3. **Monitoring Proposal:** See `ANJALKARAN_SECURITY_MONITORING_PROPOSAL.md` for cost-conscious `DATA_WRITE` + `ADMIN_READ` logging and alerting (not enabled without owner approval).

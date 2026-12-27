@@ -114,6 +114,7 @@ export function AdminOverview({
         { label: 'Study Materials', action: () => onNavigate('study-material') },
         { label: 'Syllabus & Topics', action: () => onNavigate('syllabus-topics') },
         { label: 'Bookstore Management', action: () => onNavigate('bookstore') },
+        { label: 'Book Interest', action: () => onNavigate('book-interest') },
       ],
     },
     {

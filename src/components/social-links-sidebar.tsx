@@ -2,6 +2,7 @@
 "use client";
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { Instagram, Facebook, Send, Share2, Youtube } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -66,8 +67,13 @@ const socialLinks = [
 ];
 
 export function SocialLinksSidebar() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/dashboard/admin') || pathname?.startsWith('/book-request')) {
+    return null;
+  }
+
   return (
-    <div className="fixed right-0 top-1/2 -translate-y-1/2 z-[100] flex flex-col gap-2 items-end pointer-events-none group/container sm:pr-2">
+    <div className="fixed right-0 top-1/2 -translate-y-1/2 z-[100] hidden md:flex flex-col gap-2 items-end pointer-events-none group/container sm:pr-2">
       {socialLinks.map((social, index) => (
         <a
           key={social.name}
