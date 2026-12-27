@@ -50,8 +50,20 @@ export async function POST(req: NextRequest) {
     const episodeId = String(body?.episodeId || '').trim().toUpperCase();
     const language = String(body?.language || 'English').trim();
     const assetType = String(body?.assetType || 'video').toLowerCase(); // 'video' | 'thumbnail' | 'subtitle'
+    const fileSizeBytes = Number(body?.fileSizeBytes || 0);
     const fileName = String(body?.fileName || `${episodeId.toLowerCase()}-${language.toLowerCase()}.mp4`)
       .replace(/[^a-zA-Z0-9._-]/g, '-');
+
+    const maxBytes = assetType === 'video' ? 2 * 1024 * 1024 * 1024 : 20 * 1024 * 1024;
+    if (fileSizeBytes > 0 && fileSizeBytes > maxBytes) {
+      return NextResponse.json(
+        {
+          code: 'UPLOAD_SIZE_LIMIT_EXCEEDED',
+          error: `File exceeds maximum allowed size (${assetType === 'video' ? '2 GB' : '20 MB'}).`,
+        },
+        { status: 400 }
+      );
+    }
 
     if (!episodeId || !/^[A-Z0-9-]+$/.test(episodeId)) {
       return NextResponse.json({ error: 'Valid episodeId is required.' }, { status: 400 });

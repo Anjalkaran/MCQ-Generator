@@ -29,4 +29,5 @@
 | **Full Academy (~500 trilingual videos)** | `100 GB` | `5 TB` egress (`$0`) | **$1.67** (`90 GB × $0.0185`) | **$0.30** | **$1.97** (`~₹168`) |
 
 **Recommended Owner Expenditure Limit:** **`$5.00 USD / month` (~`₹425 / month`)** for `anjalkaran-videos-prod` + Secret Manager.
-*Awaiting explicit owner confirmation of this expenditure limit before creating `anjalkaran-videos-prod`.*
+- **Account-Level Free-Tier Reconciliation:** Staging (`anjalkaran-videos-staging`) currently consumes `~0.1962 GB` (`12` objects), leaving **`~9.80 GB`** of the **`10 GB/month`** account-level free tier available for initial production assets.
+- **Threshold Nature (Monitoring vs Hard Cap):** Neither Cloudflare R2 PAYG nor GCP Billing Budgets automatically hard-blocks requests at `$5.00`; therefore, `$5.00/month` operates as a **monitoring/alert threshold (50% = `$2.50`, 80% = `$4.00`, 100% = `$5.00`)** paired with **application-level safeguards** (`2 GB` video / `20 MB` auxiliary per-file upload caps in `/api/video/upload-url`, plus `7/9/10 GB` bucket warnings in `/api/video/storage-usage`).

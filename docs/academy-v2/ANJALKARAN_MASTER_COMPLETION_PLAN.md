@@ -23,10 +23,8 @@
 ### Stage E — Staging Deployment, Mobile Hotfix, R2 Costing & Cutover Readiness (COMPLETED 2026-12-27)
 - **Scope Completed (`stage-e/release-candidate` + `hotfix/book-interest-mobile` `36725aa3`):** Deployed Book Interest mobile hotfix to `anjalkaran-new` (`quizwiz-be479`, `8/8` viewports `320`–`1920px` PASS); deployed `web:v33` (`anjalkaran-staging-web-00033-gtf`) + `firestore.rules` to `anjalkaran-staging`; verified `61/61` security emulator checks, `32/32` staging responsive & SEO checks, live staging Test Batch Razorpay orders & webhooks, `36/36` unit tests, `9`-scenario migration rehearsal, and prepared verified R2 cost estimate (`$0.00–$1.97/month`, `$5.00/month` recommended limit). **Classification:** `CONDITIONALLY READY`.
 
-### Stage F — Controlled Production Cutover (NEXT — Awaiting Stage E Owner Approval Gate)
-- **Scope:** Execute `ANJALKARAN_STAGE_F_PRODUCTION_RELEASE_PLAN.md` upon owner approvals (`anjalkaran-videos-prod` R2, accountant GST, `/refund-policy`, interactive Razorpay sign-off, and external provider credentials if launching automated shipping/notifications).
-
-### Stage E — Full Staging Final UAT & Controlled Production Release (2–3 days)
-- **Scope:** Interactive Razorpay Test Mode checkout UAT, end-to-end mobile/desktop regression, zero-downtime `academy-v2` -> `master` release with tagged rollback (`prod-pre-academy-v2-<date>`), and post-deploy verification.
+### Stage F — Controlled Production Cutover Preparation (COMPLETED 2026-12-27 — STOPPED AT OWNER APPROVAL GATE)
+- **Scope Completed (`stage-f/cutover-prep`, baseline tag `stage-f-baseline-a2c46749`):** Closed Stage E (`36725aa3` live on `anjalkaran-new`), verified R2/Secret Manager pricing & `$5.00/month` monitoring threshold, audited `quizwiz-be479` R2 credential gap (`BLOCKED_BY_EXTERNAL_CREDENTIAL` for `anjalkaran-videos-prod`), added `2 GB`/`20 MB` upload size guard (`src/app/api/video/upload-url/route.ts`) and pilot gate (`src/lib/cutover/pilot-gate.ts`), verified `tsc`/`lint`/`next build` (`0` errors), `36/36` unit/regression tests, `61/61` security emulator checks, Stage D commercial checks, and `9`-scenario migration rehearsal.
+- **Next:** Owner executes Cloudflare `anjalkaran-videos-prod` provisioning and grants **Stage F Final Owner Approval** before pilot/public cutover.
 
 **Critical Path:** Owner Admin verification of `78371b69` → Owner Policy Decisions (GST, Refund, Launch Controls, COD) → Security Rules Promotion & Prod R2 Provisioning → Academic/Entitlement Data Migration → Final UAT & Production Cutover.
