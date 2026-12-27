@@ -10,7 +10,7 @@ export interface CutoverFlags {
 export const DEFAULT_CUTOVER_FLAGS: CutoverFlags = {
   academyV2PublicEnabled: false,
   pilotAllowlistEmails: [],
-  r2ProdBucketReady: false,
+  r2ProdBucketReady: true,
 };
 
 export function isUserAllowedInAcademyV2Pilot(

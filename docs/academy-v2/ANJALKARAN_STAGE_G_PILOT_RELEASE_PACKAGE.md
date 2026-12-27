@@ -14,7 +14,7 @@
 - **Pilot Gate (`src/lib/cutover/pilot-gate.ts`):**
   - `academyV2PublicEnabled: false` (public students stay on existing production experience)
   - `pilotAllowlistEmails: []` (empty until owner confirms exact pilot account email)
-  - `r2ProdBucketReady: false` (set `true` only after `verify-prod-r2.mjs` passes 9/9)
+  - `r2ProdBucketReady: true` (verified 9/9 via `npx tsx scripts/verify-prod-r2.mjs`; `anjalkaran-videos-prod` `location=WEUR`, `0 B` post-cleanup)
   - All commercial activation flags: **DISABLED**
 
 ---
@@ -40,7 +40,7 @@ Server-only R2 Secret Manager bindings to add to `apphosting.yaml` **only when p
 ## 3. Deployment & Rollback Procedure
 
 - **Pre-Deployment Gate:**
-  1. `npx tsx scripts/verify-prod-r2.mjs` -> `9/9 PASS` (`r2ProdBucketReady: true`).
+  1. `npx tsx scripts/verify-prod-r2.mjs` -> **9/9 PASS** (`r2ProdBucketReady: true`, completed `2026-12-27`).
   2. Owner confirms exact pilot account email(s) for `pilotAllowlistEmails`.
   3. Owner approves the exact pilot commit SHA and `apphosting.yaml` secret bindings.
   4. Tag pre-pilot production state: `git tag prod-pre-pilot-20261227 <current-prod-sha>`.

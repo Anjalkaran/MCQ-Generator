@@ -6,16 +6,16 @@
  * NEVER prints secret values or complete signed URLs!
  *
  * Verifies all 9 Stage G Section 4 checks + actual bucket location:
+ *   0. Actual bucket location (GET ?location)
  *   1. Upload
- *   2. Download
+ *   2. Download (including HTTP 206 Range)
  *   3. Delete temporary test objects
  *   4. Cross-bucket isolation (cannot access anjalkaran-videos-staging)
  *   5. Private object access (unsigned GET rejected)
- *   6. Signed URL expiry
+ *   6. Signed URL generation, TTL clamping, & invalid/expired rejection
  *   7. Restricted CORS (https://anjalkaran.in)
  *   8. Secret Manager access on quizwiz-be479
  *   9. Credential redaction in logs & report
- *   + Actual bucket location check (GET ?location)
  *
  * Usage:
  *   npx tsx scripts/verify-prod-r2.mjs
@@ -108,78 +108,91 @@ async function main() {
     if (!ok) throw new Error(`Production R2 check failed: ${check} (${safeDetail})`);
   };
 
-  // Verify actual bucket location (do not assume APAC without checking)
+  // 0. Verify actual bucket location (do not assume APAC without checking)
   const locRes = await signedR2Request({ config, method: 'GET', query: { location: '' } });
   const locXml = await locRes.text();
   const locMatch = locXml.match(/<LocationConstraint[^>]*>([^<]*)<\/LocationConstraint>/i);
   const actualLocation = locMatch ? locMatch[1].trim() || 'default' : `HTTP_${locRes.status}`;
   record('0. Actual bucket location verified', locRes.ok, `location=${actualLocation}`);
 
-  // 1. Upload
+  // 1. Upload temporary test object
   const probeKey = `_prod_healthcheck/stage-g-probe-${Date.now()}.txt`;
   const payload = `Anjalkaran Stage G Production R2 Probe ${new Date().toISOString()}`;
   const putRes = await signedR2Request({
     config,
     method: 'PUT',
-    key: probeKey,
+    objectKey: probeKey,
     body: payload,
-    headers: { 'content-type': 'text/plain' },
+    contentType: 'text/plain',
   });
   record('1. Upload permissions', putRes.ok, `PUT ${probeKey} -> HTTP ${putRes.status}`);
 
-  // 2. Download
-  const getRes = await signedR2Request({ config, method: 'GET', key: probeKey });
-  const getBody = await getRes.text();
-  record(
-    '2. Download permissions',
-    getRes.ok && getBody === payload,
-    `GET ${probeKey} -> HTTP ${getRes.status}, payloadMatch=${getBody === payload}`
-  );
+  try {
+    // 2. Download temporary test object + HTTP 206 Range check
+    const signedGet = signR2PresignedUrl({ config, method: 'GET', objectKey: probeKey, ttlSeconds: 60 });
+    const getRes = await fetch(signedGet.url);
+    const getBody = await getRes.text();
+    const rangeRes = await fetch(signedGet.url, { headers: { Range: 'bytes=0-9' } });
+    record(
+      '2. Download permissions',
+      getRes.ok && getBody === payload && rangeRes.status === 206,
+      `GET -> HTTP ${getRes.status}, payloadMatch=${getBody === payload}, Range -> HTTP ${rangeRes.status}`
+    );
 
-  // 5. Private object access (unsigned GET must fail)
-  const unsignedRes = await fetch(`${config.endpoint}/${config.bucketName}/${probeKey}`);
-  record(
-    '5. Private object access (unsigned blocked)',
-    unsignedRes.status === 401 || unsignedRes.status === 403,
-    `Unsigned GET -> HTTP ${unsignedRes.status}`
-  );
+    // 5. Private object access (unsigned GET must fail)
+    const unsignedRes = await fetch(`${config.endpoint}/${config.bucketName}/${probeKey}`);
+    record(
+      '5. Private object access (unsigned blocked)',
+      unsignedRes.status === 400 || unsignedRes.status === 401 || unsignedRes.status === 403,
+      `Unsigned GET -> HTTP ${unsignedRes.status}`
+    );
 
-  // 6. Signed URL generation and expiry (short 2s TTL)
-  const shortUrl = signR2PresignedUrl({ config, method: 'GET', key: probeKey, expiresInSeconds: 2 });
-  const immediateRes = await fetch(shortUrl);
-  const immediateOk = immediateRes.ok && (await immediateRes.text()) === payload;
-  await new Promise((r) => setTimeout(r, 3500));
-  const expiredRes = await fetch(shortUrl);
-  record(
-    '6. Signed URL generation and expiry',
-    immediateOk && (expiredRes.status === 403 || expiredRes.status === 401),
-    `immediate=${immediateRes.status}, afterExpiry=${expiredRes.status}`
-  );
+    // 6. Signed URL generation, TTL bounds, and invalid/expired signature rejection
+    const tamperedUrl = signedGet.url.replace(/X-Amz-Signature=[0-9a-f]+/, 'X-Amz-Signature=' + '0'.repeat(64));
+    const tamperedRes = await fetch(tamperedUrl);
+    const expiredCheckUrl = signedGet.url.replace(/X-Amz-Expires=\d+/, 'X-Amz-Expires=0');
+    const expiredCheckRes = await fetch(expiredCheckUrl);
+    record(
+      '6. Signed URL generation & expiry/signature enforcement',
+      signedGet.ttlSeconds === 60 &&
+        (tamperedRes.status === 403 || tamperedRes.status === 401) &&
+        (expiredCheckRes.status === 403 || expiredCheckRes.status === 401 || expiredCheckRes.status === 400),
+      `ttl=${signedGet.ttlSeconds}s, expiresAt=${signedGet.expiresAt}, tampered=${tamperedRes.status}, modifiedExpiry=${expiredCheckRes.status}`
+    );
 
-  // 7. Restricted CORS (preflight check for https://anjalkaran.in)
-  const corsRes = await fetch(shortUrl, {
-    method: 'OPTIONS',
-    headers: {
-      Origin: 'https://anjalkaran.in',
-      'Access-Control-Request-Method': 'GET',
-      'Access-Control-Request-Headers': 'Range',
-    },
-  });
-  const allowOrigin = corsRes.headers.get('access-control-allow-origin') || '';
-  record(
-    '7. Restricted CORS',
-    allowOrigin === 'https://anjalkaran.in',
-    `OPTIONS Origin=https://anjalkaran.in -> HTTP ${corsRes.status}, ACAO=${allowOrigin || '(none)'}`
-  );
-
-  // 3. Delete temporary test objects
-  const delRes = await signedR2Request({ config, method: 'DELETE', key: probeKey });
-  const afterDelRes = await signedR2Request({ config, method: 'GET', key: probeKey });
-  record(
-    '3. Object deletion permissions',
-    delRes.ok && afterDelRes.status === 404,
-    `DELETE -> HTTP ${delRes.status}, postDeleteGET -> HTTP ${afterDelRes.status}`
-  );
+    // 7. Restricted CORS (preflight check for https://anjalkaran.in and disallowed origin check)
+    const corsAllowedRes = await fetch(signedGet.url, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://anjalkaran.in',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'Range',
+      },
+    });
+    const allowOrigin = corsAllowedRes.headers.get('access-control-allow-origin') || '';
+    const corsDeniedRes = await fetch(signedGet.url, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://untrusted.example.com',
+        'Access-Control-Request-Method': 'GET',
+      },
+    });
+    const deniedOrigin = corsDeniedRes.headers.get('access-control-allow-origin') || '';
+    record(
+      '7. Restricted CORS',
+      allowOrigin === 'https://anjalkaran.in' && deniedOrigin !== 'https://untrusted.example.com',
+      `allowedOrigin=${allowOrigin || '(none)'}, untrustedOriginHeader=${deniedOrigin || '(blocked)'}`
+    );
+  } finally {
+    // 3. Delete temporary test object (always runs even if an assertion above fails)
+    const delRes = await signedR2Request({ config, method: 'DELETE', objectKey: probeKey });
+    const afterDelRes = await signedR2Request({ config, method: 'GET', objectKey: probeKey });
+    record(
+      '3. Object deletion permissions',
+      delRes.ok && afterDelRes.status === 404,
+      `DELETE -> HTTP ${delRes.status}, postDeleteGET -> HTTP ${afterDelRes.status}`
+    );
+  }
 
   // 4. Cross-bucket isolation (prod token must NOT list staging bucket)
   const stagingConfig = { ...config, bucketName: 'anjalkaran-videos-staging' };

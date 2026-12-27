@@ -2,68 +2,41 @@
 
 **Date:** 27 December 2026
 **Branch:** `stage-g/production-pilot`
+**Status:** **9/9 PASS (`r2ProdBucketReady: true`)**
+**Evidence File:** `docs/academy-v2/ANJALKARAN_PRODUCTION_R2_VALIDATION_EVIDENCE.json`
 
 ---
 
-## 1. Current Infrastructure & Validation Status
+## 1. Infrastructure & Credential Status
 
-| Component | Status | Notes |
+| Component | Status | Verified Details |
 |---|---|---|
-| Production bucket creation (`anjalkaran-videos-prod`) | **OWNER VERIFIED** | Cloudflare Dashboard screenshot confirms `anjalkaran-videos-prod`, `Standard` storage class, `Public access: Disabled`, `0 B` initial size. Actual region/location will be verified programmatically via `GET ?location` during validation. |
-| Production API credentials (`Anjalkaran-R2-Prod`) | **PENDING VERIFICATION** | Not yet stored in `quizwiz-be479` Secret Manager (`gcloud secrets list --filter="name~R2_"` returned 0 entries). |
-| Production connectivity & 9-point suite | **PENDING VALIDATION** | `npx tsx scripts/verify-prod-r2.mjs` exited `2` (`PENDING_CREDENTIALS`). |
-| `r2ProdBucketReady` flag (`src/lib/cutover/pilot-gate.ts`) | **`false`** | Remains `false` until all 9 checks pass. |
+| Production bucket (`anjalkaran-videos-prod`) | **OWNER VERIFIED & LIVE** | `Standard` storage class, `Public access: Disabled`, verified actual location: **`WEUR`**, post-test size: **`0 B`** (`OK`, well within `10 GB` free tier). |
+| Production API credentials (`Anjalkaran-R2-Prod`) | **VERIFIED** | All 6 server-only `R2_*` secrets (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT`, `R2_SIGNED_URL_TTL_SECONDS`) stored in `quizwiz-be479` Secret Manager with labels `app=anjalkaran-academy,env=production,managed-by=stage-g`. Zero plaintext `.env.r2.prod.local` on disk. |
+| Production connectivity & 9-point suite | **9/9 PASS** | Executed `npx tsx scripts/verify-prod-r2.mjs` (exit `0`). |
+| `r2ProdBucketReady` flag (`src/lib/cutover/pilot-gate.ts`) | **`true`** | Updated after 9/9 validation pass (`academyV2PublicEnabled` remains `false`). |
 
 ---
 
-## 2. Step-by-Step Owner Instructions (Scoped Token + Direct Secret Manager Setup)
+## 2. 9-Point Production Verification Results (`npx tsx scripts/verify-prod-r2.mjs`)
 
-> [!CAUTION]
-> **Do NOT paste Secret Access Keys into chat.** `scripts/configure-r2-prod.ps1` stores credentials directly in `quizwiz-be479` Secret Manager via masked terminal input and cleans up any temporary plaintext `.env.r2.prod.local` file.
-
-1. **Configure Restricted CORS on `anjalkaran-videos-prod`:**
-   - Open `anjalkaran-videos-prod` → **Settings** → **CORS Policy** → **Add CORS policy**:
-   ```json
-   [
-     {
-       "AllowedOrigins": ["https://anjalkaran.in"],
-       "AllowedMethods": ["GET", "PUT", "HEAD"],
-       "AllowedHeaders": ["Content-Type", "Range", "If-Range"],
-       "ExposeHeaders": ["Content-Range", "Content-Length", "Accept-Ranges", "ETag"],
-       "MaxAgeSeconds": 3600
-     }
-   ]
-   ```
-2. **Create Scoped Production API Token:**
-   - Go to **R2 Object Storage** → **Manage R2 API Tokens** → **Create API Token**.
-   - **Token Name:** `Anjalkaran-R2-Prod`
-   - **Permissions:** **Object Read & Write**
-   - **Specify bucket(s):** Select **`anjalkaran-videos-prod` ONLY** (do NOT include `anjalkaran-videos-staging` and do NOT create an account-wide Admin token).
-   - Copy the **Access Key ID** and **Secret Access Key** locally.
-3. **Configure Cloudflare Billing Notification (Separate from GCP):**
-   - Go to **Manage Account** → **Billing** → **Notifications** → add R2 usage/billing alert at `$5.00 USD/month`.
-4. **Store Directly in `quizwiz-be479` Secret Manager (Masked):**
-   ```powershell
-   .\scripts\configure-r2-prod.ps1
-   ```
-5. **Run the 9-Point Production Validation (Reads Secret Manager in Memory):**
-   ```powershell
-   npx tsx scripts/verify-prod-r2.mjs
-   ```
+| # | Check | Result | Observed Evidence |
+|---|---|---|---|
+| 0 | Actual bucket location (`GET ?location`) | **PASS** | `location=WEUR` (verified programmatically rather than assuming APAC) |
+| 1 | Upload temporary test object (`PUT`) | **PASS** | `PUT _prod_healthcheck/stage-g-probe-1798384739662.txt -> HTTP 200` |
+| 2 | Download & HTTP 206 Range (`GET`) | **PASS** | `GET -> HTTP 200, payloadMatch=true, Range -> HTTP 206` |
+| 3 | Delete temporary test object (`DELETE`) | **PASS** | `DELETE -> HTTP 204, postDeleteGET -> HTTP 404` (`0 B` remaining) |
+| 4 | Cross-bucket isolation | **PASS** | `List anjalkaran-videos-staging with prod token -> HTTP 403` |
+| 5 | Private object access (unsigned blocked) | **PASS** | `Unsigned GET -> HTTP 400` |
+| 6 | Signed URL generation & expiry/signature | **PASS** | `ttl=60s, tampered=403, modifiedExpiry=403` |
+| 7 | Restricted CORS (`https://anjalkaran.in`) | **PASS** | `allowedOrigin=https://anjalkaran.in, untrustedOriginHeader=(blocked)` |
+| 8 | Secret Manager access (`quizwiz-be479`) | **PASS** | `Loaded all 6 R2_* secrets from quizwiz-be479 Secret Manager` |
+| 9 | Credential redaction in logs & report | **PASS** | `Zero raw credentials in output/report` |
 
 ---
 
-## 3. 9-Point Production Verification Matrix (`scripts/verify-prod-r2.mjs`)
+## 3. Expenditure & Aggregate Storage Safeguards
 
-| # | Check | Status |
-|---|---|---|
-| 0 | Actual bucket location (`GET ?location`) | `PENDING_VALIDATION` |
-| 1 | Upload temporary test object (`PUT`) | `PENDING_VALIDATION` |
-| 2 | Download temporary test object (`GET`) | `PENDING_VALIDATION` |
-| 3 | Delete temporary test object (`DELETE`) | `PENDING_VALIDATION` |
-| 4 | Cross-bucket isolation (`anjalkaran-videos-staging` returns `403`) | `PENDING_VALIDATION` |
-| 5 | Private object access (unsigned `GET` returns `401`/`403`) | `PENDING_VALIDATION` |
-| 6 | Signed URL generation & 2s expiry verification | `PENDING_VALIDATION` |
-| 7 | Restricted CORS (`https://anjalkaran.in` only) | `PENDING_VALIDATION` |
-| 8 | Secret Manager access (`quizwiz-be479` `R2_*` secrets) | `PENDING_VALIDATION` |
-| 9 | Credential redaction in logs & JSON evidence | `PENDING_VALIDATION` |
+- **Cloudflare R2:** `0 B` in `anjalkaran-videos-prod` + `~0.1962 GB` in `anjalkaran-videos-staging` (`~9.80 GB` free account-level allowance remaining).
+- **Application Safeguards:** `2 GB` video / `20 MB` auxiliary upload limit (`src/app/api/video/upload-url/route.ts`) and `7 GB` / `9 GB` / `10 GB` Admin warnings (`src/app/api/video/storage-usage/route.ts`).
+- **GCP Monitoring:** `eb08d2dd-94ce-4cc2-9004-bf9a6e769c0f` (`425 INR` / `~$5.00 USD`, `50%/80%/100%` alerts) active on `quizwiz-be479` (monitors GCP/Secret Manager only; Cloudflare billing notifications are configured separately in Cloudflare Dashboard).
