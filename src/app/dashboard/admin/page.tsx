@@ -18,8 +18,9 @@ import { VideoClassManagement } from '@/components/admin/video-class-management'
 import { DownloadHistoryManagement } from '@/components/admin/download-history-management';
 import { SyllabusManagement } from '@/components/admin/syllabus-management';
 import { SyllabusPointManagement } from '@/components/admin/syllabus-point-management';
+import { BookInterestManagement } from '@/components/admin/book-interest-management';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, Users, Shield, BookCopy, FileText, BarChart3, Download, Calendar, FileQuestion, MessageSquare, Video, Library, History, CalendarCheck, Clock, Trophy, ExternalLink, GraduationCap, Layers } from "lucide-react";
+import { Loader2, Users, Shield, BookCopy, FileText, BarChart3, Download, Calendar, FileQuestion, MessageSquare, Video, Library, History, CalendarCheck, Clock, Trophy, ExternalLink, GraduationCap, Layers, BookOpen } from "lucide-react";
 import { NewLogoIcon } from '@/components/icons/new-logo-icon';
 import { getAllUsers, getQnAUsage, getLiveTests, getReasoningQuestions, getAllFeedback, getStudyMaterials, getCategories, getTopics, getTopicMCQs, getQuestionBankDocuments, getVideoClasses, getWeeklyTests, getDailyTests, getSyllabi, getSyllabusMCQs, getSyllabusMaterials } from "@/lib/firestore";
 import type { UserData, QnAUsage, LiveTest, WeeklyTest, DailyTest, ReasoningQuestion, Feedback, StudyMaterial, Category, Topic, TopicMCQ, BankedQuestion, VideoClass, SyllabusBlueprint } from "@/lib/types";
@@ -80,6 +81,7 @@ const adminSections = [
     { value: 'feedback', label: 'Feedback', icon: MessageSquare },
     { value: 'reports', label: 'Reports', icon: Download },
     { value: 'syllabus-points', label: 'Syllabus Points', icon: Layers },
+    { value: 'book-interest', label: 'Book Interest', icon: BookOpen },
 ];
 
 // Grouping logic for the sidebar/tabs in Overview
@@ -139,6 +141,7 @@ function AdminContent({ userData, isLoadingAdminData, activeSection, setActiveSe
         case 'feedback': return <FeedbackManagement initialFeedback={feedback} />;
         case 'reports': return <ReportsManagement allUsers={users} allTopics={topics} />;
         case 'syllabus-points': return <SyllabusPointManagement initialMCQs={syllabusMCQs} initialMaterials={syllabusMaterials} />;
+        case 'book-interest': return <BookInterestManagement />;
         default: return null;
     }
   }
@@ -156,6 +159,14 @@ function AdminContent({ userData, isLoadingAdminData, activeSection, setActiveSe
                   className="p-1 px-2 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-500 transition-colors uppercase"
                  >
                    &larr; Back to hub
+                 </button>
+               )}
+               {activeSection !== 'book-interest' && (
+                 <button
+                  onClick={() => setActiveSection('book-interest')}
+                  className="p-1 px-2.5 rounded-md bg-red-50 hover:bg-red-100 text-[10px] font-bold text-red-700 border border-red-200 transition-colors uppercase flex items-center gap-1"
+                 >
+                   <BookOpen className="h-3 w-3" /> Book Interest
                  </button>
                )}
                <div className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse" />

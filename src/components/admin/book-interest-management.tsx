@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Loader2, Search, BookOpen } from 'lucide-react';
 import { getFirebaseAuth } from '@/lib/firebase';
+import { NINE_PLANNED_BOOKS } from '@/lib/bookstore/interest-catalog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +21,7 @@ export function BookInterestManagement() {
   });
   const [search, setSearch] = useState('');
   const [examFilter, setExamFilter] = useState('ALL');
+  const [contactFilter, setContactFilter] = useState('ALL');
 
   const getToken = async () => {
     const token = await getFirebaseAuth()?.currentUser?.getIdToken();
@@ -191,21 +193,39 @@ export function BookInterestManagement() {
           <option value="POSTMAN">Postman / Mail Guard</option>
           <option value="PA">PA / SA</option>
         </select>
+        <select
+          value={contactFilter}
+          onChange={(e) => setContactFilter(e.target.value)}
+          className="h-10 rounded-md border border-slate-200 px-3 text-sm bg-white"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="PENDING">Pending</option>
+          <option value="NOTIFIED">Notified</option>
+          <option value="CONVERTED">Converted</option>
+        </select>
       </div>
 
       <div className="space-y-2">
         {requests
           .filter((r) => {
             if (examFilter !== 'ALL' && !(r.selectedExams || r.selectedBooks || []).includes(examFilter)) return false;
+            if (contactFilter !== 'ALL' && (r.contactStatus || 'PENDING') !== contactFilter) return false;
             if (search.trim()) {
               const q = search.toLowerCase();
               return String(r.fullName || '').toLowerCase().includes(q) || String(r.mobile || '').includes(q);
             }
             return true;
           })
-          .map((r) => (
+          .map((r) => {
+            const bookResponseEntries = NINE_PLANNED_BOOKS.map((book) => {
+              const val = r.bookResponses && typeof r.bookResponses === 'object' ? r.bookResponses[book.key] : undefined;
+              if (!val) return null;
+              return `${book.exam} ${book.bookLabel}: ${val === 'NOT_INTERESTED' ? 'Not Interested' : val}`;
+            }).filter(Boolean) as string[];
+
+            return (
             <div key={r.mobile || r.id} className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 <p className="font-bold text-sm text-[#0F172A]">
                   {r.fullName} — <span className="font-mono">{r.mobile}</span>
                   {r.hasUnverifiedAddition && (
@@ -218,6 +238,11 @@ export function BookInterestManagement() {
                   Exams: <strong>{(r.selectedExams || r.selectedBooks || []).join(', ')}</strong> • Registered:{' '}
                   {r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN') : '—'}
                 </p>
+                {bookResponseEntries.length > 0 && (
+                  <p className="text-slate-500">
+                    Selections: {bookResponseEntries.join(' | ')}
+                  </p>
+                )}
               </div>
               <select
                 value={r.contactStatus || 'PENDING'}
@@ -241,7 +266,8 @@ export function BookInterestManagement() {
                 <option value="CONVERTED">Converted</option>
               </select>
             </div>
-          ))}
+            );
+          })}
       </div>
     </div>
   );

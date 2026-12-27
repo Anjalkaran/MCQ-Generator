@@ -81,6 +81,7 @@ export function AdminOverview({
           { label: 'Topic Repository', value: 'topics' },
           { label: 'Video Lecture Bank', value: 'video-classes' },
           { label: 'Study Portfolios', value: 'study-material' },
+          { label: 'Book Interest', value: 'book-interest' },
           { label: 'Review Reports', value: 'reports' }
         ]
     },
