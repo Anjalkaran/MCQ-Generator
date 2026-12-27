@@ -22,7 +22,7 @@
 ## 2. Stage H Public Launch Entry Gates (All Mandatory)
 
 Stage H public launch **cannot start** until all Stage G gates are closed:
-1. `anjalkaran-videos-prod` created, scoped token in `quizwiz-be479` Secret Manager, and `npx tsx scripts/verify-prod-r2.mjs` **9/9 PASS** (`r2ProdBucketReady: true`).
-2. Owner-confirmed internal pilot account passes the 14-step live production student journey & trilingual video classroom UAT.
-3. Owner approves production data migration (`scripts/migrate-prod-to-academy-v2.ts`) after fresh Firestore backup.
-4. Owner explicitly authorizes flipping `academyV2PublicEnabled: true` and (separately) any commercial service activations from `ANJALKARAN_COMMERCIAL_READINESS_CHECKLIST.md`.
+1. **Completed:** `anjalkaran-videos-prod` (`WEUR`) **9/9 PASS**, `7/7` SHA-256 integrity verified, `r2ProdBucketReady: true`, and `6/6` runtime `R2_*` secrets bound.
+2. **Completed (Technical) / Pending Owner Sign-Off:** Internal pilot deployed (`anjalkaran-new-build-2026-12-27-007`), `A-EP001` & `B-MATH-EP002` private playback UAT verified; awaiting **Stage G Final Owner Acceptance** and decision on `A-EP001`/`B-MATH-EP002` content approval.
+3. **Pending Owner Approval:** Production data migration (`scripts/migrate-prod-to-academy-v2.ts`) after fresh Firestore backup.
+4. **Pending Owner Approval:** Explicit authorization to flip `academyV2PublicEnabled: true` and (separately) any commercial service activations from `ANJALKARAN_COMMERCIAL_READINESS_CHECKLIST.md`.

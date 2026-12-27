@@ -93,10 +93,12 @@ const ASSETS = [
 ];
 
 async function ensureUploaded(config, objectKey, buffer, contentType) {
+  const localMd5 = crypto.createHash('md5').update(buffer).digest('hex');
   const headBefore = await signedR2Request({ config, method: 'HEAD', objectKey });
   const existingLen = Number(headBefore.headers.get('content-length') || -1);
-  if (headBefore.ok && existingLen === buffer.length) {
-    return { status: 'SKIPPED_ALREADY_EXISTS', bytes: buffer.length, etag: headBefore.headers.get('etag') || '' };
+  const existingEtag = (headBefore.headers.get('etag') || '').replace(/"/g, '').toLowerCase();
+  if (headBefore.ok && existingLen === buffer.length && existingEtag === localMd5) {
+    return { status: 'SKIPPED_INTEGRITY_VERIFIED', bytes: buffer.length, etag: existingEtag, md5: localMd5 };
   }
   const putRes = await signedR2Request({
     config,

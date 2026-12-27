@@ -104,6 +104,9 @@ export function VideoClassroomPlayer({
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const lastSavedSecRef = useRef<number>(0);
+  const resumePosRef = useRef<number>(0);
+  const wasPlayingRef = useRef<boolean>(false);
+  const [refreshNonce, setRefreshNonce] = useState<number>(0);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -165,13 +168,17 @@ export function VideoClassroomPlayer({
     }
   };
 
-  // Request signed playback token from backend
+  // Request signed playback token from backend (with automatic pre-expiry renewal & position preservation)
   useEffect(() => {
     let active = true;
     const authorize = async () => {
       if (!variant || !user?.uid || !canAccess) {
         setPlaybackInfo(null);
         return;
+      }
+      if (videoRef.current) {
+        resumePosRef.current = Math.floor(videoRef.current.currentTime || currentTime);
+        wasPlayingRef.current = !videoRef.current.paused;
       }
       setAuthError(null);
       try {
@@ -233,7 +240,19 @@ export function VideoClassroomPlayer({
       active = false;
       if (timer) clearInterval(timer);
     };
-  }, [lesson.id, variant?.providerAssetId, variant?.provider, user?.uid, canAccess, lowDataMode]);
+  }, [lesson.id, variant?.providerAssetId, variant?.provider, user?.uid, canAccess, lowDataMode, refreshNonce]);
+
+  // Automatic pre-expiry signed URL renewal during long playback sessions
+  useEffect(() => {
+    if (!playbackInfo?.expiresAt) return;
+    const expMs = new Date(playbackInfo.expiresAt).getTime();
+    if (!Number.isFinite(expMs)) return;
+    const delayMs = Math.max(15_000, expMs - Date.now() - 45_000);
+    const id = setTimeout(() => {
+      setRefreshNonce((n) => n + 1);
+    }, delayMs);
+    return () => clearTimeout(id);
+  }, [playbackInfo?.expiresAt]);
 
   const handleLanguageChange = (nextLang: SupportedLanguage) => {
     setPreferredLanguage(nextLang);
@@ -362,8 +381,13 @@ export function VideoClassroomPlayer({
               onLoadedMetadata={(e) => {
                 const vid = e.currentTarget;
                 vid.playbackRate = speed;
-                if (currentTime > 1 && currentTime < (vid.duration || Infinity) - 2) {
-                  vid.currentTime = currentTime;
+                const targetPos = resumePosRef.current > 1 ? resumePosRef.current : currentTime;
+                if (targetPos > 1 && targetPos < (vid.duration || Infinity) - 2) {
+                  vid.currentTime = targetPos;
+                }
+                if (wasPlayingRef.current) {
+                  wasPlayingRef.current = false;
+                  vid.play().catch(() => {});
                 }
               }}
               onTimeUpdate={(e) => {

@@ -1,0 +1,69 @@
+{
+  "timestamp": "2026-12-27T17:28:27.996Z",
+  "count": 7,
+  "results": [
+    {
+      "objectKey": "pilot/a-ep001/ANJALKARAN_A_EP001_V5_TAMIL_PILOT.mp4",
+      "bytes": 53250034,
+      "localSha256": "cb33e32bac8db0ea6b94323514a024f76eaae5efc7042b15093f7899035b2390",
+      "remoteSha256": "cb33e32bac8db0ea6b94323514a024f76eaae5efc7042b15093f7899035b2390",
+      "localMd5": "279efccacaba5b29f441e3c2dc57786e",
+      "etag": "\"279efccacaba5b29f441e3c2dc57786e\"",
+      "status": "PASS"
+    },
+    {
+      "objectKey": "pilot/a-ep001/A_EP001_V5_TAMIL_PILOT.srt",
+      "bytes": 10183,
+      "localSha256": "20ead14035b1196ec3810543168f931883d0bc2fab9e01fd9013fe73e326f618",
+      "remoteSha256": "20ead14035b1196ec3810543168f931883d0bc2fab9e01fd9013fe73e326f618",
+      "localMd5": "aceeac509f5919e381d6b3c74e71c1f9",
+      "etag": "W/\"aceeac509f5919e381d6b3c74e71c1f9\"",
+      "status": "PASS"
+    },
+    {
+      "objectKey": "pilot/a-ep001/A_EP001_V5_TAMIL_PILOT.vtt",
+      "bytes": 9968,
+      "localSha256": "465df8a18650c885475108c326957f4c4a3e6c947887a828422bccf0b734aacf",
+      "remoteSha256": "465df8a18650c885475108c326957f4c4a3e6c947887a828422bccf0b734aacf",
+      "localMd5": "e443e167882c256754ff687f2c27afc6",
+      "etag": "\"e443e167882c256754ff687f2c27afc6\"",
+      "status": "PASS"
+    },
+    {
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_DIGITAL_PEN_PILOT_TA_1080P.mp4",
+      "bytes": 9948017,
+      "localSha256": "a88450e4cd2defc97acf552dc69ae131c860654a0de2c94e9f8b9d8121fb371e",
+      "remoteSha256": "a88450e4cd2defc97acf552dc69ae131c860654a0de2c94e9f8b9d8121fb371e",
+      "localMd5": "ea75809733c50c8d3bdfa2ea35cd5d9d",
+      "etag": "\"ea75809733c50c8d3bdfa2ea35cd5d9d\"",
+      "status": "PASS"
+    },
+    {
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_DIGITAL_PEN_PILOT_TA_360P.mp4",
+      "bytes": 6404994,
+      "localSha256": "048604f514b9b48c46195e8a9504de1cd2ba3141a1de4d448cefef66359c5b6f",
+      "remoteSha256": "048604f514b9b48c46195e8a9504de1cd2ba3141a1de4d448cefef66359c5b6f",
+      "localMd5": "b7af06f576ff3dd75c3036d7d7ae6821",
+      "etag": "\"b7af06f576ff3dd75c3036d7d7ae6821\"",
+      "status": "PASS"
+    },
+    {
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_TA.srt",
+      "bytes": 1675,
+      "localSha256": "13a16b31ed97629bbd4e9d774ae1e1c285fc3ffe4eee78b37b214aecfe28b983",
+      "remoteSha256": "13a16b31ed97629bbd4e9d774ae1e1c285fc3ffe4eee78b37b214aecfe28b983",
+      "localMd5": "0b4fb2d1566be0ae7f8507fc4d7c97c0",
+      "etag": "W/\"0b4fb2d1566be0ae7f8507fc4d7c97c0\"",
+      "status": "PASS"
+    },
+    {
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_TA.vtt",
+      "bytes": 1628,
+      "localSha256": "179d2c395fe53a4fc79da9303c53fa034268c7101aad22c2fc1a76d8edd6f91f",
+      "remoteSha256": "179d2c395fe53a4fc79da9303c53fa034268c7101aad22c2fc1a76d8edd6f91f",
+      "localMd5": "204a5f07e368c909be16997404022d44",
+      "etag": "\"204a5f07e368c909be16997404022d44\"",
+      "status": "PASS"
+    }
+  ]
+}
