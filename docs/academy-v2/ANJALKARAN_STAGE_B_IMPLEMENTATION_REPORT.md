@@ -12,8 +12,8 @@
   - Verified staging R2 adapter & zero client secret exposure (`ANJALKARAN_PRODUCTION_R2_CONFIGURATION.md`); production R2 bucket/secrets await owner approval.
 - **B3 — Book Interest Responsive Correction & Branch Integration (IMPLEMENTED, NOT DEPLOYED):**
   - Fixed `320px`–`414px` mobile overflow & `SocialLinksSidebar` overlap, and ported `78371b69` + `?section=book-interest` into Academy 2.0 (`ANJALKARAN_BOOK_INTEREST_RESPONSIVE_UAT.md`).
-- **B4 — Commercial Policy & Launch Control Preparation (PREPARED):**
-  - Documented all 13 commercial/logistics/tax/notification policy decisions (`ANJALKARAN_COMMERCIAL_POLICY_DECISION_REGISTER.md`); launch controls remain disabled.
+- **B4 — Commercial Policy & Launch Control Preparation (PREPARED; `OWNER_SCOPE_APPROVED` 2026-12-27):**
+  - Documented all 13 commercial/logistics/tax/notification policy decisions (`ANJALKARAN_COMMERCIAL_POLICY_DECISION_REGISTER.md`, `ANJALKARAN_OWNER_COMMERCIAL_SCOPE_APPROVAL_20261227.md`); launch controls remain disabled.
 - **B5 — Full Regression & ESLint Warning Audit (VERIFIED):**
   - `stage-b/b1-security-remediation`: `tsc --noEmit` (`0` errors), `npm run lint` (`0` errors), strict `npm run build` (`PASS`), `36/36` unit/regression tests (`PASS`), `41/41` security emulator tests (`PASS`).
   - `release/book-request-prod` (`78371b69`): separately verified `npm run build` (`exit 0`, with `ignoreBuildErrors: true` on that branch).

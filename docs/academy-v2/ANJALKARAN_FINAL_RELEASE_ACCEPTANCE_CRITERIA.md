@@ -10,7 +10,7 @@ No production cutover of Academy 2.0 or Bookstore is authorised until **all** cr
 3. **Legacy Subscriber & Payment Protection:**
    - 100% of existing `isPro` / `proValidUntil` / `subscribedCategory` users retain uninterrupted access.
    - Interactive Razorpay Test Mode checkout (`create-order`, `verify`, `webhook`, `PAYMENT RECEIPT` PDF, `payment.failed`, `refund.processed`) verified end-to-end in browser.
-   - Owner-approved GST/tax treatment and `/refund-policy` page published if required.
+   - Owner-approved `/refund-policy` page and accountant-approved GST/tax invoice configuration (`OWNER_SCOPE_APPROVED` 2026-12-27).
 4. **Academic & Video Readiness:**
    - `100%` MTS (25/25), Postman (60/60), PA (20/20) topic availability via `/api/syllabus/availability` (`0px` mobile overflow).
    - Formal exam APIs (`/api/exam/start`, `/api/exam/submit`, `/api/reasoning/exam-paper`, `/api/reasoning/exam-score`) pass anti-leakage and `409` duplicate submission checks.

@@ -1,6 +1,6 @@
 # ANJALKARAN — STAGE D IMPLEMENTATION PLAN (C8)
 
-**Prerequisites:** Owner approval of Stage C, provisioning of `anjalkaran-videos-prod` (B2/C2), and owner sign-off on `ANJALKARAN_COMMERCIAL_POLICY_DECISION_REGISTER.md`.
+**Prerequisites:** Owner approval of Stage C Gate; `13/13` commercial scope items are **`OWNER_SCOPE_APPROVED`** (`ANJALKARAN_OWNER_COMMERCIAL_SCOPE_APPROVAL_20261227.md`). Provisioning `anjalkaran-videos-prod`, accountant GST sign-off, owner refund copy sign-off, and commercial activation remain separately gated.
 
 ## Proposed Stage D Scope (Subject to Owner Confirmation)
 1. **C1 / B2 Production Actions (If Approved):**

@@ -1,23 +1,20 @@
-# ANJALKARAN — COMMERCIAL POLICY DECISION REGISTER (B4)
+# ANJALKARAN — COMMERCIAL POLICY DECISION REGISTER (B4 / UPDATED 2026-12-27)
 
-**Status:** All commercial launch controls remain **DISABLED** (`Complete Course: COMING_SOON`, `Printed Book Sales: COMING_SOON`, `UPGRADE_POLICY.activeInProduction: false`). Zero GST rates, HSN/SAC codes, or legal policies have been invented.
+**Scope Status:** **13 / 13 `OWNER_SCOPE_APPROVED`** (27 December 2026 — see `ANJALKARAN_OWNER_COMMERCIAL_SCOPE_APPROVAL_20261227.md`).  
+**Launch Controls:** Complete Course (`COMING_SOON`), Printed Book Sales (`COMING_SOON`), `UPGRADE_POLICY.activeInProduction` (`false`). Zero GST rates, HSN/SAC codes, or unapproved legal policies are hardcoded or published.
 
----
-
-## Policy Decisions Required From Owner Before Commercial Activation
-
-| # | Policy Area | Current State | Owner Decision Required |
-|---|---|---|---|
-| 1 | **Registered Business & GST Details** | Not configured (`PAYMENT RECEIPT` only) | Confirm legal entity name, registered address, and GSTIN (or non-GST status). |
-| 2 | **Tax-Inclusive vs Tax-Exclusive Pricing** | Prices in INR (`v2026.12.v1`) | Confirm whether listed course/book prices are tax-inclusive or tax-exclusive. |
-| 3 | **Printed Book Tax Treatment** | No tax calculation applied | Confirm applicable GST / HSN classification for printed books. |
-| 4 | **Digital Course Tax Treatment** | No tax calculation applied | Confirm applicable GST / SAC classification for online courses & test batches. |
-| 5 | **Shipping Charges** | `bookstoreConfig/shipping.active = false` | Approve flat, weight-based, or free-above-threshold shipping tariff. |
-| 6 | **Cash on Delivery (COD) Charges** | Not implemented (prepaid Razorpay only) | Confirm whether India Post COD is required and specify COD fee / eligibility rules. |
-| 7 | **India Post Automated vs Manual Shipping** | Manual tracking & printable packing slip/label implemented | Confirm whether automated India Post API booking is required or manual dispatch is sufficient for launch. |
-| 8 | **Refund Eligibility** | No `/refund-policy` page in codebase | Provide legal refund eligibility rules for digital courses, test batches, and printed books. |
-| 9 | **Cancellation Conditions** | Not enabled | Define order cancellation window (e.g., pre-dispatch only) and fee rules. |
-| 10 | **Return Shipping & Failed Delivery / RTO** | Not enabled | Define who bears return shipping and how RTO (Return to Origin) parcels are refunded/reshipped. |
-| 11 | **Invoice Numbering & Credit Notes** | Receipt ref `RCPT-*` only | Confirm financial-year sequential invoice numbering and credit note format if GST-registered. |
-| 12 | **Transactional WhatsApp & Email Notifications** | Static `SUPPORT_WHATSAPP_URL` only | Approve provider (e.g., Meta WhatsApp Cloud API / Interakt / SMTP) and message templates before implementation. |
-| 13 | **Complete Course & Bookstore Launch Timing** | `COMING_SOON` (`launchControls`) | Confirm go-live dates for Complete Courses, `UPGRADE_POLICY`, and Bookstore sales. |
+| # | Policy / Feature Area | Scope Status | Technical State | Remaining External / Approval Gate |
+|---:|---|---|---|---|
+| 1 | India Post automated shipping | `OWNER_SCOPE_APPROVED` | Spec & Stage D plan ready | Implement sandbox/API + manual fallback in Stage D; no real bookings. |
+| 2 | Cash on Delivery (COD) | `OWNER_SCOPE_APPROVED` | Spec & Stage D plan ready | Implement COD checkout & eligibility in Stage D; no real COD bookings. |
+| 3 | Manual shipping fallback | `OWNER_SCOPE_APPROVED` | Staging verified (`web:v28`) | Production cutover with Bookstore. |
+| 4 | Razorpay prepaid payments | `OWNER_SCOPE_APPROVED` | Test Mode API/webhook verified | Interactive Test Mode UAT; Live Mode requires separate approval. |
+| 5 | Transactional WhatsApp notifications | `OWNER_SCOPE_APPROVED` | Spec & Stage D plan ready | Implement sandbox/mock dispatch + dedup/retry/consent in Stage D. |
+| 6 | Transactional email notifications | `OWNER_SCOPE_APPROVED` | Spec & Stage D plan ready | Implement sandbox/mock dispatch + dedup/retry in Stage D. |
+| 7 | GST & tax invoice configuration | `OWNER_SCOPE_APPROVED` | Receipt PDF (`PAYMENT RECEIPT`) | Build configurable tax/HSN/SAC engine; **accountant approval required**. |
+| 8 | Refund & cancellation policy | `OWNER_SCOPE_APPROVED` | Spec & Stage D plan ready | Build policy page & admin workflows; **owner approval required** to publish. |
+| 9 | Bookstore | `OWNER_SCOPE_APPROVED` | Staging verified (`web:v28`) | Complete & launch separately (`COMING_SOON` until owner approval). |
+| 10 | Complete Course | `OWNER_SCOPE_APPROVED` | Staging verified (`web:v18`–`v19`) | Complete & launch separately (`COMING_SOON` until owner approval). |
+| 11 | Book Interest registration | `OWNER_SCOPE_APPROVED` | **Production verified** (`/book-request`) | Preserve live; B3 mobile hotfix `a84de857` awaiting deploy approval. |
+| 12 | Video infrastructure (Cloudflare R2) | `OWNER_SCOPE_APPROVED` | Staging verified (`web:v25`) | Provision `anjalkaran-videos-prod` upon billable resource approval. |
+| 13 | Commercial activation | `OWNER_SCOPE_APPROVED` | Launch controls enforced | Separate explicit owner approval required per commercial launch. |

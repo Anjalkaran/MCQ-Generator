@@ -14,16 +14,11 @@
 - **B1 (Deployed & Verified):** Deployed unified `firestore.rules` (`7a272bd7-6d19-477c-8d64-fc6a217f1ce8`) and `storage.rules` (`d42d5055-0ac2-4644-b54e-751ce16fe9cb`) to `quizwiz-be479`; `41/41` emulator tests PASS; live production smoke tests & post-deployment UAT PASS.
 - **B2–B5 (Prepared & Verified):** Prepared production R2 config (`ANJALKARAN_PRODUCTION_R2_CONFIGURATION.md`), fixed Book Interest mobile overflow & `SocialLinksSidebar` overlap + ported `78371b69` into Academy (`ANJALKARAN_BOOK_INTEREST_RESPONSIVE_UAT.md`), prepared commercial policy decision register (`ANJALKARAN_COMMERCIAL_POLICY_DECISION_REGISTER.md`), and verified strict build + `36` unit + `41` emulator tests.
 
-### Stage C — Academy 2.0 Production Cutover Prep & Data Migration (3–5 days)
-- **Scope:** Reconcile & safely migrate staging-verified academic content (`syllabusMCQs`, `liveTestBank`, `Reasoning V2`, `examCycles`, `platformConfig/launchControls`, `syllabusAvailability/summary`) to `quizwiz-be479` with zero impact on existing users, legacy Pro entitlements (`isPro`, `proValidUntil`), and `bookInterestRequests`. Add `src/app/sitemap.ts` and route SEO metadata.
-- **Dependencies:** Stage B complete; backup/snapshot of `quizwiz-be479`.
+### Stage C — Production Infrastructure Prep, Consolidation, Migration Rehearsal & SEO (COMPLETED 2026-12-27)
+- **Scope Completed:** Prepared `hotfix/book-interest-mobile` (`a84de857`), consolidated Academy 2.0 on `stage-c/academy-integration` (`f00d74f7`), audited all `28` `quizwiz-be479` collections read-only, built & rehearsed `scripts/migrate-prod-to-academy-v2.ts` (`9` scenarios + idempotency + prod guard PASS), implemented `sitemap.ts` / `robots.ts` / canonical / JSON-LD, and recorded `ANJALKARAN_OWNER_COMMERCIAL_SCOPE_APPROVAL_20261227.md` (`13/13 OWNER_SCOPE_APPROVED`).
 
-### Stage D — Remaining Feature Completion: India Post COD, Notifications & Translations (4–7 days)
-- **Scope (Subject to Owner Confirmation):**
-  1. Implement Cash on Delivery (COD) checkout option + India Post parcel/tariff/COD workflow if required for Bookstore launch.
-  2. Implement automated notifications (WhatsApp/Email/FCM) for book availability, order dispatch, and exam alerts if required.
-  3. Resume the `10,295` pending TA/HI translation tasks via `controlled-completion-checkpoint.json` as Gemini quota resets, and fill the `11` remaining IP syllabus gaps.
-- **Dependencies:** Gemini API quota; owner decision on COD & notification providers.
+### Stage D — Commercial Modules & Pre-Cutover Readiness (NEXT — Awaiting Stage C Gate Approval)
+- **Scope Approved (`OWNER_SCOPE_APPROVED`):** India Post automated shipping & COD + manual fallback, Razorpay Test Mode completion, transactional WhatsApp & email notifications (sandbox/mock), configurable GST/invoice engine (pending accountant approval), dedicated Refund & Cancellation policy page (pending owner copy approval), plus C1 mobile hotfix & `anjalkaran-videos-prod` R2 provisioning (upon respective approvals).
 
 ### Stage E — Full Staging Final UAT & Controlled Production Release (2–3 days)
 - **Scope:** Interactive Razorpay Test Mode checkout UAT, end-to-end mobile/desktop regression, zero-downtime `academy-v2` -> `master` release with tagged rollback (`prod-pre-academy-v2-<date>`), and post-deploy verification.
