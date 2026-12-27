@@ -1197,7 +1197,7 @@ export function VideoClassManagement({
             <div className="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center space-y-2">
               <Video className="h-8 w-8 text-slate-400 mx-auto" />
               <p className="font-semibold text-slate-800">No video classes match your filters</p>
-              <p className="text-sm text-slate-500">Click "Add New Video Class" to upload a new lesson directly to Cloudflare R2.</p>
+              <p className="text-sm text-slate-500">Click &quot;Add New Video Class&quot; to upload a new lesson directly to Cloudflare R2.</p>
             </div>
           ) : (
             <div className="space-y-3">

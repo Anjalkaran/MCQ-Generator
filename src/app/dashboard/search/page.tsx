@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, Search, BookOpen, FileText, BrainCircuit, ChevronRight, ArrowLeft } from 'lucide-react';
 import { getQuestionBankDocuments } from '@/lib/firestore';
+import type { StudyMaterial } from '@/lib/types';
 import { generateMCQs } from '@/ai/flows/generate-mcqs';
 import Link from 'next/link';
 
@@ -51,7 +52,7 @@ function getSnippet(content: string, query: string): { text: string, matchedQues
     
     // Fallback: Raw text search
     const index = cleanText.toLowerCase().indexOf(query);
-    if (index === -1) return { text: "", matchedQuestion: null };
+    if (index === -1) return { text: "", matchedQuestion: null, matchedQuestionObj: null };
     
     const start = Math.max(0, index - 40);
     const end = Math.min(cleanText.length, index + query.length + 40);
@@ -137,7 +138,7 @@ function SearchContent() {
         });
 
         // Create Virtual Materials from Topics containing text guides
-        const virtualMaterials = (topics || []).filter(t => t.material || t.material_ta || t.material_hi).map(t => ({
+        const virtualMaterials: StudyMaterial[] = (topics || []).filter(t => t.material || t.material_ta || t.material_hi).map(t => ({
             id: `v_${t.id}`,
             topicId: t.id,
             fileName: t.title,
@@ -149,7 +150,7 @@ function SearchContent() {
             uploadedAt: new Date()
         }));
 
-        const allMaterials = [...(studyMaterials || []), ...virtualMaterials];
+        const allMaterials: StudyMaterial[] = [...(studyMaterials || []), ...virtualMaterials];
 
         // Filter Materials
         const filteredMaterials = allMaterials.filter(m => {
@@ -569,7 +570,7 @@ function EmptySearchState({ query }: { query: string }) {
             <Search className="h-10 w-10 text-slate-300 mb-4" />
             <h3 className="text-lg font-bold text-slate-800">No results found</h3>
             <p className="text-sm text-slate-500 mt-1 max-w-sm">
-                We couldn't find anything matching "{query}" in your active course materials or topics.
+                We couldn&apos;t find anything matching &ldquo;{query}&rdquo; in your active course materials or topics.
             </p>
         </div>
     );

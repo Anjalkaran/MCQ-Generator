@@ -280,7 +280,7 @@ export function PerformanceClient({ history }: PerformanceClientProps) {
             
             <div className="pt-4 border-t border-primary/10 mt-4">
                 <p className="text-xs text-muted-foreground italic">
-                    "Consistent practice in weak areas is the fastest way to improve your overall rank."
+                    &quot;Consistent practice in weak areas is the fastest way to improve your overall rank.&quot;
                 </p>
             </div>
           </CardContent>
@@ -329,7 +329,7 @@ export function PerformanceClient({ history }: PerformanceClientProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg font-bold">Comprehensive Topic Analysis</CardTitle>
-          <CardDescription>Detailed breakdown of every topic you've attempted.</CardDescription>
+          <CardDescription>Detailed breakdown of every topic you&apos;ve attempted.</CardDescription>
         </CardHeader>
         <CardContent>
             <div className="rounded-xl border overflow-hidden">

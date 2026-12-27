@@ -602,7 +602,7 @@ export function StudyMaterialManagement({
             <div className="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center space-y-2">
               <BookOpen className="h-8 w-8 text-slate-400 mx-auto" />
               <p className="font-semibold text-slate-800">No study materials found</p>
-              <p className="text-sm text-slate-500">Click "Add Study Material" to upload a PDF directly from your computer.</p>
+              <p className="text-sm text-slate-500">Click &quot;Add Study Material&quot; to upload a PDF directly from your computer.</p>
             </div>
           ) : (
             <div className="space-y-3">

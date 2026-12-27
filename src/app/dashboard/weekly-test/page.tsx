@@ -287,7 +287,7 @@ export default function WeeklyTestPage() {
                                 className="bg-white/80 backdrop-blur-md shadow-2xl border-2 border-red-100 rounded-[2.5rem] px-8 py-6 scale-90 sm:scale-100" 
                             />
                             <div className="text-[10px] font-bold text-slate-400 max-w-[200px] text-center leading-tight">
-                                Prepare well for "{nextUpcomingTest.title}"
+                                Prepare well for &quot;{nextUpcomingTest.title}&quot;
                             </div>
                         </div>
                     ) : (

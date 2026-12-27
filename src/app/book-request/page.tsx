@@ -40,6 +40,7 @@ const COPY: Record<
     booksSectionTitle: string;
     booksSectionHint: string;
     consentLabel: string;
+    privacyNotice: string;
     submit: string;
     submitting: string;
     freeNote: string;

@@ -425,10 +425,10 @@ async function main() {
       const tr: Record<string, any> = {};
       const taObj = m.translations?.ta || (m.question_ta ? { question: m.question_ta, options: m.options_ta, correctAnswer: m.correctAnswer_ta, solution: m.explanation_ta || '' } : null);
       const hiObj = m.translations?.hi || (m.question_hi ? { question: m.question_hi, options: m.options_hi, correctAnswer: m.correctAnswer_hi, solution: m.explanation_hi || '' } : null);
-      if (taObj?.question && Array.isArray(taObj.options) && taObj.options.length >= 2 && checkScriptPurity(taObj.question, 'ta').valid) {
+      if (taObj?.question && Array.isArray(taObj.options) && taObj.options.length >= 2 && checkScriptPurity(taObj.question, 'ta').ok) {
         tr.ta = taObj;
       }
-      if (hiObj?.question && Array.isArray(hiObj.options) && hiObj.options.length >= 2 && checkScriptPurity(hiObj.question, 'hi').valid) {
+      if (hiObj?.question && Array.isArray(hiObj.options) && hiObj.options.length >= 2 && checkScriptPurity(hiObj.question, 'hi').ok) {
         tr.hi = hiObj;
       }
       if (Object.keys(tr).length > 0) item.translations = tr;

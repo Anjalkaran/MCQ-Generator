@@ -231,7 +231,19 @@ async function main() {
       genOutTok += genRes.outTok;
       genSpendUsd += genRes.costUsd;
 
-      const rawCandidates = (genRes.parsed.questions || []) as Array<Record<string, unknown>>;
+      const rawCandidates = (genRes.parsed.questions || []) as Array<{
+        id?: string;
+        examCategories?: string[];
+        topic?: string;
+        difficulty?: string;
+        question?: string;
+        options?: string[];
+        correctAnswer?: string;
+        explanation?: string;
+        officialSourceId?: string;
+        officialCitation?: string;
+        effectiveDate?: string;
+      }>;
       const candidates = rawCandidates.map((c, idx) => ({ ...c, id: `B${gt.batch}-Q${idx + 1}` }));
       // Independent verification pass on generated candidates
       const verPrompt = [

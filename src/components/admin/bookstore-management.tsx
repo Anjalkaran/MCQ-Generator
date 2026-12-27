@@ -237,7 +237,7 @@ export function BookstoreManagement() {
     } catch (e: any) {
       toast({ title: 'Save failed', description: e?.message, variant: 'destructive' });
     } finally {
-      setSavingBookId(false);
+      setSavingBook(false);
     }
   };
 

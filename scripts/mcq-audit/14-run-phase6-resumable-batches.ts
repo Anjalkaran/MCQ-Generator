@@ -201,7 +201,7 @@ async function callGeminiBounded(apiKey: string, prompt: string): Promise<{
 function getRelevantSources(area: string): string {
   const kw = area.toLowerCase();
   const matched = OFFICIAL_ACADEMIC_SOURCES.filter((s) => {
-    const text = `${s.title} ${s.subjectArea} ${s.amendedProvisionSummary}`.toLowerCase();
+    const text = `${s.title} ${(s.applicableExams || []).join(' ')} ${s.amendedProvisionSummary}`.toLowerCase();
     if (kw.includes('ccs') || kw.includes('gds')) return text.includes('gds') || text.includes('conduct') || text.includes('service') || text.includes('leave');
     if (kw.includes('admin procedures')) return text.includes('rti') || text.includes('consumer') || text.includes('tribunal') || text.includes('pmla') || text.includes('act');
     if (kw.includes('it 2.0') || kw.includes('darpan')) return text.includes('ippb') || text.includes('apt') || text.includes('darpan') || text.includes('post office');

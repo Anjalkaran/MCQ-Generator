@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseDb } from '@/lib/firebase-admin';
 import {
   INTEREST_BOOK_TYPES,
+  normalizeIndianMobile,
   VALID_BOOK_CHOICES,
   type BookInterestChoice,
   type BookInterestKey,
@@ -29,13 +30,6 @@ function checkRateLimit(ip: string): boolean {
   prev.push(now);
   ipBuckets.set(ip, prev);
   return true;
-}
-
-export function normalizeIndianMobile(raw: string): string {
-  let digits = String(raw || '').replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-  return digits;
 }
 
 export async function GET() {
@@ -102,8 +96,8 @@ export async function POST(req: NextRequest) {
       : DEFAULT_CAMPAIGNS;
 
     const validExams = new Set<InterestExamCode>(['MTS', 'POSTMAN', 'PA']);
-    const selectedExams = Array.from(
-      new Set(
+    const selectedExams: InterestExamCode[] = Array.from(
+      new Set<InterestExamCode>(
         rawExams
           .map((e: any) => String(e).toUpperCase().trim() as InterestExamCode)
           .filter((e: InterestExamCode) => validExams.has(e) && campaigns[e] !== false)
@@ -156,11 +150,14 @@ export async function POST(req: NextRequest) {
           ...validatedResponses,
           ...prevResponses,
         };
-        const prevExams: InterestExamCode[] = Array.isArray(existing.selectedExams)
+        const prevExamsRaw = Array.isArray(existing.selectedExams)
           ? existing.selectedExams
           : Array.isArray(existing.selectedBooks)
           ? existing.selectedBooks
           : [];
+        const prevExams: InterestExamCode[] = prevExamsRaw.filter(
+          (v): v is InterestExamCode => v === 'MTS' || v === 'POSTMAN' || v === 'PA'
+        );
         const mergedExams = Array.from(new Set<InterestExamCode>([...prevExams, ...selectedExams]));
 
         tx.update(docRef, {

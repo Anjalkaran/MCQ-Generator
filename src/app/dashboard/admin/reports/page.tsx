@@ -127,7 +127,7 @@ export default function AdminReportsPage() {
           </div>
           <CardTitle className="text-2xl font-bold mb-2">Zero technical debt!</CardTitle>
           <CardDescription className="text-base max-w-md mx-auto">
-            You've cleared all reported question issues. Great job maintaining the question bank!
+            You&apos;ve cleared all reported question issues. Great job maintaining the question bank!
           </CardDescription>
         </Card>
       ) : (
@@ -205,7 +205,7 @@ export default function AdminReportsPage() {
                                         <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">User Complaint</h3>
                                     </div>
                                     <p className="text-lg font-semibold text-slate-900 leading-tight">
-                                        "{report.comment}"
+                                        &quot;{report.comment}&quot;
                                     </p>
                                     
                                     {(!report.topicId || !report.question.questionId) && (
@@ -219,7 +219,7 @@ export default function AdminReportsPage() {
                                             </div>
                                             {!report.question.questionId && report.topicId && (
                                                 <p className="font-normal opacity-75 ml-6">
-                                                    We'll try to find this question by its text content instead of its ID.
+                                                    We&apos;ll try to find this question by its text content instead of its ID.
                                                 </p>
                                             )}
                                         </div>

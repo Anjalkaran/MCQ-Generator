@@ -145,7 +145,7 @@ export function SyllabusManagement() {
       if (!newParts[partIdx] || !newParts[partIdx].sections || !newParts[partIdx].sections[sectionIdx]) return prev;
       const section = newParts[partIdx].sections[sectionIdx];
       if (!section.topics) section.topics = [];
-      section.topics.push({ name: "New Sub-topic", questions: 1 });
+      section.topics.push({ id: `topic-${Date.now()}`, name: "New Sub-topic", questions: 1 });
       return { ...prev, parts: newParts };
     });
   };

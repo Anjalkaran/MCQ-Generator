@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import { GovernmentDisclaimer } from "@/components/government-disclaimer";
 
 export default function PrivacyPolicyPage() {
@@ -13,7 +14,7 @@ export default function PrivacyPolicyPage() {
       <section className="mb-12">
         <h2 className="text-2xl font-bold mb-6 text-gray-800 border-l-4 border-red-600 pl-4">1. Overview</h2>
         <p className="mb-4">
-          Welcome to Anjalkaran ("we," "our," or "us"). We are committed to protecting your personal information and your right to privacy. 
+          Welcome to Anjalkaran (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;). We are committed to protecting your personal information and your right to privacy. 
           This policy applies to all information collected through our website (anjalkaran.in) and our Android application available on the Google Play Store.
         </p>
       </section>
@@ -44,7 +45,7 @@ export default function PrivacyPolicyPage() {
           <li>To ensure the security and integrity of our leaderboard system.</li>
         </ul>
         <p className="text-sm bg-red-50 p-4 rounded-lg border border-red-100 text-red-800">
-          <strong>Backend Infrastructure:</strong> All data is securely stored and processed using <strong>Google Firebase</strong> (Firebase Authentication, Firestore, and Storage). Your data is protected by Google's industry-leading security infrastructure.
+          <strong>Backend Infrastructure:</strong> All data is securely stored and processed using <strong>Google Firebase</strong> (Firebase Authentication, Firestore, and Storage). Your data is protected by Google&apos;s industry-leading security infrastructure.
         </p>
       </section>
 
@@ -71,7 +72,7 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section className="mb-12 p-6 border-2 border-dashed border-gray-200 rounded-xl">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800 border-l-4 border-red-600 pl-4">6. Children's Privacy</h2>
+        <h2 className="text-2xl font-bold mb-6 text-gray-800 border-l-4 border-red-600 pl-4">6. Children&apos;s Privacy</h2>
         <p className="mb-4">
           Our services are intended for individuals appearing for government recruitment exams. 
           We do not knowingly collect personal information from individuals under the age of 13.
@@ -83,8 +84,8 @@ export default function PrivacyPolicyPage() {
       <footer className="mt-20 pt-10 border-t border-gray-100 text-center">
         <p className="text-gray-400 text-sm">&copy; 2026 Anjalkaran Learning Platform. All rights reserved.</p>
         <div className="mt-4 flex justify-center gap-6 text-xs text-gray-400">
-          <a href="/" className="hover:text-red-700">Home</a>
-          <a href="/dashboard" className="hover:text-red-700">Dashboard</a>
+          <Link href="/" className="hover:text-red-700">Home</Link>
+          <Link href="/dashboard" className="hover:text-red-700">Dashboard</Link>
           <a href="mailto:anjalkaranss@gmail.com" className="hover:text-red-700">Contact Support</a>
         </div>
       </footer>

@@ -528,7 +528,7 @@ export function TopicMCQManagement({ initialTopics, initialTopicMCQs, onUpdate }
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader>
                                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>This will permanently delete the MCQ document "{tm.fileName}". This action cannot be undone.</AlertDialogDescription>
+                                                        <AlertDialogDescription>This will permanently delete the MCQ document &quot;{tm.fileName}&quot;. This action cannot be undone.</AlertDialogDescription>
                                                     </AlertDialogHeader>
                                                     <AlertDialogFooter>
                                                         <AlertDialogCancel>Cancel</AlertDialogCancel>

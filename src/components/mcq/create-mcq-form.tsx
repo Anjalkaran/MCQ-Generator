@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getUserData, getMCQHistoryForTopic } from '@/lib/firestore';
+import { getUserData } from '@/lib/firestore';
 import type { Category, Topic, UserData } from '@/lib/types';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { onAuthStateChanged, type User } from 'firebase/auth';
@@ -129,20 +129,19 @@ export function CreateQuizForm({ initialCategories, initialTopics }: CreateQuizF
     const excludedCategories = ["Basic Arithmetics", "General Awareness"];
 
     try {
-      // Fetch previous questions to avoid repetition
-      const previousQuestions = await getMCQHistoryForTopic(user.uid, values.topicId);
-
       const generationInput = {
+          userId: user.uid,
+          topicId: values.topicId,
           topic: selectedTopic.title,
           category: selectedCategory.name,
           numberOfQuestions: values.numberOfQuestions,
+          language: userData?.preferredLanguage || 'English',
           material: (selectedTopic.material && !excludedCategories.includes(selectedCategory.name)) ? selectedTopic.material : undefined,
-          previousQuestions: previousQuestions,
       };
 
-      const { mcqs } = await generateMCQs(generationInput);
+      const result = await generateMCQs(generationInput);
 
-      if (!mcqs || mcqs.length === 0) {
+      if (!result.quizId) {
         toast({
           title: 'Quiz Generation Failed',
           description: 'The AI could not generate a quiz for the selected topic. Please try again.',
@@ -152,21 +151,7 @@ export function CreateQuizForm({ initialCategories, initialTopics }: CreateQuizF
         return;
       }
 
-      const topicId = values.topicId;
-      const quizData = {
-        topic: {
-          id: topicId,
-          title: selectedTopic.title,
-          description: 'A custom generated quiz.',
-          icon: selectedTopic.icon,
-          categoryId: selectedTopic.categoryId,
-          material: selectedTopic.material,
-        },
-        mcqs: mcqs,
-      };
-
-      localStorage.setItem(`quiz-${topicId}`, JSON.stringify(quizData));
-      router.push(`/quiz/${topicId}`);
+      router.push(`/quiz/${values.topicId}?quizId=${result.quizId}`);
 
     } catch (error) {
       console.error('Error generating quiz:', error);

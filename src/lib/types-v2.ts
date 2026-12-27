@@ -24,6 +24,8 @@ export interface VideoChapterTimestamp {
   seconds: number;
 }
 
+export type VideoChapter = VideoChapterTimestamp;
+
 export interface LessonLanguageVariant {
   language: ContentLanguage;
   provider: VideoProviderType;

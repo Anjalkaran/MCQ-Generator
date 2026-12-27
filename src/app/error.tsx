@@ -36,7 +36,7 @@ export default function GlobalError({
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-slate-900">Something went wrong</h1>
           <p className="text-slate-500 text-sm leading-relaxed">
-            The application encountered an unexpected error. This has been logged and we'll look into it.
+            The application encountered an unexpected error. This has been logged and we&apos;ll look into it.
           </p>
         </div>
 

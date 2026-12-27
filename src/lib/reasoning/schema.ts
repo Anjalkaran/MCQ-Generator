@@ -99,7 +99,7 @@ export type SvgDiagramSpec =
     }
   | {
       kind: 'venn_option';
-      layout: 'nested_3' | 'disjoint_3' | 'two_in_one' | 'subset_with_overlap' | 'all_overlap';
+      layout: 'nested_3' | 'disjoint_3' | 'two_in_one' | 'subset_with_overlap' | 'all_overlap' | 'chain_overlap';
       labels?: [string, string, string];
     }
   | {

@@ -22,7 +22,7 @@ async function main() {
   const corrReg = JSON.parse(fs.readFileSync(path.join(DOCS_DIR, 'FINAL_MCQ_CORRECTION_REGISTER.json'), 'utf8'));
   const targetRs = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
   const entries = corrReg.entries.filter((e: any) => targetRs.includes(e.registerIndex));
-  const docIds = [...new Set(entries.map((e: any) => String(e.uid).split('::')[1]))];
+  const docIds = Array.from(new Set<string>(entries.map((e: { uid: string }) => String(e.uid).split('::')[1])));
 
   const docMap = new Map<string, any[]>();
   for (const id of docIds) {

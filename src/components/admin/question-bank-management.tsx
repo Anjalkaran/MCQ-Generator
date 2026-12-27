@@ -299,7 +299,7 @@ export function QuestionBankManagement({ initialBankedQuestions }: QuestionBankM
         <Card>
         <CardHeader>
             <CardTitle>Upload Question Papers</CardTitle>
-            <CardDescription>Upload JSON files containing previous years' questions. These will be used to generate new mock tests.</CardDescription>
+            <CardDescription>Upload JSON files containing previous years&apos; questions. These will be used to generate new mock tests.</CardDescription>
         </CardHeader>
         <CardContent>
             <Form {...form}>
@@ -524,7 +524,7 @@ export function QuestionBankManagement({ initialBankedQuestions }: QuestionBankM
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader>
                                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>This will permanently delete the question paper "{bq.fileName}". This action cannot be undone.</AlertDialogDescription>
+                                                        <AlertDialogDescription>This will permanently delete the question paper &quot;{bq.fileName}&quot;. This action cannot be undone.</AlertDialogDescription>
                                                     </AlertDialogHeader>
                                                     <AlertDialogFooter>
                                                         <AlertDialogCancel>Cancel</AlertDialogCancel>

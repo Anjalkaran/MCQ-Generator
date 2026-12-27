@@ -213,10 +213,20 @@ async function main() {
   const excResolvedPyq = excResults.filter((e) => e.resolution === 'RESOLVED_HISTORICAL_PYQ');
   const excUnresolved = excResults.filter((e) => e.resolution === 'GENUINELY_UNRESOLVED');
 
-  const revalCorr = origCorr17.map((c) => {
+  const revalCorr = origCorr17.map((c: Record<string, unknown>) => {
     const rv = p5a.corrections17?.[String(c.uid)] || {};
     return {
       ...c,
+      uid: String(c.uid || ''),
+      collection: c.collection as string | undefined,
+      topic: c.topic as string | undefined,
+      isPyq: c.isPyq as boolean | undefined,
+      originalQuestion: c.originalQuestion as string | undefined,
+      originalAnswer: c.originalAnswer as string | undefined,
+      suggestedCorrectAnswer: c.suggestedCorrectAnswer as string | undefined,
+      issue: c.issue as string | undefined,
+      officialCitation: c.officialCitation as string | undefined,
+      effectiveDate: c.effectiveDate as string | null | undefined,
       revalidationVerdict: rv.verdict || 'HUMAN_REVIEW_REQUIRED',
       revalidatedAnswer: rv.finalCorrectAnswer || c.suggestedCorrectAnswer,
       revalidatedCitation: rv.officialCitation || c.officialCitation,
@@ -352,11 +362,21 @@ async function main() {
     genSpendUsd += gRes.costUsd;
 
     const rawParsedG = gRes.parsed;
-    const rawArrG: Array<Record<string, unknown>> = Array.isArray(rawParsedG)
+    const rawArrG: Array<{
+      topic?: string;
+      difficulty?: string;
+      question?: string;
+      options?: string[];
+      correctAnswer?: string;
+      explanation?: string;
+      officialSourceId?: string | null;
+      officialCitation?: string;
+      effectiveDate?: string | null;
+    }> = Array.isArray(rawParsedG)
       ? rawParsedG
       : Array.isArray(rawParsedG?.questions)
       ? rawParsedG.questions
-      : Object.values(rawParsedG || {}).find((v) => Array.isArray(v)) as Array<Record<string, unknown>> || [];
+      : Object.values(rawParsedG || {}).find((v) => Array.isArray(v)) || [];
 
     const cands = rawArrG.map((c, idx) => ({
       ...c,

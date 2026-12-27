@@ -107,7 +107,7 @@ export function NewContentPopup({ newContent, onClose, topics }: { newContent: {
       <DialogContent className="max-w-md sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New Content Added!</DialogTitle>
-          <DialogDescription>Check out the latest materials we've uploaded for you.</DialogDescription>
+          <DialogDescription>Check out the latest materials we&apos;ve uploaded for you.</DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-4">
           <div className="space-y-6">

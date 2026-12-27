@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { 
   Bookmark as BookmarkIcon, 
   Trash2, 
@@ -138,7 +139,7 @@ export default function BookmarksPage() {
             Start solving MCQs and click the star icon to save questions you want to review later.
           </CardDescription>
           <Button asChild className="mt-6">
-            <a href="/dashboard/topic-wise-mcq">Start Learning</a>
+            <Link href="/dashboard/topic-wise-mcq">Start Learning</Link>
           </Button>
         </Card>
       ) : (
@@ -209,7 +210,7 @@ export default function BookmarksPage() {
                       <MessageSquare className="h-4 w-4 text-primary mt-1 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1">Your Note</p>
-                        <p className="text-sm text-foreground italic">"{bookmark.comment}"</p>
+                        <p className="text-sm text-foreground italic">&ldquo;{bookmark.comment}&rdquo;</p>
                       </div>
                     </div>
                   </div>

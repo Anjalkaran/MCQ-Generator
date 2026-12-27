@@ -352,6 +352,30 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
     });
   };
 
+  const activeSectionTopics: FlattenedSyllabusTopic[] = useMemo(() => {
+    if (!selectedSubject) return [];
+    return allFlattenedTopics.filter(
+      (t) => t.partIdx === selectedSubject.partIdx && t.sectionIdx === selectedSubject.sectionIdx
+    );
+  }, [allFlattenedTopics, selectedSubject]);
+
+  const filteredSectionTopics = useMemo(() => {
+    if (!subjectQuery.trim()) return activeSectionTopics;
+    return activeSectionTopics.filter((t) => matchesSyllabusQuery(t, subjectQuery));
+  }, [activeSectionTopics, subjectQuery]);
+
+  const alternativeTopicsForSheet: AlternativeTopicSuggestion[] = useMemo(() => {
+    if (!activeTopic) return [];
+    return allFlattenedTopics
+      .filter((t) => t.sectionName === activeTopic.subjectName && t.id !== activeTopic.id)
+      .map((t) => ({
+        id: t.id,
+        name: t.name,
+        hasResources: getTopicResources(t.id, t.name, t.subTopics).hasAny,
+      }))
+      .filter((t) => t.hasResources);
+  }, [activeTopic, allFlattenedTopics, getTopicResources]);
+
   if (isDashboardLoading) {
     return (
       <div className="space-y-3 py-4">
@@ -383,30 +407,6 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
   const activePart = selectedSubject ? blueprint.parts[selectedSubject.partIdx] : null;
   const activeSection =
     activePart && selectedSubject ? activePart.sections[selectedSubject.sectionIdx] : null;
-
-  const activeSectionTopics: FlattenedSyllabusTopic[] = useMemo(() => {
-    if (!selectedSubject) return [];
-    return allFlattenedTopics.filter(
-      (t) => t.partIdx === selectedSubject.partIdx && t.sectionIdx === selectedSubject.sectionIdx
-    );
-  }, [allFlattenedTopics, selectedSubject]);
-
-  const filteredSectionTopics = useMemo(() => {
-    if (!subjectQuery.trim()) return activeSectionTopics;
-    return activeSectionTopics.filter((t) => matchesSyllabusQuery(t, subjectQuery));
-  }, [activeSectionTopics, subjectQuery]);
-
-  const alternativeTopicsForSheet: AlternativeTopicSuggestion[] = useMemo(() => {
-    if (!activeTopic) return [];
-    return allFlattenedTopics
-      .filter((t) => t.sectionName === activeTopic.subjectName && t.id !== activeTopic.id)
-      .map((t) => ({
-        id: t.id,
-        name: t.name,
-        hasResources: getTopicResources(t.id, t.name, t.subTopics).hasAny,
-      }))
-      .filter((t) => t.hasResources);
-  }, [activeTopic, allFlattenedTopics, getTopicResources]);
 
   const getStatusBadge = (topicId: string, res: TopicResourceCounts) => {
     return resolveTopicStatusBadge({
@@ -661,7 +661,7 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
 
               {globalSearchResults.length === 0 ? (
                 <div className="p-6 rounded-xl bg-white border border-slate-200 text-center space-y-2">
-                  <p className="text-base font-semibold text-[#0F172A]">No topics found for "{globalQuery}"</p>
+                  <p className="text-base font-semibold text-[#0F172A]">No topics found for &ldquo;{globalQuery}&rdquo;</p>
                   <p className="text-sm text-slate-600">
                     Try searching for BODMAS, Percentage, Postage, PLI, RPLI, POSB, SB, or RD.
                   </p>
@@ -765,10 +765,10 @@ export function SyllabusExplorer({ examCategory }: SyllabusExplorerProps) {
               <div className="space-y-5">
                 {(blueprint.parts || [])
                   .map((part: any, partIdx: number) => ({ part, partIdx }))
-                  .filter(({ partIdx }) =>
+                  .filter(({ partIdx }: { part: any; partIdx: number }) =>
                     partFilter === 'all' ? true : partFilter === 'partA' ? partIdx === 0 : partIdx >= 1
                   )
-                  .map(({ part, partIdx }) => (
+                  .map(({ part, partIdx }: { part: any; partIdx: number }) => (
                   <section key={partIdx} className="space-y-2.5">
                     <div className="flex items-baseline justify-between gap-2 px-0.5">
                       <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600">

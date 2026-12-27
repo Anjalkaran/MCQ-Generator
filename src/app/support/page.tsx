@@ -23,7 +23,7 @@ export default function SupportPage() {
               <CardHeader>
                 <CardTitle>Contact Information</CardTitle>
                 <CardDescription>
-                  We're here to help! Reach out to us through any of the channels below.
+                  We&apos;re here to help! Reach out to us through any of the channels below.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

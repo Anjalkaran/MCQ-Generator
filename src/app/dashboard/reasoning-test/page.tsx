@@ -127,7 +127,8 @@ const UI_TEXT: Record<
 };
 
 export default function ReasoningTestPage() {
-  const { selectedCategory } = useDashboard();
+  const { userData } = useDashboard();
+  const selectedCategory = userData?.examCategory;
   const [questions, setQuestions] = useState<ReasoningQuestionV2[]>([]);
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState<LangCode>("en");
