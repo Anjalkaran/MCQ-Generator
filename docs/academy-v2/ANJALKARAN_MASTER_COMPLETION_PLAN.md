@@ -20,8 +20,11 @@
 ### Stage D — Commercial Modules, India Post Logistics, Notifications & Readiness (COMPLETED 2026-12-27)
 - **Scope Completed (`stage-d/commercial-integration`):** Implemented India Post automated shipping & COD + manual fallback (`india-post.ts`, `/api/shipping/india-post`), transactional WhatsApp & email notifications (`transactional.ts`, `/api/admin/notifications`), configurable GST/invoice engine & refund/cancellation workflows (`tax-engine.ts`, `/api/admin/refunds`, draft `/refund-policy`), hardened `firestore.rules` for new collections, and verified strict build + Stage D commercial suite + `41/41` security emulator + `36/36` unit tests.
 
-### Stage E — Final Staging UAT, Infrastructure Provisioning & Controlled Production Cutover (NEXT — Awaiting Owner Approval)
-- **Scope:** Deploy `stage-d/commercial-integration` to `anjalkaran-staging` for full 20-workflow UAT, provision `anjalkaran-videos-prod` (upon billable approval), apply accountant GST & owner `/refund-policy` approvals, run `quizwiz-be479` backup + `migrate-prod-to-academy-v2.ts`, and execute controlled production cutover.
+### Stage E — Staging Deployment, Payment Verification & Cutover Readiness (COMPLETED 2026-12-27)
+- **Scope Completed (`stage-e/release-candidate`):** Deployed `web:v33` (`anjalkaran-staging-web-00033-gtf`) + `firestore.rules` to `anjalkaran-staging`; verified `61/61` security emulator checks, `32/32` responsive & SEO checks, live staging Test Batch Razorpay orders & webhooks, `36/36` unit tests, `9`-scenario migration rehearsal, and prepared all 14 Stage E reports. **Classification:** `CONDITIONALLY READY`.
+
+### Stage F — Controlled Production Cutover (NEXT — Awaiting Stage E Owner Approval Gate)
+- **Scope:** Execute `ANJALKARAN_STAGE_F_PRODUCTION_RELEASE_PLAN.md` upon owner approvals (`anjalkaran-videos-prod` R2, accountant GST, `/refund-policy`, interactive Razorpay sign-off, and external provider credentials if launching automated shipping/notifications).
 
 ### Stage E — Full Staging Final UAT & Controlled Production Release (2–3 days)
 - **Scope:** Interactive Razorpay Test Mode checkout UAT, end-to-end mobile/desktop regression, zero-downtime `academy-v2` -> `master` release with tagged rollback (`prod-pre-academy-v2-<date>`), and post-deploy verification.
