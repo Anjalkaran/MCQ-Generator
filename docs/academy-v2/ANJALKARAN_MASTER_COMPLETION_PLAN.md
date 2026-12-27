@@ -17,8 +17,11 @@
 ### Stage C — Production Infrastructure Prep, Consolidation, Migration Rehearsal & SEO (COMPLETED 2026-12-27)
 - **Scope Completed:** Prepared `hotfix/book-interest-mobile` (`a84de857`), consolidated Academy 2.0 on `stage-c/academy-integration` (`f00d74f7`), audited all `28` `quizwiz-be479` collections read-only, built & rehearsed `scripts/migrate-prod-to-academy-v2.ts` (`9` scenarios + idempotency + prod guard PASS), implemented `sitemap.ts` / `robots.ts` / canonical / JSON-LD, and recorded `ANJALKARAN_OWNER_COMMERCIAL_SCOPE_APPROVAL_20261227.md` (`13/13 OWNER_SCOPE_APPROVED`).
 
-### Stage D — Commercial Modules & Pre-Cutover Readiness (NEXT — Awaiting Stage C Gate Approval)
-- **Scope Approved (`OWNER_SCOPE_APPROVED`):** India Post automated shipping & COD + manual fallback, Razorpay Test Mode completion, transactional WhatsApp & email notifications (sandbox/mock), configurable GST/invoice engine (pending accountant approval), dedicated Refund & Cancellation policy page (pending owner copy approval), plus C1 mobile hotfix & `anjalkaran-videos-prod` R2 provisioning (upon respective approvals).
+### Stage D — Commercial Modules, India Post Logistics, Notifications & Readiness (COMPLETED 2026-12-27)
+- **Scope Completed (`stage-d/commercial-integration`):** Implemented India Post automated shipping & COD + manual fallback (`india-post.ts`, `/api/shipping/india-post`), transactional WhatsApp & email notifications (`transactional.ts`, `/api/admin/notifications`), configurable GST/invoice engine & refund/cancellation workflows (`tax-engine.ts`, `/api/admin/refunds`, draft `/refund-policy`), hardened `firestore.rules` for new collections, and verified strict build + Stage D commercial suite + `41/41` security emulator + `36/36` unit tests.
+
+### Stage E — Final Staging UAT, Infrastructure Provisioning & Controlled Production Cutover (NEXT — Awaiting Owner Approval)
+- **Scope:** Deploy `stage-d/commercial-integration` to `anjalkaran-staging` for full 20-workflow UAT, provision `anjalkaran-videos-prod` (upon billable approval), apply accountant GST & owner `/refund-policy` approvals, run `quizwiz-be479` backup + `migrate-prod-to-academy-v2.ts`, and execute controlled production cutover.
 
 ### Stage E — Full Staging Final UAT & Controlled Production Release (2–3 days)
 - **Scope:** Interactive Razorpay Test Mode checkout UAT, end-to-end mobile/desktop regression, zero-downtime `academy-v2` -> `master` release with tagged rollback (`prod-pre-academy-v2-<date>`), and post-deploy verification.

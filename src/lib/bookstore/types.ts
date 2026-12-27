@@ -153,6 +153,9 @@ export interface BookOrder {
   discountPaise: number;
   appliedCouponCode?: string | null;
   shippingPaise: number;
+  codFeePaise?: number;
+  taxPaise?: number;
+  paymentMethod?: 'RAZORPAY_PREPAID' | 'INDIA_POST_COD';
   manualShippingAdjustmentPaise: number;
   totalAmountPaise: number;
   totalPackedWeightGrams: number;

@@ -251,6 +251,22 @@ service cloud.firestore {
     match /bookInterestRequests/{mobile} {
       allow read, write: if isAdmin();
     }
+    match /shipmentBookings/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /notificationDispatches/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /invoiceCounters/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /refundRequests/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
 
     // Explicit default-deny for any unknown collection or path
     match /{document=**} {
