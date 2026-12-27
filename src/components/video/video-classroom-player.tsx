@@ -218,9 +218,10 @@ export function VideoClassroomPlayer({
       }
     };
     authorize();
+    const timer = timerRef.current;
     return () => {
       active = false;
-      if (timerRef.current) clearInterval(timerRef.current);
+      if (timer) clearInterval(timer);
     };
   }, [lesson.id, variant?.providerAssetId, variant?.provider, user?.uid, canAccess]);
 

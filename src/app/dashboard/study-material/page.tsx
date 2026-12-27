@@ -174,7 +174,7 @@ function StudyMaterialContent({ studyMaterials, topics, categories, isLoading, u
             }) 
         };
 
-    }, [studyMaterials, topics, categories, searchTerm, isLoading, selectedExam]);
+    }, [studyMaterials, topics, categories, searchTerm, isLoading, selectedExam, isAdmin]);
 
     if (isLoading) {
         return (

@@ -37,8 +37,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
+  alternates: {
+    canonical: '/',
+    languages: {
+      'en-IN': '/',
+      'ta-IN': '/',
+      'hi-IN': '/',
+    },
+  },
   manifest: '/manifest.json',
   icons: {
     icon: [
@@ -87,6 +96,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full" suppressHydrationWarning>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'EducationalOrganization',
+              name: 'Anjalkaran Academy',
+              url: 'https://anjalkaran.in',
+              description:
+                'Department of Posts departmental and promotional exam preparation platform (GDS to MTS, Postman, Mail Guard, PA/SA) in English, Tamil, and Hindi.',
+              inLanguage: ['en', 'ta', 'hi'],
+            }),
+          }}
+        />
+      </head>
       <body
         className={`${inter.variable} ${notoTamil.variable} ${notoDevanagari.variable} font-sans antialiased h-full bg-[#F8FAFC] text-[#0F172A] text-base leading-relaxed`}
         suppressHydrationWarning

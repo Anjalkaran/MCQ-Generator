@@ -145,7 +145,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
         toast({ title: "Submission Error", description: "There was an issue saving your results. Please try again or contact support.", variant: "destructive" });
         setIsSubmitting(false);
     }
-  }, [quizData, selectedAnswers, router, topicId, currentUser, toast]);
+  }, [quizData, selectedAnswers, router, topicId, currentUser, toast, SESSION_KEY]);
 
   useEffect(() => {
     setIsClient(true);
@@ -177,7 +177,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
     };
 
     fetchQuizData();
-  }, [topicId, router, toast]);
+  }, [topicId, router, toast, SESSION_KEY]);
   
   useEffect(() => {
     if (timeLeft === 0) {
@@ -203,7 +203,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
             clearInterval(timerRef.current);
         }
     };
-}, [timeLeft, handleFinish, toast]);
+}, [timeLeft, handleFinish, toast, SESSION_KEY, showResumeDialog]);
 
   const isFormalExam = Boolean(quizData?.isMockTest || quizData?.liveTestId || quizData?.weeklyTestId);
 
