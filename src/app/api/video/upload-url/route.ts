@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
-import { getR2Config, signR2PresignedUrl } from '@/lib/video/r2-client';
+import { getR2Config, signR2PresignedUrl, signedR2Request } from '@/lib/video/r2-client';
+import { evaluateAggregateStorageAndConcurrency } from '@/lib/video/upload-guards';
 
 export const runtime = 'nodejs';
 
@@ -81,6 +82,25 @@ export async function POST(req: NextRequest) {
           ? 'subtitles'
           : language.toLowerCase();
       const objectKey = `episodes/${episodeId}/${folder}/${Date.now()}-${fileName}`;
+
+      // Aggregate R2 storage & concurrent upload safeguard
+      const listRes = await signedR2Request({ config: r2Config, method: 'GET', query: { 'list-type': '2' } });
+      let currentBucketBytes = 0;
+      if (listRes.ok) {
+        const listXml = await listRes.text();
+        const sizes = Array.from(listXml.matchAll(/<Size>(\d+)<\/Size>/g)).map((m) => Number(m[1]));
+        currentBucketBytes = sizes.reduce((a, b) => a + b, 0);
+      }
+      const guard = evaluateAggregateStorageAndConcurrency({
+        adminUid: decoded.uid,
+        objectKey,
+        currentBucketBytes,
+        fileSizeBytes,
+      });
+      if (!guard.ok) {
+        return NextResponse.json({ code: guard.code, error: guard.error }, { status: guard.status });
+      }
+
       const signed = signR2PresignedUrl({
         config: r2Config,
         method: 'PUT',
