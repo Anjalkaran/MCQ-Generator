@@ -20,6 +20,6 @@
 ## 2. Bottleneck Analysis & Zero-Cost Optimizations
 
 1. **Root Cause of `5,875 ms` Spike:** Cloud Run scale-to-zero cold start when no warm instance is serving traffic (`minInstances` not set, keeping idle cost `$0`).
-2. **Application-Level Zero-Cost Improvements (`src/app/page.tsx` & `src/app/layout.tsx`):**
-   - `src/app/page.tsx` is a `"use client"` component (purely static UI copy + links), and `src/app/layout.tsx` loads 3 Google Font families (`Inter`, `Noto_Sans_Tamil`, `Noto_Sans_Devanagari`).
-   - Adding `Cache-Control: public, s-maxage=300, stale-while-revalidate=3600` on static public marketing pages and keeping `/` pre-rendered at build time lets Firebase App Hosting CDN serve cached HTML even during Cloud Run cold starts without increasing recurring Cloud Run costs.
+2. **Application-Level Zero-Cost Improvements Implemented (`next.config.js` on `stage-h5/content-readiness`):**
+   - Added `Cache-Control: public, s-maxage=300, stale-while-revalidate=3600` in `next.config.js` (`headers()`) **exclusively** for static public marketing routes (`/`, `/book-request`, `/refund-policy`, `/privacy`, `/support`), preserving `X-Robots-Tag: noindex, nofollow, noarchive` in staging and **never** caching `/dashboard/*` or `/api/*`.
+   - Allows Firebase App Hosting CDN to serve cached public HTML during Cloud Run cold starts without enabling paid `minInstances`.

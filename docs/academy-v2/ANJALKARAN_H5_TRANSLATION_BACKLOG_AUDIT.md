@@ -26,6 +26,13 @@
 | `minorCorrectionsRequired` | `215` |
 | `completeRetranslationRequired` | `25` |
 
+### Priority Exam vs Exclusive-IP Split (Stage H5.2 Reconciliation)
+
+Cross-referencing `MISSING_TRANSLATION_QUEUE.json` (`6,733` unique queue entries / `10,295` remaining language-level tasks) against `TRANSLATION_MIGRATION_MAPPING.json`:
+- **Priority (`MTS`, `POSTMAN`, `PA`, or shared):** `5,177` entries (prioritized).
+- **Exclusively IP-only mapped:** `0` entries (`DEFERRED_BY_OWNER`).
+- **Unmapped legacy `collections` metadata:** `1,556` entries (to be filtered by priority exam tags before any paid run).
+
 ---
 
 ## 2. Controlled Pipeline Safeguards

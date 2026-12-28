@@ -4,6 +4,7 @@
 **Branch:** `stage-h5/content-readiness`
 **Source Verified:** Live `anjalkaran-staging` `/api/syllabus/availability` vs `IP_BLUEPRINT` (`src/lib/exam-blueprints-ip.ts`)
 **Coverage:** **`60 / 71` topics accessible (`11` gaps identified)**
+**Stage H5.2 Status:** **`DEFERRED_BY_OWNER`** *(Do not generate the proposed 400 IP MCQs; preserve all existing IP questions, syllabus mappings, and `60/71` coverage untouched; deferred IP gaps do not block Stage H5.2.)*
 
 ---
 

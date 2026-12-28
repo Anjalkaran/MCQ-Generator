@@ -73,15 +73,26 @@ const nextConfig = {
     return config;
   },
   async headers() {
+    const publicCacheHeaders = [
+      {
+        key: 'Cache-Control',
+        value: 'public, s-maxage=300, stale-while-revalidate=3600',
+      },
+    ];
+    const staticPublicRoutes = ['/', '/book-request', '/refund-policy', '/privacy', '/support'].map(
+      (source) => ({ source, headers: publicCacheHeaders })
+    );
+
     if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
       return [
         {
           source: '/:path*',
           headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
         },
+        ...staticPublicRoutes,
       ];
     }
-    return [];
+    return staticPublicRoutes;
   },
   async rewrites() {
     return [
