@@ -20,6 +20,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_CUTOVER_FLAGS,
   isUserAllowedInAcademyV2Pilot,
+  isPilotLessonAllowedForUser,
   type CutoverFlags,
 } from '../src/lib/cutover/pilot-gate';
 import { hasExamVideoAccess } from '../src/lib/subscriptions/entitlements';
@@ -153,6 +154,18 @@ function testPilotSecurityMatrix() {
       pilotAllowlistEmails: [],
     };
     assert.equal(isUserAllowedInAcademyV2Pilot(PILOT_EMAIL, revokedFlags), false);
+  });
+
+  // 11. H3.3: Even when academyV2PublicEnabled=true, internal pilot videos stay blocked for ordinary students
+  check('11_h3_internal_pilot_videos_blocked_for_ordinary_students_when_public', () => {
+    const publicMcqFlags: CutoverFlags = {
+      academyV2PublicEnabled: true,
+      pilotAllowlistEmails: [PILOT_EMAIL],
+      r2ProdBucketReady: true,
+    };
+    assert.equal(isPilotLessonAllowedForUser(NON_PILOT_EMAIL, false, publicMcqFlags), true);
+    assert.equal(isPilotLessonAllowedForUser(NON_PILOT_EMAIL, true, publicMcqFlags), false);
+    assert.equal(isPilotLessonAllowedForUser(PILOT_EMAIL, true, publicMcqFlags), true);
   });
 
   console.log(`\nALL ${passed}/11 PILOT ACCESS SECURITY CHECKS PASSED.`);

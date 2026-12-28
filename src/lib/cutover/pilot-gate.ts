@@ -23,3 +23,20 @@ export function isUserAllowedInAcademyV2Pilot(
   if (ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(normalized)) return true;
   return flags.pilotAllowlistEmails.map((e) => e.trim().toLowerCase()).includes(normalized);
 }
+
+/**
+ * H3.3: Internal pilot lessons (A-EP001, B-MATH-EP002) remain restricted to pilot allowlist / admins
+ * even when academyV2PublicEnabled is turned on for public syllabus MCQs.
+ */
+export function isPilotLessonAllowedForUser(
+  email: string | null | undefined,
+  isInternalPilot: boolean,
+  flags: CutoverFlags = DEFAULT_CUTOVER_FLAGS
+): boolean {
+  if (!isUserAllowedInAcademyV2Pilot(email, flags)) return false;
+  if (!isInternalPilot) return true;
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) return false;
+  if (ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(normalized)) return true;
+  return flags.pilotAllowlistEmails.map((e) => e.trim().toLowerCase()).includes(normalized);
+}

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ADMIN_EMAILS } from '@/lib/constants';
 import { verifyPilotAccessFromRequest } from '@/lib/cutover/pilot-gate-server';
 
 export const runtime = 'nodejs';
@@ -16,8 +17,14 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const emailLower = String(auth.email || '').trim().toLowerCase();
+  const isPilotAllowlisted =
+    ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(emailLower) ||
+    auth.flags.pilotAllowlistEmails.map((e) => e.trim().toLowerCase()).includes(emailLower);
+
   return NextResponse.json({
     allowed: true,
+    isPilotAllowlisted,
     academyV2PublicEnabled: auth.flags.academyV2PublicEnabled,
     r2ProdBucketReady: auth.flags.r2ProdBucketReady,
   });

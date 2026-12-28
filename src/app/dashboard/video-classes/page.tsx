@@ -117,6 +117,7 @@ function VideoClassesContent() {
   const [publishedLessons, setPublishedLessons] = useState<AcademyLesson[]>([]);
   const [loadedFromFirestore, setLoadedFromFirestore] = useState(false);
   const [pilotStatus, setPilotStatus] = useState<'loading' | 'allowed' | 'denied'>('loading');
+  const [isPilotAllowlisted, setIsPilotAllowlisted] = useState<boolean>(false);
 
   useEffect(() => {
     if (isLoading) return;
@@ -134,6 +135,7 @@ function VideoClassesContent() {
         if (!active) return;
         const data = await res.json().catch(() => ({}));
         setPilotStatus(res.ok && data?.allowed === true ? 'allowed' : 'denied');
+        setIsPilotAllowlisted(Boolean(data?.isPilotAllowlisted));
       } catch {
         if (active) setPilotStatus('denied');
       }
@@ -167,9 +169,11 @@ function VideoClassesContent() {
     };
   }, [user?.uid, pilotStatus]);
 
-  const effectivePublishedLessons = loadedFromFirestore
-    ? publishedLessons
-    : (contextLessons || []).filter((l) => l.status === 'PUBLISHED');
+  const effectivePublishedLessons = (
+    loadedFromFirestore
+      ? publishedLessons
+      : (contextLessons || []).filter((l) => l.status === 'PUBLISHED')
+  ).filter((l: any) => isPilotAllowlisted || (!l.isInternalPilot && !l.pilotOnly));
 
   const isPro = checkIsPro(userData, userData?.examCategory);
 

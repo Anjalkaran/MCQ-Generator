@@ -153,6 +153,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // H3.3: Internal pilot lessons (A-EP001, B-MATH-EP002) remain restricted to pilot allowlist / admins
+    // even after academyV2PublicEnabled becomes true for syllabus MCQs.
+    if (lessonData && (lessonData.isInternalPilot === true || lessonData.pilotOnly === true)) {
+      const emailLower = String(pilotAuth.email || '').trim().toLowerCase();
+      const isPilotUser =
+        ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(emailLower) ||
+        pilotAuth.flags.pilotAllowlistEmails.map((e) => e.trim().toLowerCase()).includes(emailLower);
+      if (!isPilotUser) {
+        return NextResponse.json(
+          {
+            authorized: false,
+            code: 'PILOT_CONTENT_RESTRICTED',
+            error: 'This classroom pilot lesson is restricted to approved internal pilot accounts.',
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     // Prevent arbitrary R2 object-key signing: assetId MUST match a registered variant on the lesson
     if (provider === 'cloudflare_r2' && lessonData) {
       const registeredKeys = extractRegisteredAssetIds(lessonData);
