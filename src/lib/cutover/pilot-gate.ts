@@ -8,7 +8,7 @@ export interface CutoverFlags {
 }
 
 export const DEFAULT_CUTOVER_FLAGS: CutoverFlags = {
-  academyV2PublicEnabled: false,
+  academyV2PublicEnabled: true,
   pilotAllowlistEmails: ['shanmugasundaram.tsm@gmail.com'],
   r2ProdBucketReady: true,
 };

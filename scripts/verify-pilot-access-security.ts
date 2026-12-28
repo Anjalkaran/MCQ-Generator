@@ -42,12 +42,13 @@ function testPilotSecurityMatrix() {
     console.log(`PASS | ${name}`);
   };
 
-  // Default flags safety check
+  // Default flags safety check (Stage H4 MCQ-first public launch: public=true, pilot videos restricted)
   check('00_default_flags_fail_closed', () => {
-    assert.equal(DEFAULT_CUTOVER_FLAGS.academyV2PublicEnabled, false);
+    assert.equal(DEFAULT_CUTOVER_FLAGS.academyV2PublicEnabled, true);
     assert.deepEqual(DEFAULT_CUTOVER_FLAGS.pilotAllowlistEmails, ['shanmugasundaram.tsm@gmail.com']);
     assert.equal(isUserAllowedInAcademyV2Pilot('shanmugasundaram.tsm@gmail.com', DEFAULT_CUTOVER_FLAGS), true);
-    assert.equal(isUserAllowedInAcademyV2Pilot(NON_PILOT_EMAIL, DEFAULT_CUTOVER_FLAGS), false);
+    assert.equal(isPilotLessonAllowedForUser(NON_PILOT_EMAIL, false, DEFAULT_CUTOVER_FLAGS), true);
+    assert.equal(isPilotLessonAllowedForUser(NON_PILOT_EMAIL, true, DEFAULT_CUTOVER_FLAGS), false);
   });
 
   // 1. Unauthenticated visitor -> Denied
