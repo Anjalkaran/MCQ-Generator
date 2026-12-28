@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
 import { getR2Config, signR2PresignedUrl, signedR2Request } from '@/lib/video/r2-client';
-import { evaluateAggregateStorageAndConcurrency } from '@/lib/video/upload-guards';
+import { reserveUploadSlotDistributed } from '@/lib/video/upload-guards';
 
 export const runtime = 'nodejs';
 
@@ -91,7 +91,9 @@ export async function POST(req: NextRequest) {
         const sizes = Array.from(listXml.matchAll(/<Size>(\d+)<\/Size>/g)).map((m) => Number(m[1]));
         currentBucketBytes = sizes.reduce((a, b) => a + b, 0);
       }
-      const guard = evaluateAggregateStorageAndConcurrency({
+      const guard = await reserveUploadSlotDistributed({
+        db,
+        bucketName: r2Config.bucketName,
         adminUid: decoded.uid,
         objectKey,
         currentBucketBytes,
