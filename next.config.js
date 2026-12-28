@@ -38,12 +38,6 @@ const withPWA = require("@ducanh2912/next-pwa").default({
 });
 
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   images: {
     remotePatterns: [
       {
@@ -77,6 +71,17 @@ const nextConfig = {
       type: 'javascript/auto'
     });
     return config;
+  },
+  async headers() {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
+      return [
+        {
+          source: '/:path*',
+          headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+        },
+      ];
+    }
+    return [];
   },
   async rewrites() {
     return [

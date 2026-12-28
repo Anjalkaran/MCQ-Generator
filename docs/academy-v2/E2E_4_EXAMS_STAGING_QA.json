@@ -1,0 +1,41 @@
+{
+  "verifiedAt": "2026-12-23T02:21:42.289Z",
+  "environment": "https://anjalkaran-staging.web.app",
+  "revision": "anjalkaran-staging-web-00016-2b6 (web:v16)",
+  "pageErrors": [],
+  "results": [
+    {
+      "exam": "MTS",
+      "label": "PO Guide Part I",
+      "status": "PASS",
+      "url": "https://anjalkaran-staging.web.app/quiz/5ZJheen8MabXlciNram6",
+      "overflowPx": 0
+    },
+    {
+      "exam": "POSTMAN",
+      "label": "Paper-II Vol VII",
+      "status": "PASS",
+      "url": "https://anjalkaran-staging.web.app/quiz/G28UkKpAmjdwGpk15zhU",
+      "overflowPx": 0
+    },
+    {
+      "exam": "PA",
+      "label": "Reasoning V2 (1,000 Qs)",
+      "status": "PASS",
+      "url": "https://anjalkaran-staging.web.app/dashboard/reasoning-test",
+      "overflowPx": 0
+    },
+    {
+      "exam": "IP",
+      "label": "The Post Office Act, 2023",
+      "status": "PASS",
+      "url": "https://anjalkaran-staging.web.app/quiz/ffNGPhzYqEQ647dAIEgO",
+      "overflowPx": 0
+    },
+    {
+      "exam": "IP",
+      "label": "Descriptive Exercise + Model Answer",
+      "status": "PASS"
+    }
+  ]
+}

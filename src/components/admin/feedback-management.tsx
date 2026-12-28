@@ -306,7 +306,7 @@ export function FeedbackManagement({ initialFeedback }: FeedbackManagementProps)
                         <div className="p-4 bg-muted/40 rounded-xl border border-dashed relative">
                              <span className="absolute -top-3 left-3 bg-background px-2 text-[10px] font-black uppercase text-slate-400">Student Comment</span>
                             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
-                                "{currentFeedback?.comment || 'No comment provided.'}"
+                                &quot;{currentFeedback?.comment || 'No comment provided.'}&quot;
                             </p>
                             <div className="flex items-center gap-1 mt-3">
                                 {[1, 2, 3, 4, 5].map((s) => (
@@ -355,7 +355,7 @@ export function FeedbackManagement({ initialFeedback }: FeedbackManagementProps)
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <div className="bg-slate-50 p-4 rounded-xl border border-dashed my-2">
-                        <p className="text-sm text-slate-600 italic">"{feedbackToDelete?.comment || 'No comment provided.'}"</p>
+                        <p className="text-sm text-slate-600 italic">&quot;{feedbackToDelete?.comment || 'No comment provided.'}&quot;</p>
                     </div>
                     <AlertDialogFooter className="sm:flex-col gap-2">
                         <AlertDialogAction 

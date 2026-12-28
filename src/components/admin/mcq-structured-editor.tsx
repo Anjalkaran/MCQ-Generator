@@ -404,7 +404,7 @@ export function MCQStructuredEditor({ initialContent, onSave, onCancel }: MCQStr
                                                         />
                                                         {mcq.correctAnswer && !mcq.options?.includes(mcq.correctAnswer) && (
                                                             <p className="text-[10px] text-amber-600 flex items-center gap-1">
-                                                                <AlertCircle className="h-3 w-3" /> Warning: Doesn't match any option text.
+                                                                <AlertCircle className="h-3 w-3" /> Warning: Doesn&apos;t match any option text.
                                                             </p>
                                                         )}
                                                     </div>

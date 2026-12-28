@@ -1,0 +1,272 @@
+{
+  "generatedAt": "2026-12-20T13:52:09.175Z",
+  "count": 10,
+  "items": [
+    {
+      "id": "MDL-P5-001",
+      "examCategories": [
+        "IP",
+        "PA/SA",
+        "Postman/MG"
+      ],
+      "topic": "The Post Office Act, 2023 - Repeal and Enactment",
+      "difficulty": "EASY",
+      "question": "Which historical legislation governing postal services in India was officially repealed by The Post Office Act, 2023?",
+      "options": [
+        "The Indian Post Office Act, 1898",
+        "The Post Office Rules, 1933",
+        "The Indian Post Office Act, 1860",
+        "The Government Savings Banks Act, 1873"
+      ],
+      "correctAnswer": "The Indian Post Office Act, 1898",
+      "explanation": "The Post Office Act, 2023 (Act No. 43 of 2023) explicitly repealed the colonial-era Indian Post Office Act, 1898, modernizing the legal framework for the Department of Posts.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023)",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "The question is factually accurate, has a single unambiguous correct option, and is correctly cited under SRC-POA-2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.305Z"
+    },
+    {
+      "id": "MDL-P5-002",
+      "examCategories": [
+        "IP",
+        "PA/SA"
+      ],
+      "topic": "Director General Powers under Post Office Act, 2023",
+      "difficulty": "MEDIUM",
+      "question": "Under The Post Office Act, 2023, who is empowered to make regulations regarding the services provided by the Post Office and fix the charges for them?",
+      "options": [
+        "Director General of Postal Services",
+        "Union Minister of Communications",
+        "Secretary (Posts)",
+        "President of India"
+      ],
+      "correctAnswer": "Director General of Postal Services",
+      "explanation": "The Post Office Act, 2023 empowers the Director General of Postal Services to make regulations in respect of activities and services provided by the Post Office and to prescribe fees and charges for the same.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "Section, The Post Office Act, 2023",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "The question correctly identifies the Director General of Postal Services as empowered to make regulations under the Post Office Act, 2023, with valid citation.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-003",
+      "examCategories": [
+        "IP",
+        "PA/SA",
+        "Postman/MG",
+        "MTS"
+      ],
+      "topic": "Exclusive Privilege Removal",
+      "difficulty": "MEDIUM",
+      "question": "How does The Post Office Act, 2023 modify the Central Government's exclusive privilege over the collection and delivery of letters as compared to the repealed 1898 Act?",
+      "options": [
+        "It removes the exclusive privilege over letters entirely",
+        "It extends the exclusive privilege to parcels and digital mail",
+        "It transfers the exclusive privilege to private courier associations",
+        "It reinforces the monopoly with stricter penal clauses"
+      ],
+      "correctAnswer": "It removes the exclusive privilege over letters entirely",
+      "explanation": "A key structural reform of The Post Office Act, 2023 is the removal of the Central Government's exclusive privilege over the collection, sorting, and delivery of letters, opening up the market while retaining sovereign regulatory oversight.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023)",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "Accurately reflects the removal of the Central Government's exclusive privilege over letters under the Post Office Act, 2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-004",
+      "examCategories": [
+        "IP",
+        "PA/SA"
+      ],
+      "topic": "Digital Address Identifiers",
+      "difficulty": "HARD",
+      "question": "Which innovative concept for modernizing mail delivery and logistics management has been formally introduced under The Post Office Act, 2023?",
+      "options": [
+        "Digital address identifiers",
+        "Mandatory biometric postal accounts",
+        "Automated PIN-based bank routing",
+        "Encrypted postal telegraph keys"
+      ],
+      "correctAnswer": "Digital address identifiers",
+      "explanation": "The Post Office Act, 2023 introduces provisions for utilizing digital address identifiers to streamline sorting, routing, and delivery using advanced geospatial and digital technologies.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023)",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "Digital address identifiers are a formal modern introduction under the Post Office Act, 2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-005",
+      "examCategories": [
+        "IP",
+        "PA/SA",
+        "Postman/MG"
+      ],
+      "topic": "The Post Office Rules, 2024 - Replacement",
+      "difficulty": "MEDIUM",
+      "question": "The Post Office Rules, 2024, issued under G.S.R. 768(E), replaced which long-standing set of rules established under the previous postal legislation?",
+      "options": [
+        "The Post Office Rules, 1933",
+        "The Post Office Rules, 1898",
+        "The Indian Post Office Rules, 1955",
+        "The Postal Manual Rules, 1950"
+      ],
+      "correctAnswer": "The Post Office Rules, 1933",
+      "explanation": "The Post Office Rules, 2024 (G.S.R. 768(E), effective 2024-12-16) established statutory rules under the Post Office Act, 2023, effectively replacing the archaic Post Office Rules, 1933.",
+      "officialSourceId": "SRC-POR-2024",
+      "officialCitation": "G.S.R. 768(E), The Post Office Rules, 2024",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "The Post Office Rules, 2024 (G.S.R. 768(E)) replaced the 1933 Rules as per SRC-POR-2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-006",
+      "examCategories": [
+        "IP",
+        "PA/SA",
+        "Postman/MG"
+      ],
+      "topic": "Post Office Regulations, 2024 - Mail Categories",
+      "difficulty": "HARD",
+      "question": "Under The Post Office Regulations, 2024 (G.S.R. 769(E)), which aspects of postal operations were modernized and redefined?",
+      "options": [
+        "Domestic and international mail categories, weight/size limits, and delivery norms",
+        "Savings bank interest calculation formulas only",
+        "GDS disciplinary proceedings and engagement rules",
+        "Postal Life Insurance maximum sum assured thresholds"
+      ],
+      "correctAnswer": "Domestic and international mail categories, weight/size limits, and delivery norms",
+      "explanation": "The Post Office Regulations, 2024 (G.S.R. 769(E), effective 2024-12-16) modernized domestic & international mail categories, weight and size limits, delivery norms, redirection, and undelivered article disposal.",
+      "officialSourceId": "SRC-POREG-2024",
+      "officialCitation": "G.S.R. 769(E) / DGPS Notification, Post Office Regulations, 2024",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "Accurately details the operational scope modernized under the Post Office Regulations, 2024.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-007",
+      "examCategories": [
+        "IP",
+        "PA/SA"
+      ],
+      "topic": "Statutory Rules and Interception Authorities",
+      "difficulty": "MEDIUM",
+      "question": "The Post Office Rules, 2024 comprehensively cover governance, official marks, postage stamps, and which critical operational aspect?",
+      "options": [
+        "Interception authorities and procedures",
+        "Postal Life Insurance investment guidelines",
+        "GDS wage structure determination",
+        "Telegraph and Telex routing protocols"
+      ],
+      "correctAnswer": "Interception authorities and procedures",
+      "explanation": "The Post Office Rules, 2024 (G.S.R. 768(E)) establish statutory rules covering official marks, stamps, interception authorities, and overall governance in alignment with the Post Office Act, 2023.",
+      "officialSourceId": "SRC-POR-2024",
+      "officialCitation": "G.S.R. 768(E), The Post Office Rules, 2024",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "The Post Office Rules, 2024 cover interception authorities and procedures in alignment with the Act.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-008",
+      "examCategories": [
+        "IP",
+        "PA/SA"
+      ],
+      "topic": "Liability and Standards under Post Office Act, 2023",
+      "difficulty": "HARD",
+      "question": "Which of the following best characterizes the statutory framework regarding the liability of the Post Office as established by The Post Office Act, 2023?",
+      "options": [
+        "Exemption from liability for loss, misdelivery, delay, or damage, except as otherwise prescribed by regulations",
+        "Strict commercial liability equivalent to private scheduled couriers for all transit losses",
+        "Absolute financial liability for all ordinary letters irrespective of registration",
+        "Unlimited liability for insured articles without any upper ceiling"
+      ],
+      "correctAnswer": "Exemption from liability for loss, misdelivery, delay, or damage, except as otherwise prescribed by regulations",
+      "explanation": "Reflecting its sovereign and public service character, the Post Office Act, 2023 exempts the Post Office and its officers from liability for loss, misdelivery, delay, or damage, unless specifically provided by regulations.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "The Post Office Act, 2023 (Act No. 43 of 2023)",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "Correctly states the statutory limitation of liability provisions under the Post Office Act, 2023.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-009",
+      "examCategories": [
+        "IP",
+        "PA/SA",
+        "Postman/MG"
+      ],
+      "topic": "Disposal of Undelivered Articles",
+      "difficulty": "MEDIUM",
+      "question": "Under the Post Office Regulations, 2024, provisions relating to the disposal of undelivered articles, redirection, and mail handling are overseen by regulations issued by whom?",
+      "options": [
+        "Director General of Postal Services",
+        "Com Comptroller and Auditor General",
+        "Cabinet Secretary",
+        "Director General of Foreign Trade"
+      ],
+      "correctAnswer": "Director General of Postal Services",
+      "explanation": "Pursuant to the Post Office Act, 2023, the Director General of Postal Services issued the Post Office Regulations, 2024 governing operational workflows such as mail categories, delivery norms, redirection, and undelivered article disposal.",
+      "officialSourceId": "SRC-POREG-2024",
+      "officialCitation": "G.S.R. 769(E), Post Office Regulations, 2024",
+      "effectiveDate": "2024-12-16",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "Accurately ties the Post Office Regulations, 2024 and undelivered article disposal to the Director General of Postal Services.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    },
+    {
+      "id": "MDL-P5-010",
+      "examCategories": [
+        "IP",
+        "PA/SA"
+      ],
+      "topic": "Commencement of Post Office Act, 2023",
+      "difficulty": "EASY",
+      "question": "The Post Office Act, 2023 (Act No. 43 of 2023) came into force following its official commencement notification effective on which date?",
+      "options": [
+        "18th June 2024",
+        "1st July 2024",
+        "16th December 2024",
+        "1st April 2024"
+      ],
+      "correctAnswer": "18th June 2024",
+      "explanation": "The Post Office Act, 2023 (Act No. 43 of 2023) came into force upon its commencement notified vide S.O. 2352(E) with effect from 18th June 2024.",
+      "officialSourceId": "SRC-POA-2023",
+      "officialCitation": "S.O. 2352(E), The Post Office Act, 2023",
+      "effectiveDate": "2024-06-18",
+      "provenance": "MODEL_QUESTION",
+      "verificationStatus": "VERIFIED_INDEPENDENT",
+      "verificationReason": "The commencement date of 18th June 2024 for the Post Office Act, 2023 via S.O. 2352(E) is correct.",
+      "status": "DRAFT",
+      "createdAt": "2026-12-20T13:51:20.306Z"
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anjalkaran.in/schemas/brag-episode-import-v2.0.0.json",
+  "title": "Anjalkaran Academy 2.0 — BRAG Studio Versioned Episode Import Schema",
+  "description": "Reusable versioned schema for importing trilingual Academy episodes (videos, thumbnails, subtitles, PDFs, and question banks) as DRAFT with idempotent updates and academic verification tracking.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "courseIds",
+    "subjectId",
+    "topicId",
+    "titles",
+    "requiredTier",
+    "contentVersion",
+    "publicationStatus",
+    "ownerApprovalStatus",
+    "languages"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "2.0.0"
+    },
+    "episodeId": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]+$",
+      "examples": ["A-EP001", "B-MATH-EP001"]
+    },
+    "courseIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["MTS", "POSTMAN", "PA", "IP", "GROUP B"] }
+    },
+    "subjectId": { "type": "string", "minLength": 2 },
+    "subjectName": { "type": "string", "minLength": 2 },
+    "topicId": { "type": "string", "minLength": 2 },
+    "topicName": { "type": "string" },
+    "chapterId": { "type": "string" },
+    "chapterName": { "type": "string" },
+    "titles": {
+      "type": "object",
+      "required": ["en", "ta", "hi"],
+      "properties": {
+        "en": { "type": "string", "minLength": 3 },
+        "ta": { "type": "string", "minLength": 3 },
+        "hi": { "type": "string", "minLength": 3 }
+      }
+    },
+    "description": { "type": "string" },
+    "learningObjectives": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "requiredTier": {
+      "enum": ["free", "pro", "premium"]
+    },
+    "contentVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "updateKind": {
+      "enum": [
+        "initial_import",
+        "draft_update",
+        "published_revision",
+        "academic_correction",
+        "video_replacement",
+        "material_revision",
+        "question_bank_update"
+      ]
+    },
+    "academicVerificationDate": { "type": "string", "format": "date" },
+    "amendmentVerificationDate": { "type": "string", "format": "date" },
+    "publicationStatus": {
+      "enum": ["DRAFT", "REVIEW", "SCHEDULED", "PUBLISHED", "ARCHIVED"]
+    },
+    "ownerApprovalStatus": {
+      "enum": [
+        "PENDING_FINAL_OWNER_PUBLICATION_APPROVAL",
+        "VOICE_APPROVED_PENDING_PUBLICATION",
+        "APPROVED_FOR_PUBLICATION",
+        "REJECTED_REVISION_REQUIRED"
+      ]
+    },
+    "academicSources": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "languages": {
+      "type": "object",
+      "properties": {
+        "English": { "$ref": "#/$defs/languageVariant" },
+        "Tamil": { "$ref": "#/$defs/languageVariant" },
+        "Hindi": { "$ref": "#/$defs/languageVariant" }
+      }
+    },
+    "shorts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["lang", "file"],
+        "properties": {
+          "lang": { "enum": ["EN", "TA", "HI"] },
+          "file": { "type": "string" },
+          "thumbnail": { "type": "string" },
+          "durationSec": { "type": "number" }
+        }
+      }
+    },
+    "questionBank": {
+      "type": "object",
+      "properties": {
+        "totalDistinctQuestions": { "type": "integer", "minimum": 0 },
+        "topicMockTestCount": { "type": "integer", "minimum": 0 },
+        "additionalPracticeCount": { "type": "integer", "minimum": 0 },
+        "questions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/questionEntry" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "languageVariant": {
+      "type": "object",
+      "required": ["videoFile", "thumbnailFile", "subtitleFile", "pdfs"],
+      "properties": {
+        "videoFile": { "type": "string" },
+        "provider": { "enum": ["cloudflare_stream", "youtube", "mock_staging"] },
+        "providerAssetId": { "type": "string" },
+        "durationSeconds": { "type": "number", "minimum": 1 },
+        "thumbnailFile": { "type": "string" },
+        "thumbnailDimensions": { "type": "string", "examples": ["1280x720", "1920x1080"] },
+        "subtitleFile": { "type": "string" },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "seconds": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "pdfs": {
+          "type": "object",
+          "properties": {
+            "comprehensiveNotes": { "type": "string" },
+            "quickRevisionShortcuts": { "type": "string" },
+            "practiceBankMockTest": { "type": "string" },
+            "detailedAnswerExplanations": { "type": "string" }
+          }
+        }
+      }
+    },
+    "questionEntry": {
+      "type": "object",
+      "required": ["qid", "q", "opts", "ans", "exp", "classification", "source"],
+      "properties": {
+        "qid": { "type": "string", "pattern": "^Q\\d{2,3}$" },
+        "section": { "type": "string" },
+        "difficulty": { "enum": ["Basic", "Intermediate", "Advanced"] },
+        "topic": { "type": "string" },
+        "classification": { "enum": ["MODEL_QUESTION", "VERIFIED_PYQ"] },
+        "verificationStatus": { "type": "string" },
+        "applicableAmendmentDate": { "type": "string" },
+        "q": {
+          "type": "object",
+          "required": ["en", "ta", "hi"],
+          "properties": {
+            "en": { "type": "string" },
+            "ta": { "type": "string" },
+            "hi": { "type": "string" }
+          }
+        },
+        "opts": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "string" }
+        },
+        "ans": { "enum": ["A", "B", "C", "D"] },
+        "exp": {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string" },
+            "ta": { "type": "string" },
+            "hi": { "type": "string" }
+          }
+        },
+        "elim": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "source": { "type": "string" }
+      }
+    }
+  }
+}

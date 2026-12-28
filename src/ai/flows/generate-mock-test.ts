@@ -241,7 +241,7 @@ const generateMockTestFlow = ai.defineFlow(
 
             const filteredForSection = allMcqsForCategory.filter(m => {
                 const matchId = targetTopicIds.has(m.topicId);
-                const matchSubtopic = m.topic && topicNames.some(name => m.topic.toLowerCase() === name.toLowerCase());
+                const matchSubtopic = Boolean(m.topic && topicNames.some(name => m.topic!.toLowerCase() === name.toLowerCase()));
                 return matchId || matchSubtopic;
             });
             const selected = shuffleArray(filteredForSection).slice(0, (section as any).randomFrom.questions || 0);

@@ -1,0 +1,544 @@
+[
+  {
+    "correctionId": "CORR-001",
+    "questionUid": "topicMCQs::4UXXC9MwSKqzFPMBLQ90::18",
+    "collection": "topicMCQs",
+    "topic": "The Post Office Act, 2023 (Act No.43 of 2023)",
+    "examCategories": [
+      "IP"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "Examine the following statements concerning the procedural aspects of the Act:\nI. If a person refuses to pay charges for a service, the amount can be recovered as an arrear of land revenue.\nII. The Act empowers any officer of the Post Office to deliver an item suspected to contain prohibited goods to the customs authority.\nIII. The Indian Post Office Act, 1898, is amended by this new Act but continues to remain in force for certain services.\n\nWhich of the above statements is/are correct?",
+    "originalOptions": [
+      "Only I",
+      "Only I and II",
+      "Only II and III",
+      "I, II, and III"
+    ],
+    "originalAnswer": "Only I and II",
+    "originalExplanation": "Statement I is correct (Sec 7). Statement II is correct, provided the officer is empowered by a Central Government notification (Sec 9). Statement III is incorrect; Section 16(1) explicitly and fully repeals the Indian Post Office Act, 1898.",
+    "identifiedProblem": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+    "proposedAction": "Update question/explanation to reflect Post Office Act, 2023 repealed Indian Post Office Act, 1898: The Indian Post Office Act, 1898 was repealed w.e.f. 18 June 2024 by the Post Office Act, 2023 (Act No. 43 of 2023, S.O. 2352(E)). Exclusive privilege over letters was abolished.",
+    "officialReference": "Post Office Act, 2023 (Act 43 of 2023), S.O. 2352(E) w.e.f. 18.06.2024",
+    "effectiveDate": "2024-06-18",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-002",
+    "questionUid": "topicMCQs::MkDQUu8bu14ZdmPqsdqo::40",
+    "collection": "topicMCQs",
+    "topic": "Parcel Network Optimization Project",
+    "examCategories": [
+      "IP"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "What is the legal status of the Chairman, Members, and staff of the Adjudicating Authority and Appellate Tribunal?",
+    "originalOptions": [
+      "They are considered employees of the Ministry of Finance.",
+      "They are deemed to be public servants under the Indian Penal Code.",
+      "They have the same status as High Court judges.",
+      "They are private consultants hired by the government."
+    ],
+    "originalAnswer": "They are deemed to be public servants under the Indian Penal Code.",
+    "originalExplanation": "Section 40 confers the status of \"public servant\" on these officials, giving them the protections and responsibilities associated with that status.",
+    "identifiedProblem": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+    "proposedAction": "Update question/explanation to reflect Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-003",
+    "questionUid": "topicMCQs::XtkAAyJ5p992cOqipKBG::51",
+    "collection": "topicMCQs",
+    "topic": "Payment of Postage, Stamps and Stationery",
+    "examCategories": [
+      "MTS",
+      "POSTMAN",
+      "PA"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "Reusing a postage stamp that has already been used is considered a punishable offense under the:",
+    "originalOptions": [
+      "Indian Post Office Act",
+      "General Financial Rules",
+      "Indian Penal Code (IPC)",
+      "Consumer Protection Act"
+    ],
+    "originalAnswer": "Indian Penal Code (IPC)",
+    "originalExplanation": "The text highlights the seriousness of this act by stating it is not just a violation of postal rules but a punishable offense under the broader criminal law of the Indian Penal Code.",
+    "identifiedProblem": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+    "proposedAction": "Update question/explanation to reflect Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-004",
+    "questionUid": "topicMCQs::dT0O4MylMrzl0sbf9M9E::7",
+    "collection": "topicMCQs",
+    "topic": "Government Savings Promotion Act-1873",
+    "examCategories": [
+      "IP"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "An Authorised Officer takes evidence on oath from a claimant to settle a deceased claim case. If the claimant provides a false statement, they can be prosecuted for perjury under which law?",
+    "originalOptions": [
+      "The Government Savings Promotion Act, 1873",
+      "The Indian Post Office Act, 1898",
+      "Section 193 of the Indian Penal Code",
+      "The Code of Criminal Procedure"
+    ],
+    "originalAnswer": "Section 193 of the Indian Penal Code",
+    "originalExplanation": "Section 7 explicitly states that giving a false statement under such an oath is a punishable offence under Section 193 of the IPC.",
+    "identifiedProblem": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+    "proposedAction": "Update question/explanation to reflect Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-005",
+    "questionUid": "topicMCQs::tj4gKW92t6osvTbMHBSo::34",
+    "collection": "topicMCQs",
+    "topic": "Prevention of Money Laundering Act, 2002 and its Amendments",
+    "examCategories": [
+      "IP"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "What is the legal status of the Chairman, Members, and staff of the Adjudicating Authority and Appellate Tribunal?",
+    "originalOptions": [
+      "They are considered employees of the Ministry of Finance.",
+      "They are deemed to be public servants under the Indian Penal Code.",
+      "They have the same status as High Court judges.",
+      "They are private consultants hired by the government."
+    ],
+    "originalAnswer": "They are deemed to be public servants under the Indian Penal Code.",
+    "originalExplanation": "Section 40 confers the status of \"public servant\" on these officials, giving them the protections and responsibilities associated with that status.",
+    "identifiedProblem": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+    "proposedAction": "Update question/explanation to reflect Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-006",
+    "questionUid": "syllabusMCQs::0qLFy9ul6xppCrTcMtUJ::51",
+    "collection": "syllabusMCQs",
+    "topic": "Payment of postage, stamps and stationery",
+    "examCategories": [
+      "MTS"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "Reusing a postage stamp that has already been used is considered a punishable offense under the:",
+    "originalOptions": [
+      "Indian Post Office Act",
+      "General Financial Rules",
+      "Indian Penal Code (IPC)",
+      "Consumer Protection Act"
+    ],
+    "originalAnswer": "Indian Penal Code (IPC)",
+    "originalExplanation": "The text highlights the seriousness of this act by stating it is not just a violation of postal rules but a punishable offense under the broader criminal law of the Indian Penal Code.",
+    "identifiedProblem": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+    "proposedAction": "Update question/explanation to reflect Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-007",
+    "questionUid": "questionBank::EwBHZH4X5lJu17f8j526::3",
+    "collection": "questionBank",
+    "topic": "Bihar",
+    "examCategories": [
+      "POSTMAN"
+    ],
+    "isPyq": true,
+    "examYear": "2024",
+    "policyApplied": "PRESERVE_PYQ_ADD_CURRENT_RULE_NOTE",
+    "originalQuestion": "Which among the following is correct, in respect of Fictitious Stamp?",
+    "originalOptions": [
+      "The manufacture of Fictitious Stamps is an offence punishable under Section 265-A of the Indian Penal Code.",
+      "The manufacture and use of fictitious postage stamps for any purpose whatsoever is not prohibited.",
+      "Reproduction of Stamps is not allowed for illustration purposes in a philatelic publication.",
+      "The manufacture of Fictitious Stamps is an offence punishable under Section 263-A of Indian Penal Code."
+    ],
+    "originalAnswer": "The manufacture of Fictitious Stamps is an offence punishable under Section 263-A of Indian Penal Code.",
+    "originalExplanation": "The manufacture and use of fictitious postage stamps is a punishable offence. The relevant law is Section 263-A of the Indian Penal Code, which explicitly prohibits this act.",
+    "identifiedProblem": "Authentic PYQ (2024) impacted by later amendment (AMD-BNS-2023-REPLACE-IPC). Preserve original wording & official answer key; attach current-rule update banner.",
+    "proposedAction": "Keep original 2024 PYQ wording & official answer unchanged; append banner: \"Historical examination question — answer applicable at the time of examination. Current position: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).\"",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-008",
+    "questionUid": "questionBank::TvPPnEbd2DnxeDvbr0jA::3",
+    "collection": "questionBank",
+    "topic": "Bihar",
+    "examCategories": [
+      "MTS"
+    ],
+    "isPyq": true,
+    "examYear": "2024",
+    "policyApplied": "PRESERVE_PYQ_ADD_CURRENT_RULE_NOTE",
+    "originalQuestion": "Which among the following is correct, in respect of Fictitious Stamp?",
+    "originalOptions": [
+      "The manufacture of Fictitious Stamps is an offence punishable under Section 265-A of the Indian Penal Code.",
+      "The manufacture and use of fictitious postage stamps for any purpose whatsoever is not prohibited.",
+      "Reproduction of Stamps is not allowed for illustration purposes in a philatelic publication.",
+      "The manufacture of Fictitious Stamps is an offence punishable under Section 263-A of Indian Penal Code."
+    ],
+    "originalAnswer": "The manufacture of Fictitious Stamps is an offence punishable under Section 263-A of Indian Penal Code.",
+    "originalExplanation": "The manufacture and use of fictitious postage stamps is a punishable offence. The relevant law is Section 263-A of the Indian Penal Code, which explicitly prohibits this act.",
+    "identifiedProblem": "Authentic PYQ (2024) impacted by later amendment (AMD-BNS-2023-REPLACE-IPC). Preserve original wording & official answer key; attach current-rule update banner.",
+    "proposedAction": "Keep original 2024 PYQ wording & official answer unchanged; append banner: \"Historical examination question — answer applicable at the time of examination. Current position: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).\"",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-009",
+    "questionUid": "questionBank::VOsvbQYCQ4j94e5BD87O::31",
+    "collection": "questionBank",
+    "topic": "Delhi",
+    "examCategories": [
+      "PA"
+    ],
+    "isPyq": true,
+    "examYear": "2024",
+    "policyApplied": "PRESERVE_PYQ_ADD_CURRENT_RULE_NOTE",
+    "originalQuestion": "What was the maximum investment limit in a Monthly Income Scheme (MIS) single account as of 31st December 2022?",
+    "originalOptions": [
+      "Rs. 4 Lakh",
+      "Rs. 4.5 Lakh",
+      "Rs. 5 Lakh",
+      "Rs. 9 Lakh"
+    ],
+    "originalAnswer": "Rs. 4.5 Lakh",
+    "originalExplanation": "As of 31st December 2022, the maximum investment limit for a single adult in a Post Office Monthly Income Scheme (MIS) account was Rs. 4.5 Lakh. This limit was subsequently increased to Rs. 9 Lakh in the 2023 budget.",
+    "identifiedProblem": "Authentic PYQ (2024) impacted by later amendment (AMD-POSB-MIS-LIMIT-2023). Preserve original wording & official answer key; attach current-rule update banner.",
+    "proposedAction": "Keep original 2024 PYQ wording & official answer unchanged; append banner: \"Historical examination question — answer applicable at the time of examination. Current position: Maximum deposit limit in Post Office Monthly Income Scheme (POMIS) was enhanced to ₹9 lakh (single) and ₹15 lakh (joint) w.e.f. 01 April 2023.\"",
+    "officialReference": "MoF (DEA) Notification & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+    "effectiveDate": "2023-04-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-010",
+    "questionUid": "questionBank::yz5xmx2gAeLngmNKxEF1::2",
+    "collection": "questionBank",
+    "topic": "Tamil Nadu",
+    "examCategories": [
+      "PA"
+    ],
+    "isPyq": true,
+    "examYear": "2024",
+    "policyApplied": "PRESERVE_PYQ_ADD_CURRENT_RULE_NOTE",
+    "originalQuestion": "Using for payment of postage or postal fees, with Intent to cause loss to the Central Government, of a stamp that has already been used for that or any other purpose, is an offence under?",
+    "originalOptions": [
+      "Indian Post Office Act 1898",
+      "Post Office Guide Part-1",
+      "Indian Penal Code",
+      "The Code of Criminal Procedure, 1973"
+    ],
+    "originalAnswer": "Indian Penal Code",
+    "originalExplanation": "This is a criminal offense punishable under the Indian Penal Code (IPC).",
+    "identifiedProblem": "Authentic PYQ (2024) impacted by later amendment (AMD-BNS-2023-REPLACE-IPC). Preserve original wording & official answer key; attach current-rule update banner.",
+    "proposedAction": "Keep original 2024 PYQ wording & official answer unchanged; append banner: \"Historical examination question — answer applicable at the time of examination. Current position: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).\"",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-011",
+    "questionUid": "liveTestBank::9Q8TfNqgbsNejaAdHZPa::131",
+    "collection": "liveTestBank",
+    "topic": "Daliy test 1 MTS/PM_merged_1782998445931.json",
+    "examCategories": [
+      "MTS"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "The Exclusive Privilege of the Post Office in conveying letters is defined under:",
+    "originalOptions": [
+      "Section 4 of the Indian Post Office Act, 1898",
+      "Section 6 of the Indian Post Office Act, 1898",
+      "Section 10 of the Indian Post Office Act, 1898",
+      "Section 23 of the Indian Post Office Act, 1898"
+    ],
+    "originalAnswer": "Section 4 of the Indian Post Office Act, 1898",
+    "originalExplanation": "PO Guide Clause 83 refers to Section 4 of the Indian Post Office Act, 1898 regarding the exclusive privilege of the Post Office.",
+    "identifiedProblem": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+    "proposedAction": "Update question/explanation to reflect Post Office Act, 2023 repealed Indian Post Office Act, 1898: The Indian Post Office Act, 1898 was repealed w.e.f. 18 June 2024 by the Post Office Act, 2023 (Act No. 43 of 2023, S.O. 2352(E)). Exclusive privilege over letters was abolished.",
+    "officialReference": "Post Office Act, 2023 (Act 43 of 2023), S.O. 2352(E) w.e.f. 18.06.2024",
+    "effectiveDate": "2024-06-18",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-012",
+    "questionUid": "liveTestBank::CW49ug5G1JElsPfIJBYr::13",
+    "collection": "liveTestBank",
+    "topic": "pm live 3.json",
+    "examCategories": [
+      "POSTMAN"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "Under which Act can the transmission of certain postal articles be intercepted or detained by order of the Central or State Government?",
+    "originalOptions": [
+      "The Indian Penal Code",
+      "The Indian Post Office Act, 1898",
+      "The Information Technology Act, 2000",
+      "The Consumer Protection Act"
+    ],
+    "originalAnswer": "The Indian Post Office Act, 1898",
+    "originalExplanation": "Section 26 of the Indian Post Office Act, 1898, gives the government power to intercept or detain postal articles on the occurrence of any public emergency or in the interest of public safety.",
+    "identifiedProblem": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+    "proposedAction": "Update question/explanation to reflect Post Office Act, 2023 repealed Indian Post Office Act, 1898: The Indian Post Office Act, 1898 was repealed w.e.f. 18 June 2024 by the Post Office Act, 2023 (Act No. 43 of 2023, S.O. 2352(E)). Exclusive privilege over letters was abolished.",
+    "officialReference": "Post Office Act, 2023 (Act 43 of 2023), S.O. 2352(E) w.e.f. 18.06.2024",
+    "effectiveDate": "2024-06-18",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-013",
+    "questionUid": "liveTestBank::HMR99JAPvoGrwnXQfjNI::19",
+    "collection": "liveTestBank",
+    "topic": "PM final.json",
+    "examCategories": [
+      "POSTMAN"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "An officer of the Post Office is empowered to detain any postal article suspected to contain goods liable to customs duty or anything prohibited under Section 20 of the IPO Act, 1898. To whom must such detained articles be delivered?",
+    "originalOptions": [
+      "To the nearest Police Station.",
+      "To the Head of the Postal Circle.",
+      "To the prescribed Customs officer or Police officer.",
+      "To the Returned Letter Office for disposal."
+    ],
+    "originalAnswer": "To the prescribed Customs officer or Police officer.",
+    "originalExplanation": "The Post Office acts as an agency for interception but does not have the authority to prosecute or adjudicate on customs or criminal matters. Therefore, it is mandated to hand over such suspected articles to the relevant law enforcement agency (Customs or Police) for further action.",
+    "identifiedProblem": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+    "proposedAction": "Update question/explanation to reflect Post Office Act, 2023 repealed Indian Post Office Act, 1898: The Indian Post Office Act, 1898 was repealed w.e.f. 18 June 2024 by the Post Office Act, 2023 (Act No. 43 of 2023, S.O. 2352(E)). Exclusive privilege over letters was abolished.",
+    "officialReference": "Post Office Act, 2023 (Act 43 of 2023), S.O. 2352(E) w.e.f. 18.06.2024",
+    "effectiveDate": "2024-06-18",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-014",
+    "questionUid": "liveTestBank::HMR99JAPvoGrwnXQfjNI::28",
+    "collection": "liveTestBank",
+    "topic": "PM final.json",
+    "examCategories": [
+      "POSTMAN"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "Which Section of the Indian Post Office Act, 1898, grants the Central Government the power to make rules regarding the transmission of articles by post that are prohibited?",
+    "originalOptions": [
+      "Section 11",
+      "Section 21",
+      "Section 4",
+      "Section 26"
+    ],
+    "originalAnswer": "Section 21",
+    "originalExplanation": "Section 21 of the IPO Act, 1898 specifically empowers the Central Government to create rules that detail what can and cannot be sent by post, including the list of prohibited articles.",
+    "identifiedProblem": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+    "proposedAction": "Update question/explanation to reflect Post Office Act, 2023 repealed Indian Post Office Act, 1898: The Indian Post Office Act, 1898 was repealed w.e.f. 18 June 2024 by the Post Office Act, 2023 (Act No. 43 of 2023, S.O. 2352(E)). Exclusive privilege over letters was abolished.",
+    "officialReference": "Post Office Act, 2023 (Act 43 of 2023), S.O. 2352(E) w.e.f. 18.06.2024",
+    "effectiveDate": "2024-06-18",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-015",
+    "questionUid": "liveTestBank::HirsGq4S1ohyWxDUr1H9::11",
+    "collection": "liveTestBank",
+    "topic": "PA Set 16 (Model Test) 12.06.2026_merged_1781264367997.json",
+    "examCategories": [
+      "PA"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "The maximum deposit limit in a single MIS account is:",
+    "originalOptions": [
+      "Rs.3 lakh",
+      "Rs.4.5 lakh",
+      "Rs.6 lakh",
+      "Rs.9 lakh"
+    ],
+    "originalAnswer": "Rs.4.5 lakh",
+    "originalExplanation": "The maximum limit for a single MIS account is Rs.4.5 lakh.",
+    "identifiedProblem": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+    "proposedAction": "Update question/explanation to reflect POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L): Maximum deposit limit in Post Office Monthly Income Scheme (POMIS) was enhanced to ₹9 lakh (single) and ₹15 lakh (joint) w.e.f. 01 April 2023.",
+    "officialReference": "MoF (DEA) Notification & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+    "effectiveDate": "2023-04-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-016",
+    "questionUid": "liveTestBank::HirsGq4S1ohyWxDUr1H9::17",
+    "collection": "liveTestBank",
+    "topic": "PA Set 16 (Model Test) 12.06.2026_merged_1781264367997.json",
+    "examCategories": [
+      "PA"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "The maximum deposit limit under SCSS is:",
+    "originalOptions": [
+      "Rs.10 lakh",
+      "Rs.12 lakh",
+      "Rs.15 lakh",
+      "Rs.20 lakh"
+    ],
+    "originalAnswer": "Rs.15 lakh",
+    "originalExplanation": "The maximum deposit permitted is Rs.15 lakh as per the provided notes.",
+    "identifiedProblem": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
+    "proposedAction": "Update question/explanation to reflect SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L): Maximum deposit limit in Senior Citizen Savings Scheme (SCSS) was doubled from ₹15 lakh to ₹30 lakh w.e.f. 01 April 2023.",
+    "officialReference": "MoF (DEA) Notification & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+    "effectiveDate": "2023-04-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-017",
+    "questionUid": "liveTestBank::HrpbGlZmcw7vS294ckkx::11",
+    "collection": "liveTestBank",
+    "topic": "PA Set 16 (Model Test)_merged_1781264448568.json",
+    "examCategories": [
+      "PA"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "The maximum deposit limit in a single MIS account is:",
+    "originalOptions": [
+      "Rs.3 lakh",
+      "Rs.4.5 lakh",
+      "Rs.6 lakh",
+      "Rs.9 lakh"
+    ],
+    "originalAnswer": "Rs.4.5 lakh",
+    "originalExplanation": "The maximum limit for a single MIS account is Rs.4.5 lakh.",
+    "identifiedProblem": "References superseded provision (POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L), effective 2023-04-01).",
+    "proposedAction": "Update question/explanation to reflect POMIS Maximum Deposit Limit Increased (₹4.5L/₹9L -> ₹9L/₹15L): Maximum deposit limit in Post Office Monthly Income Scheme (POMIS) was enhanced to ₹9 lakh (single) and ₹15 lakh (joint) w.e.f. 01 April 2023.",
+    "officialReference": "MoF (DEA) Notification & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+    "effectiveDate": "2023-04-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-018",
+    "questionUid": "liveTestBank::HrpbGlZmcw7vS294ckkx::17",
+    "collection": "liveTestBank",
+    "topic": "PA Set 16 (Model Test)_merged_1781264448568.json",
+    "examCategories": [
+      "PA"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "The maximum deposit limit under SCSS is:",
+    "originalOptions": [
+      "Rs.10 lakh",
+      "Rs.12 lakh",
+      "Rs.15 lakh",
+      "Rs.20 lakh"
+    ],
+    "originalAnswer": "Rs.15 lakh",
+    "originalExplanation": "The maximum deposit permitted is Rs.15 lakh as per the provided notes.",
+    "identifiedProblem": "References superseded provision (SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L), effective 2023-04-01).",
+    "proposedAction": "Update question/explanation to reflect SCSS Maximum Deposit Limit Increased (₹15L -> ₹30L): Maximum deposit limit in Senior Citizen Savings Scheme (SCSS) was doubled from ₹15 lakh to ₹30 lakh w.e.f. 01 April 2023.",
+    "officialReference": "MoF (DEA) Notification & DoP SB Order 2023 (w.e.f. 01.04.2023)",
+    "effectiveDate": "2023-04-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-019",
+    "questionUid": "liveTestBank::hnEAFKTM4FbAtIXf7OAf::81",
+    "collection": "liveTestBank",
+    "topic": "PO GUIDE PART  1 (Test 1 of 2)_merged_1782117316922.json",
+    "examCategories": [
+      "MTS"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "The Exclusive Privilege of the Post Office in conveying letters is defined under:",
+    "originalOptions": [
+      "Section 4 of the Indian Post Office Act, 1898",
+      "Section 6 of the Indian Post Office Act, 1898",
+      "Section 10 of the Indian Post Office Act, 1898",
+      "Section 23 of the Indian Post Office Act, 1898"
+    ],
+    "originalAnswer": "Section 4 of the Indian Post Office Act, 1898",
+    "originalExplanation": "PO Guide Clause 83 refers to Section 4 of the Indian Post Office Act, 1898 regarding the exclusive privilege of the Post Office.",
+    "identifiedProblem": "References superseded provision (Post Office Act, 2023 repealed Indian Post Office Act, 1898, effective 2024-06-18).",
+    "proposedAction": "Update question/explanation to reflect Post Office Act, 2023 repealed Indian Post Office Act, 1898: The Indian Post Office Act, 1898 was repealed w.e.f. 18 June 2024 by the Post Office Act, 2023 (Act No. 43 of 2023, S.O. 2352(E)). Exclusive privilege over letters was abolished.",
+    "officialReference": "Post Office Act, 2023 (Act 43 of 2023), S.O. 2352(E) w.e.f. 18.06.2024",
+    "effectiveDate": "2024-06-18",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  },
+  {
+    "correctionId": "CORR-020",
+    "questionUid": "liveTestBank::piZWGd5ErAf9UhgjcLpI::18",
+    "collection": "liveTestBank",
+    "topic": "Administrative Tribunals Act, 1985_merged_1775295679247.json",
+    "examCategories": [
+      "IP"
+    ],
+    "isPyq": false,
+    "examYear": null,
+    "policyApplied": "PROPOSE_UPDATED_QUESTION_AND_EXPLANATION",
+    "originalQuestion": "Under Section 31, Chairman and Members are deemed to be 'Public Servants' as defined by:",
+    "originalOptions": [
+      "The Income Tax Act",
+      "Section 21 of the Indian Penal Code",
+      "Prevention of Corruption Act only",
+      "Article 311 of the Constitution"
+    ],
+    "originalAnswer": "Section 21 of the Indian Penal Code",
+    "originalExplanation": "Section 31 clearly labels them as public servants under the IPC for all legal purposes.",
+    "identifiedProblem": "References superseded provision (Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860, effective 2024-07-01).",
+    "proposedAction": "Update question/explanation to reflect Bharatiya Nyaya Sanhita (BNS), 2023 replaced Indian Penal Code, 1860: The Indian Penal Code, 1860 was replaced by the Bharatiya Nyaya Sanhita (BNS), 2023 w.e.f. 01 July 2024 (e.g., Section 193 IPC corresponds to Section 229 BNS).",
+    "officialReference": "Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023), w.e.f. 01.07.2024",
+    "effectiveDate": "2024-07-01",
+    "releaseStatus": "READY_FOR_APPROVAL",
+    "independentVerification": "DETERMINISTIC_STATUTORY_MATCH"
+  }
+]

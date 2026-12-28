@@ -1,11 +1,276 @@
-
 rules_version = '2';
+
+// Unified Production & Academy 2.0 Firestore Security Rules (Stage B1 Candidate)
+// Least-privilege, default-deny for all unspecified collections/paths.
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Basic authenticated access
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        ('email' in request.auth.token && request.auth.token.email in [
+          'admin@anjalkaran.com',
+          'raamamoorthy@gmail.com',
+          'arulkumaran5566@gmail.com',
+          'shanmugasundaram.tsm@gmail.com'
+        ])
+      );
+    }
+
+    // Users: students can read their own profile and update non-entitlement, non-role fields only.
+    // Supports legacy production registration (which initializes isPro: false, proValidUntil: null).
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) &&
+        (!('isPro' in request.resource.data) || request.resource.data.isPro == false) &&
+        (!('proValidUntil' in request.resource.data) || request.resource.data.proValidUntil == null) &&
+        !request.resource.data.keys().hasAny([
+          'planTier', 'activePlanId', 'lastPaymentId', 'examEntitlements',
+          'role', 'isAdmin', 'admin', 'disabled'
+        ]);
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'isPro', 'proValidUntil', 'subscribedCategory', 'planTier',
+          'activePlanId', 'lastPaymentId', 'examEntitlements',
+          'role', 'isAdmin', 'admin', 'disabled'
+        ])
+      );
+      allow delete: if isAdmin();
+
+      match /devices/{deviceId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /studyPlanner/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /addresses/{addressId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Payments, orders & formal exam attempts: owner read-only, strictly server-side writes (Admin SDK)
+    match /payments/{paymentId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /paymentOrders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /paymentEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /creditReservations/{resId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /subscriptionAuditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /reasoningExamAttempts/{attemptId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Student private learning history: create own only; no student updates/deletes
+    match /mcqHistory/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /examHistory/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /generatedQuizzes/{quizId} {
+      allow read, create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    match /bookmarks/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    match /userPlanners/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /feedback/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /mcq_reports/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /mcqReports/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /qnaUsage/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /materialDownloads/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Formal examination bank & answer keys: strictly Admin/server-only (never exposed to students)
+    match /liveTestBank/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Automated MCQ Audit, Corrections, Versioning & Legacy Admin Registrations: strictly Admin-only
+    match /mcqAuditMeta/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditCorrections/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditCorrectionsArchive/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditGenerated/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /questionVersions/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /freeClassRegistrations/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Curriculum & learning catalog: authenticated read, Admin-only write
+    match /{catalogCollection}/{docId} {
+      allow read: if isSignedIn() && catalogCollection in [
+        'categories', 'topics', 'syllabi', 'videoClasses', 'lessons',
+        'studyMaterials', 'syllabusMaterials', 'syllabusMCQs', 'topicMCQs',
+        'weeklyTests', 'dailyTests', 'liveTests',
+        'questionBank', 'reasoningBank', 'reasoningV2', 'amendments', 'pyqPapers'
+      ];
+      allow write: if isAdmin() && catalogCollection in [
+        'categories', 'topics', 'syllabi', 'videoClasses', 'lessons',
+        'studyMaterials', 'syllabusMaterials', 'syllabusMCQs', 'topicMCQs',
+        'weeklyTests', 'dailyTests', 'liveTests',
+        'questionBank', 'reasoningBank', 'reasoningV2', 'amendments', 'pyqPapers'
+      ];
+    }
+
+    // Server-maintained summaries & cycle configs: authenticated read, server-only write
+    match /examCycles/{cycleId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    match /leaderboardSummaries/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+    match /syllabusAvailability/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+    match /platformConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin notifications & audit logs
+    match /notifications/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /auditLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Anjalkaran Bookstore & Book Interest collections
+    match /books/{bookId} {
+      allow read: if isAdmin() || resource.data.status in ['PUBLISHED', 'COMING_SOON', 'OUT_OF_STOCK'];
+      allow write: if isAdmin();
+    }
+    match /bookCategories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /bookstoreConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /bookOffers/{offerId} {
+      allow read, write: if isAdmin();
+    }
+    match /bookOrders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+    match /bookStockReservations/{resId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /bookInventoryLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /bookInterestRequests/{mobile} {
+      allow read, write: if isAdmin();
+    }
+    match /shipmentBookings/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /notificationDispatches/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /invoiceCounters/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /refundRequests/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Explicit default-deny for any unknown collection or path
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
 }

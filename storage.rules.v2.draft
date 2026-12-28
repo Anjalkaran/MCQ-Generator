@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// DRAFT Academy 2.0 Firebase Storage Security Rules.
+// DO NOT DEPLOY TO PRODUCTION WITHOUT STAGING VERIFICATION & EXPLICIT OWNER APPROVAL.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && (
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        request.auth.token.email in [
+          'admin@anjalkaran.com',
+          'raamamoorthy@gmail.com',
+          'arulkumaran5566@gmail.com',
+          'shanmugasundaram.tsm@gmail.com'
+        ]
+      );
+    }
+
+    match /temp-materials/{userId}/{fileName} {
+      allow read, write, delete: if request.auth != null && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Study materials: authenticated read only, admin-only write
+    match /study-materials/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Premium protected PDFs: server-signed URLs / admin only
+    match /premium-materials/{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

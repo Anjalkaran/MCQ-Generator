@@ -106,7 +106,7 @@ function OnlineTestContent() {
             Create Your <span className="text-red-600">Exam</span>
           </h1>
           <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-            Select the type of practice session you'd like to begin. Each mode is designed to strengthen specific skills.
+            Select the type of practice session you&apos;d like to begin. Each mode is designed to strengthen specific skills.
           </p>
         </div>
       </FadeIn>

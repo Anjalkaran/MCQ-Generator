@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-12-19T15:06:50.130Z",
+  "bucketName": "anjalkaran-videos-staging",
+  "signedUrlTtlSeconds": 600,
+  "storageStatusBefore": {
+    "totalBytes": 0,
+    "totalGB": 0,
+    "warningLevel": "OK",
+    "message": "Staging R2 storage usage (0 GB) is well within the 10 GB Standard Storage free allowance.",
+    "disclaimer": "Application-level storage warnings provide operational visibility only and do NOT constitute a hard billing cap or guaranteed spending limit."
+  },
+  "checks": [
+    {
+      "step": "Account-level R2_ENDPOINT validated (no bucket appended)",
+      "status": "PASS",
+      "detail": "bucket=anjalkaran-videos-staging, ttl=600s"
+    },
+    {
+      "step": "Authenticate & list staging bucket objects",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "Upload temporary test object",
+      "status": "PASS",
+      "detail": "HTTP 200 key=_staging_healthcheck/r2-probe-1797692491545.txt"
+    },
+    {
+      "step": "Verify object metadata (HEAD)",
+      "status": "PASS",
+      "detail": "HTTP 200, bytes=64, etag=\"6fb155568a8c7688b43027534b15b993\""
+    },
+    {
+      "step": "Authorized signed GET retrieval",
+      "status": "PASS",
+      "detail": "HTTP 200, expiresAt=2026-12-19T15:11:36.866Z (signed URL redacted)"
+    },
+    {
+      "step": "HTTP Range request support (206 Partial Content)",
+      "status": "PASS",
+      "detail": "HTTP 206, Content-Range=bytes 0-9/64"
+    },
+    {
+      "step": "Unsigned direct bucket access DENIED",
+      "status": "PASS",
+      "detail": "HTTP 400"
+    },
+    {
+      "step": "Delete temporary test object",
+      "status": "PASS",
+      "detail": "HTTP 204"
+    },
+    {
+      "step": "Upload A-EP001 Tamil pilot video via presigned PUT",
+      "status": "PASS",
+      "detail": "HTTP 200, key=staging-pilot/a-ep001-ta.mp4, sizeMB=59.68"
+    },
+    {
+      "step": "Verify pilot MP4 HTTP Range seek (first 1 MB)",
+      "status": "PASS",
+      "detail": "HEAD=200, Range=206, Content-Range=bytes 0-1048575/62574866"
+    }
+  ],
+  "pilotUpload": {
+    "objectKey": "staging-pilot/a-ep001-ta.mp4",
+    "sizeBytes": 62574866,
+    "sizeMB": 59.68,
+    "storageWarningAfterUpload": {
+      "totalBytes": 62574866,
+      "totalGB": 0.058,
+      "warningLevel": "OK",
+      "message": "Staging R2 storage usage (0.058 GB) is well within the 10 GB Standard Storage free allowance.",
+      "disclaimer": "Application-level storage warnings provide operational visibility only and do NOT constitute a hard billing cap or guaranteed spending limit."
+    }
+  },
+  "secretsRedacted": true
+}

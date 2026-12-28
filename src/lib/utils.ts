@@ -63,50 +63,138 @@ export function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
+import { resolveExamEntitlement, hasAnyActiveMcqAccess } from '@/lib/subscriptions/entitlements';
+
 export function checkIsPro(userData: UserData | null, targetCategory?: string): boolean {
   if (!userData) return false;
-  
+
   const adminEmail = userData.email;
   const isAdmin = adminEmail ? ADMIN_EMAILS.includes(adminEmail) : false;
   if (isAdmin) return true;
 
-  // IP category is free for everyone
   if (targetCategory && targetCategory.toUpperCase() === 'IP') {
     return true;
   }
 
   const catUpper = userData.examCategory?.toUpperCase();
-  const isProfessionalGroup = catUpper === 'GROUP B';
-  
-  if (isProfessionalGroup) {
+  if (catUpper === 'GROUP B') {
     if (targetCategory) {
       return catUpper === targetCategory.toUpperCase();
     }
     return true;
   }
 
-  if (!userData.isPro) {
-    return false;
+  return hasAnyActiveMcqAccess(userData as any, targetCategory);
+}
+
+export function formatReadableDate(date: any): string {
+  const d = normalizeDate(date);
+  if (!d) return '';
+  return d.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export interface MembershipSummary {
+  tier: 'free' | 'pro' | 'premium' | 'expired';
+  label: string;
+  shortLabel: string;
+  hasTestSeriesAccess: boolean;
+  hasVideoAccess: boolean;
+  isExpired: boolean;
+  validUntil: Date | null;
+  validUntilLabel: string;
+}
+
+export function getMembershipSummary(
+  userData: (UserData & { planTier?: string }) | null,
+  targetCategory?: string
+): MembershipSummary {
+  const validUntil = normalizeDate(userData?.proValidUntil);
+  const validUntilLabel = validUntil ? formatReadableDate(validUntil) : '';
+
+  if (!userData) {
+    return {
+      tier: 'free',
+      label: 'Free Account',
+      shortLabel: 'Free Account',
+      hasTestSeriesAccess: false,
+      hasVideoAccess: false,
+      isExpired: false,
+      validUntil: null,
+      validUntilLabel: '',
+    };
   }
 
-  const proValidUntilDate = normalizeDate(userData.proValidUntil);
-  if (proValidUntilDate && proValidUntilDate <= new Date()) {
-    return false;
+  const isAdmin = userData.email ? ADMIN_EMAILS.includes(userData.email) : false;
+  if (isAdmin) {
+    return {
+      tier: 'premium',
+      label: 'Premium — Video + Test Series',
+      shortLabel: 'Premium',
+      hasTestSeriesAccess: true,
+      hasVideoAccess: true,
+      isExpired: false,
+      validUntil,
+      validUntilLabel: validUntilLabel || 'Admin Access',
+    };
   }
 
-  if (targetCategory) {
-    const targetUpper = targetCategory.toUpperCase();
-    if (targetUpper === 'IP' || targetUpper === 'GROUP B') {
-      return catUpper === targetUpper;
+  const now = new Date();
+  const isExpired = Boolean(validUntil && validUntil <= now);
+  const activePro = checkIsPro(userData, targetCategory);
+
+  if (isExpired && !activePro) {
+    return {
+      tier: 'expired',
+      label: 'Subscription Expired',
+      shortLabel: 'Expired',
+      hasTestSeriesAccess: false,
+      hasVideoAccess: false,
+      isExpired: true,
+      validUntil,
+      validUntilLabel,
+    };
+  }
+
+  if (activePro) {
+    const resolved = resolveExamEntitlement(userData as any, targetCategory || userData.subscribedCategory || userData.examCategory || 'MTS');
+    if (resolved.hasVideoAccess) {
+      return {
+        tier: 'premium',
+        label: resolved.isLegacy ? 'Premium — Video + Test Series' : `${resolved.examCategory} Complete Course`,
+        shortLabel: resolved.isLegacy ? 'Premium' : 'Complete Course',
+        hasTestSeriesAccess: true,
+        hasVideoAccess: true,
+        isExpired: false,
+        validUntil: resolved.validUntil || validUntil,
+        validUntilLabel: resolved.validityLabel || validUntilLabel,
+      };
     }
-    const subCat = (userData.subscribedCategory || userData.examCategory || 'MTS').toUpperCase();
-    if (subCat !== targetUpper) {
-      return false;
-    }
+    return {
+      tier: 'pro',
+      label: resolved.isLegacy ? 'Pro — Test Series' : `${resolved.examCategory} Test Batch`,
+      shortLabel: resolved.isLegacy ? 'Pro' : 'Test Batch',
+      hasTestSeriesAccess: true,
+      hasVideoAccess: false,
+      isExpired: false,
+      validUntil: resolved.validUntil || validUntil,
+      validUntilLabel: resolved.validityLabel || validUntilLabel,
+    };
   }
 
-  // Any paid/pro user has full access to all courses and features (if no targetCategory or matching category)
-  return true;
+  return {
+    tier: 'free',
+    label: 'Free Account',
+    shortLabel: 'Free Account',
+    hasTestSeriesAccess: false,
+    hasVideoAccess: false,
+    isExpired: false,
+    validUntil: null,
+    validUntilLabel: '',
+  };
 }
 
 export function getAllowedExams(userData: UserData | null): string[] {

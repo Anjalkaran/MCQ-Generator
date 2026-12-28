@@ -45,10 +45,12 @@ function MaterialCard({ material, topic }: { material: StudyMaterial, topic?: To
                     )}
                 </div>
                 <CardTitle className="text-sm font-bold leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-primary transition-colors">
-                    {topic?.title || material.fileName}
+                    {(material as any).title || topic?.title || material.fileName}
                 </CardTitle>
-                <CardDescription className="text-[11px] font-medium flex items-center gap-1.5 uppercase tracking-tighter">
-                   {topic?.part || 'General'} • {topic?.examCategories?.join(', ') || 'All Exams'}
+                <CardDescription className="text-[11px] font-medium flex flex-wrap items-center gap-1.5 uppercase tracking-tighter">
+                   <span>{(material as any).part || topic?.part || 'General'}</span>
+                   {(material as any).language && <span>• {(material as any).language}</span>}
+                   {(material as any).materialCategory && <span>• {(material as any).materialCategory}</span>}
                 </CardDescription>
             </CardHeader>
             
@@ -97,50 +99,82 @@ function StudyMaterialContent({ studyMaterials, topics, categories, isLoading, u
     }, [topicIdParam, topics, searchTerm]);
 
     const processedData = useMemo(() => {
-        if (isLoading || !studyMaterials || !topics) return { categorized: {}, byPaper: {}, all: [] };
-        
+        if (isLoading || !studyMaterials) return { categorized: {}, byPaper: {}, all: [] };
+        const safeTopics = topics || [];
+
         const filteredByExam = studyMaterials.filter((m: any) => {
-            const topic = topics.find((t: any) => t.id === m.topicId);
-            if (!topic) return false;
-            return topic.examCategories?.includes(selectedExam as any);
+            // Hide unpublished DRAFT or ARCHIVED study materials from students
+            if (!isAdmin && m.status && String(m.status).toUpperCase() !== 'PUBLISHED') {
+                return false;
+            }
+            const topic = safeTopics.find((t: any) => t.id === m.topicId);
+            if (topic && Array.isArray(topic.examCategories) && topic.examCategories.length > 0) {
+                return topic.examCategories.includes(selectedExam as any);
+            }
+            if (Array.isArray(m.examCategories) && m.examCategories.length > 0) {
+                return m.examCategories.includes(selectedExam as any);
+            }
+            if (m.examCategory) {
+                return String(m.examCategory).toUpperCase() === selectedExam.toUpperCase();
+            }
+            if (typeof m.topicId === 'string' && m.topicId.includes('-')) {
+                const prefix = m.topicId.split('-')[0].toUpperCase();
+                if (['MTS', 'POSTMAN', 'PA', 'IP'].includes(prefix)) {
+                    return prefix === selectedExam.toUpperCase();
+                }
+            }
+            return true;
         });
 
         const searchFiltered = filteredByExam.filter((material: any) => {
-            const topic = topics.find((t: any) => t.id === material.topicId);
+            const topic = safeTopics.find((t: any) => t.id === material.topicId);
             const lowerFilter = searchTerm.toLowerCase();
-            return topic?.title.toLowerCase().includes(lowerFilter) || material.fileName.toLowerCase().includes(lowerFilter);
+            if (!lowerFilter) return true;
+            return (
+                topic?.title?.toLowerCase().includes(lowerFilter) ||
+                material.title?.toLowerCase().includes(lowerFilter) ||
+                material.topicName?.toLowerCase().includes(lowerFilter) ||
+                material.subjectName?.toLowerCase().includes(lowerFilter) ||
+                material.fileName?.toLowerCase().includes(lowerFilter)
+            );
         });
 
         // Group by Category
         const byCat: Record<string, { category: Category | undefined, materials: { material: StudyMaterial, topic?: Topic }[] }> = {};
         searchFiltered.forEach((m: any) => {
-            const topic = topics.find((t: any) => t.id === m.topicId);
-            const catId = topic?.categoryId || 'uncategorized';
+            const topic = safeTopics.find((t: any) => t.id === m.topicId);
+            const resolvedTopic = topic || (m.topicName ? ({ id: m.topicId, title: m.topicName, part: m.part || 'Syllabus Guide', examCategories: [selectedExam] } as any) : undefined);
+            const catId = topic?.categoryId || m.subjectName || 'general-guides';
             if (!byCat[catId]) {
                 byCat[catId] = { 
-                    category: categories.find((c: any) => c.id === catId), 
+                    category: (categories || []).find((c: any) => c.id === catId) || ({ id: catId, name: m.subjectName || 'Study Guides & Notes' } as any), 
                     materials: [] 
                 };
             }
-            byCat[catId].materials.push({ material: m, topic });
+            byCat[catId].materials.push({ material: m, topic: resolvedTopic });
         });
 
         // Group by Paper/Part
         const byPaper: Record<string, { materials: { material: StudyMaterial, topic?: Topic }[] }> = {};
         searchFiltered.forEach((m: any) => {
-            const topic = topics.find((t: any) => t.id === m.topicId);
-            const paper = topic?.part || 'Other';
+            const topic = safeTopics.find((t: any) => t.id === m.topicId);
+            const resolvedTopic = topic || (m.topicName ? ({ id: m.topicId, title: m.topicName, part: m.part || 'Syllabus Guide', examCategories: [selectedExam] } as any) : undefined);
+            const paper = topic?.part || m.part || 'Syllabus Guides';
             if (!byPaper[paper]) byPaper[paper] = { materials: [] };
-            byPaper[paper].materials.push({ material: m, topic });
+            byPaper[paper].materials.push({ material: m, topic: resolvedTopic });
         });
 
         return { 
             categorized: byCat, 
             byPaper, 
-            all: searchFiltered.map((m: any) => ({ material: m, topic: topics.find((t: any) => t.id === m.topicId) })) 
+            all: searchFiltered.map((m: any) => {
+                const topic = safeTopics.find((t: any) => t.id === m.topicId);
+                const resolvedTopic = topic || (m.topicName ? ({ id: m.topicId, title: m.topicName, part: m.part || 'Syllabus Guide', examCategories: [selectedExam] } as any) : undefined);
+                return { material: m, topic: resolvedTopic };
+            }) 
         };
 
-    }, [studyMaterials, topics, categories, searchTerm, isLoading, selectedExam]);
+    }, [studyMaterials, topics, categories, searchTerm, isLoading, selectedExam, isAdmin]);
 
     if (isLoading) {
         return (

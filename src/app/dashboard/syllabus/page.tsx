@@ -1,44 +1,64 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 import { SyllabusExplorer } from '@/components/dashboard/syllabus-explorer';
 import { useDashboard } from '@/context/dashboard-context';
-import { BookOpen, Loader2 } from 'lucide-react';
+import { t } from '@/lib/i18n/translations';
+import { Loader2, Video, FileText, Archive, Scale, Bookmark } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
-import { ADMIN_EMAILS } from '@/lib/constants';
+const LEARN_SUBLINKS = [
+  { key: 'qa.videoClasses', href: '/dashboard/video-classes', icon: Video },
+  { key: 'qa.studyNotes', href: '/dashboard/study-material', icon: FileText },
+  { key: 'learn.pyqs', href: '/dashboard/pyq', icon: Archive },
+  { key: 'learn.amendments', href: '/dashboard/amendments', icon: Scale },
+  { key: 'learn.bookmarks', href: '/dashboard/bookmarks', icon: Bookmark },
+];
 
-function SyllabusContent({ userData, isAdmin }: { userData: any; isAdmin: boolean }) {
+function SyllabusContent() {
+  const { userData, isAdmin, preferredLanguage } = useDashboard();
   const searchParams = useSearchParams();
   const queryCategory = searchParams.get('category');
   let examCategory = queryCategory || userData?.examCategory || 'MTS';
 
-  // Protection logic: Ensure users can only view syllabi for their group
   const subCat = userData?.examCategory || 'MTS';
   const isProfessionalGroup = subCat === 'IP' || subCat === 'GROUP B';
   const isGeneralGroup = subCat === 'MTS' || subCat === 'POSTMAN' || subCat === 'PA';
-  
+
   const isTargetProfessional = examCategory === 'IP' || examCategory === 'GROUP B';
   const isTargetGeneral = examCategory === 'MTS' || examCategory === 'POSTMAN' || examCategory === 'PA';
 
-  const isAllowed = isAdmin || (isProfessionalGroup && isTargetProfessional) || (isGeneralGroup && isTargetGeneral);
+  const isAllowed =
+    isAdmin ||
+    (isProfessionalGroup && isTargetProfessional) ||
+    (isGeneralGroup && isTargetGeneral);
 
   if (!isAllowed) {
-    // If not allowed, fallback to their authorized default category
     examCategory = subCat;
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-            <BookOpen className="h-6 w-6" />
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 lg:text-4xl">
-            Syllabus wise test
-          </h1>
-        </div>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">{t(preferredLanguage, 'learn.title')}</h1>
+      </div>
+
+      {/* Wrapped Learn Module Shortcuts — zero horizontal clipping on mobile */}
+      <div className="flex flex-wrap items-center gap-2">
+        {LEARN_SUBLINKS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:border-[#D62927]/40 hover:text-[#D62927]"
+            >
+              <Icon className="h-3.5 w-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+              <span>{t(preferredLanguage, item.key)}</span>
+            </Link>
+          );
+        })}
       </div>
 
       <SyllabusExplorer examCategory={examCategory} isAdmin={isAdmin} />
@@ -47,24 +67,25 @@ function SyllabusContent({ userData, isAdmin }: { userData: any; isAdmin: boolea
 }
 
 export default function SyllabusPage() {
-  const { userData, isLoading } = useDashboard();
+  const { isLoading } = useDashboard();
 
   if (isLoading) {
     return (
       <div className="flex h-64 w-full items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 border-4 border-red-200 border-t-red-600 rounded-full animate-spin" />
-          <p className="text-slate-500 animate-pulse">Loading Syllabus...</p>
-        </div>
+        <Loader2 className="h-8 w-8 animate-spin text-[#D62927]" />
       </div>
     );
   }
 
-  const isAdmin = userData?.email ? ADMIN_EMAILS.includes(userData.email) : false;
-
   return (
-    <React.Suspense fallback={<div className="flex h-64 w-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-red-600" /></div>}>
-      <SyllabusContent userData={userData} isAdmin={isAdmin} />
+    <React.Suspense
+      fallback={
+        <div className="flex h-64 w-full items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#D62927]" />
+        </div>
+      }
+    >
+      <SyllabusContent />
     </React.Suspense>
   );
 }

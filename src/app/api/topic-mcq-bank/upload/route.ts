@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getFirebaseDb, admin } from '@/lib/firebase-admin';
 import { ADMIN_EMAILS } from '@/lib/constants';
+import { invalidateSyllabusAvailabilityCache } from '@/lib/syllabus/availability-server';
 
 /**
  * @fileOverview API route to handle multi-file uploads for Topic-Specific MCQs.
@@ -81,6 +82,7 @@ export async function POST(request: Request) {
         };
 
         const docRef = await db.collection('topicMCQs').add(docData);
+        await invalidateSyllabusAvailabilityCache(db);
 
         return NextResponse.json({
             message: 'Topic MCQs uploaded successfully.',

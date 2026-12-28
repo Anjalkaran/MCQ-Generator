@@ -1,0 +1,199 @@
+rules_version = '2';
+
+// DRAFT Academy 2.0 Firestore Security Rules (Matched 100% to live app collections).
+// DO NOT DEPLOY TO PRODUCTION WITHOUT STAGING VERIFICATION & EXPLICIT OWNER APPROVAL.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email in [
+          'admin@anjalkaran.com',
+          'raamamoorthy@gmail.com',
+          'arulkumaran5566@gmail.com',
+          'shanmugasundaram.tsm@gmail.com'
+        ]
+      );
+    }
+
+    // Users: students can read their own profile and update non-entitlement fields only
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && !('isPro' in request.resource.data) && !('planTier' in request.resource.data);
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'isPro', 'proValidUntil', 'subscribedCategory', 'planTier', 'activePlanId', 'lastPaymentId'
+        ])
+      );
+      allow delete: if isAdmin();
+
+      match /devices/{deviceId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /studyPlanner/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Payments & Payment Events: read own payments only, writes strictly server-side (Admin SDK)
+    match /payments/{paymentId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /paymentEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Student private learning history (supports both live `mcqHistory` and additive `examHistory`)
+    match /mcqHistory/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /examHistory/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /generatedQuizzes/{quizId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /bookmarks/{docId} {
+      allow read, write: if isAdmin() || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid));
+    }
+
+    match /userPlanners/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /feedback/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /mcq_reports/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /mcqReports/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /qnaUsage/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /materialDownloads/{docId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Automated MCQ Audit, Corrections & Versioning: strictly Admin-only
+    match /mcqAuditMeta/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditCorrections/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /mcqAuditCorrectionsArchive/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /reasoningExamAttempts/{attemptId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+    match /mcqAuditGenerated/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /questionVersions/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Curriculum & learning catalog: authenticated read, admin-only write
+    match /{catalogCollection}/{docId} {
+      allow read: if isSignedIn() && catalogCollection in [
+        'categories', 'topics', 'syllabi', 'videoClasses', 'lessons',
+        'studyMaterials', 'syllabusMaterials', 'syllabusMCQs', 'topicMCQs',
+        'weeklyTests', 'dailyTests', 'liveTests', 'liveTestBank',
+        'questionBank', 'reasoningBank', 'reasoningV2', 'amendments', 'pyqPapers'
+      ];
+      allow write: if isAdmin() && catalogCollection in [
+        'categories', 'topics', 'syllabi', 'videoClasses', 'lessons',
+        'studyMaterials', 'syllabusMaterials', 'syllabusMCQs', 'topicMCQs',
+        'weeklyTests', 'dailyTests', 'liveTests', 'liveTestBank',
+        'questionBank', 'reasoningBank', 'reasoningV2', 'amendments', 'pyqPapers'
+      ];
+    }
+
+    // Admin notifications & audit logs
+    match /notifications/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /auditLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Anjalkaran Bookstore collections
+    match /books/{bookId} {
+      allow read: if isAdmin() || resource.data.status in ['PUBLISHED', 'COMING_SOON', 'OUT_OF_STOCK'];
+      allow write: if isAdmin();
+    }
+    match /bookCategories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /bookstoreConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /bookOffers/{offerId} {
+      allow read, write: if isAdmin();
+    }
+    match /bookOrders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+    match /bookStockReservations/{resId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /bookInventoryLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /users/{userId}/addresses/{addressId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+    match /bookInterestRequests/{mobile} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

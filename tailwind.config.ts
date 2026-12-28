@@ -11,11 +11,21 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-sans)', ...fontFamily.sans],
-        headline: ['var(--font-sans)', ...fontFamily.sans],
+        sans: ['var(--font-sans)', 'var(--font-tamil)', 'var(--font-hindi)', ...fontFamily.sans],
+        headline: ['var(--font-sans)', 'var(--font-tamil)', 'var(--font-hindi)', ...fontFamily.sans],
+        tamil: ['var(--font-tamil)', 'var(--font-sans)', ...fontFamily.sans],
+        hindi: ['var(--font-hindi)', 'var(--font-sans)', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {
+        brand: {
+          red: '#D62927',
+          navy: '#0F172A',
+          bg: '#F8FAFC',
+          gold: '#E8B529',
+          lightRed: '#FCE8E9',
+          success: '#15803D',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

@@ -19,5 +19,29 @@ env:
     value: rzp_live_TvxRgh226kOcC9
   - variable: RAZORPAY_WEBHOOK_SECRET
     secret: RAZORPAY_WEBHOOK_SECRET
+  - variable: R2_ACCOUNT_ID
+    secret: R2_ACCOUNT_ID
+    availability:
+      - RUNTIME
+  - variable: R2_ACCESS_KEY_ID
+    secret: R2_ACCESS_KEY_ID
+    availability:
+      - RUNTIME
+  - variable: R2_SECRET_ACCESS_KEY
+    secret: R2_SECRET_ACCESS_KEY
+    availability:
+      - RUNTIME
+  - variable: R2_BUCKET_NAME
+    secret: R2_BUCKET_NAME
+    availability:
+      - RUNTIME
+  - variable: R2_ENDPOINT
+    secret: R2_ENDPOINT
+    availability:
+      - RUNTIME
+  - variable: R2_SIGNED_URL_TTL_SECONDS
+    secret: R2_SIGNED_URL_TTL_SECONDS
+    availability:
+      - RUNTIME
 
 

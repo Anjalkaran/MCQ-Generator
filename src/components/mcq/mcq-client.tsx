@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import type { MCQData, MCQHistory, MCQ } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Clock, PlusCircle, Loader2, CheckCircle, XCircle, Lightbulb, Save } from "lucide-react";
+import { Clock, PlusCircle, Loader2, CheckCircle, XCircle, Lightbulb, Save, Flag, Grid, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getGeneratedQuiz, saveMCQHistory } from "@/lib/firestore";
 import { getFirebaseAuth } from "@/lib/firebase";
@@ -67,6 +67,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
   const [quizData, setQuizData] = useState<MCQData | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: string }>({});
+  const [displayLang, setDisplayLang] = useState<'en' | 'ta' | 'hi'>('en');
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,6 +75,9 @@ export function MCQClient({ topicId }: MCQClientProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [showResumeDialog, setShowResumeDialog] = useState(false);
   const [savedSession, setSavedSession] = useState<any>(null);
+  const [markedForReview, setMarkedForReview] = useState<Record<number, boolean>>({});
+  const [showNavigator, setShowNavigator] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const quizStartTimeRef = useRef<number | null>(null);
 
@@ -141,7 +145,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
         toast({ title: "Submission Error", description: "There was an issue saving your results. Please try again or contact support.", variant: "destructive" });
         setIsSubmitting(false);
     }
-  }, [quizData, selectedAnswers, router, topicId, currentUser, toast]);
+  }, [quizData, selectedAnswers, router, topicId, currentUser, toast, SESSION_KEY]);
 
   useEffect(() => {
     setIsClient(true);
@@ -173,7 +177,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
     };
 
     fetchQuizData();
-  }, [topicId, router, toast]);
+  }, [topicId, router, toast, SESSION_KEY]);
   
   useEffect(() => {
     if (timeLeft === 0) {
@@ -199,7 +203,19 @@ export function MCQClient({ topicId }: MCQClientProps) {
             clearInterval(timerRef.current);
         }
     };
-}, [timeLeft, handleFinish, toast]);
+}, [timeLeft, handleFinish, toast, SESSION_KEY, showResumeDialog]);
+
+  const isFormalExam = Boolean(quizData?.isMockTest || quizData?.liveTestId || quizData?.weeklyTestId);
+
+  useEffect(() => {
+    if (!isFormalExam || isSubmitting) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isFormalExam, isSubmitting]);
 
   const handleExtendTime = () => {
     if (timeLeft !== null && timeExtensionsUsed < MAX_TIME_EXTENSIONS) {
@@ -294,8 +310,8 @@ export function MCQClient({ topicId }: MCQClientProps) {
   }
 
   const handleAnswerSelect = (value: string) => {
-    // Prevent changing the answer once selected for the current question
-    if (selectedAnswers[currentQuestionIndex]) return;
+    // In Practice Mode lock after first reveal; in Formal Mock Exam students can freely change answers
+    if (!isFormalExam && selectedAnswers[currentQuestionIndex]) return;
 
     setSelectedAnswers({
       ...selectedAnswers,
@@ -308,57 +324,180 @@ export function MCQClient({ topicId }: MCQClientProps) {
   const isArithmeticQuestion = quizData.isMockTest && currentQuestion.topic?.toLowerCase().includes('arithmetic');
   const explanationLabel = isArithmeticQuestion ? "View Solution" : "View Explanation";
 
+  // Strict Examination Mode Separation:
+  // Formal Mock / Live / Weekly Exams NEVER disclose correct answers or explanations before final submission.
+  const revealFeedback = !isFormalExam && isQuestionAnswered;
+  const answeredCount = Object.keys(selectedAnswers).length;
+
+  const toggleMarkForReview = () => {
+    setMarkedForReview((prev) => ({ ...prev, [currentQuestionIndex]: !prev[currentQuestionIndex] }));
+  };
+
+  const clearCurrentResponse = () => {
+    setSelectedAnswers((prev) => {
+      const next = { ...prev };
+      delete next[currentQuestionIndex];
+      return next;
+    });
+  };
+
+  const localizedVariant =
+    displayLang !== 'en' ? (currentQuestion as any)?.translations?.[displayLang] : null;
+  const hasTranslatedQuestion = Boolean(localizedVariant?.question);
+  const displayQuestionHtml = localizedVariant?.question || currentQuestion.question;
+  const displayOptions: string[] =
+    Array.isArray(localizedVariant?.options) && localizedVariant.options.length === currentQuestion.options.length
+      ? localizedVariant.options
+      : currentQuestion.options;
+  const displaySolutionHtml = localizedVariant?.solution || currentQuestion.solution;
+
+  const uiLabels = {
+    en: {
+      mode: isFormalExam ? 'Formal Mock Exam' : 'Practice Mode',
+      qOf: `Question ${currentQuestionIndex + 1} of ${quizMcqs.length}`,
+      navigator: 'Navigator',
+      explanation: isArithmeticQuestion ? 'View Solution' : 'View Explanation',
+      prev: 'Previous',
+      next: 'Next',
+      finish: isFormalExam ? 'Submit Exam' : 'Finish Practice',
+      fallback: '',
+    },
+    ta: {
+      mode: isFormalExam ? 'முழு மாதிரித் தேர்வு' : 'பயிற்சி முறை',
+      qOf: `கேள்வி ${currentQuestionIndex + 1} / ${quizMcqs.length}`,
+      navigator: 'வழிகாட்டி',
+      explanation: isArithmeticQuestion ? 'தீர்வைக் காண்க' : 'விளக்கத்தைக் காண்க',
+      prev: 'முந்தைய',
+      next: 'அடுத்து',
+      finish: isFormalExam ? 'தேர்வை சமர்ப்பி' : 'பயிற்சியை முடி',
+      fallback: 'தமிழ் மொழிபெயர்ப்பு இல்லை — ஆங்கிலம் காட்டப்படுகிறது',
+    },
+    hi: {
+      mode: isFormalExam ? 'मॉक परीक्षा' : 'अभ्यास मोड',
+      qOf: `प्रश्न ${currentQuestionIndex + 1} / ${quizMcqs.length}`,
+      navigator: 'नेविगेटर',
+      explanation: isArithmeticQuestion ? 'हल देखें' : 'व्याख्या देखें',
+      prev: 'पिछला',
+      next: 'अगला',
+      finish: isFormalExam ? 'परीक्षा जमा करें' : 'अभ्यास समाप्त करें',
+      fallback: 'हिंदी अनुवाद उपलब्ध नहीं — अंग्रेजी प्रदर्शित है',
+    },
+  }[displayLang];
+
   return (
-    <Card className="w-full shadow-lg">
-      <CardHeader>
-        <div className="flex justify-between items-start">
-            <div>
-                <CardTitle className="text-2xl font-headline">{topic.title}</CardTitle>
-                <CardDescription>
-                Question {currentQuestionIndex + 1} of {quizMcqs.length}
-                </CardDescription>
+    <Card className="w-full shadow-sm border-slate-200 bg-white">
+      <CardHeader className="space-y-3 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Badge
+              variant="secondary"
+              className={cn(
+                'text-[11px] font-bold shrink-0',
+                isFormalExam
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-emerald-50 text-[#15803D] border border-emerald-200'
+              )}
+            >
+              {uiLabels.mode}
+            </Badge>
+            <span className="text-xs sm:text-sm font-semibold text-slate-600 whitespace-nowrap">
+              {uiLabels.qOf}
+            </span>
+          </div>
+
+          {timeLeft !== null && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FCE8E9] text-[#D62927] font-mono text-sm font-bold whitespace-nowrap shrink-0">
+              <Clock className="h-4 w-4 shrink-0" />
+              <span>{formatTime(timeLeft)}</span>
             </div>
-            <div className="flex items-center gap-2">
-                <BookmarkButton mcq={currentQuestion} topicId={topicId} />
-                <MCQCommentDialog 
-                  questionId={currentQuestion.questionId || topicId + currentQuestionIndex} 
-                  mode="personal"
-                />
-                <MCQCommentDialog 
-                  questionId={currentQuestion.questionId || topicId + currentQuestionIndex} 
-                  mcq={currentQuestion}
-                  topicId={topicId}
-                  mode="admin"
-                />
-                {timeLeft !== null && (
-                    <div className="flex items-center gap-2 ml-2">
-                        <div className="flex items-center gap-2 text-lg font-semibold text-primary">
-                            <Clock className="h-6 w-6" />
-                            <span>{formatTime(timeLeft)}</span>
-                        </div>
-                         <Button 
-                            size="icon" 
-                            variant="ghost" 
-                            onClick={handleExtendTime}
-                            disabled={timeExtensionsUsed >= MAX_TIME_EXTENSIONS}
-                            aria-label="Extend Time"
-                         >
-                            <PlusCircle className="h-5 w-5" />
-                        </Button>
-                        <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="ml-2 gap-2"
-                            onClick={handleSaveAndExit}
-                        >
-                            <Save className="h-4 w-4" />
-                            <span className="hidden sm:inline">Save & Exit</span>
-                        </Button>
-                    </div>
-                )}
-            </div>
+          )}
         </div>
-        <Progress value={progress} className="mt-4" />
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-lg sm:text-xl font-bold text-[#0F172A] leading-snug">
+            {topic.title}
+          </CardTitle>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs" role="group" aria-label="Question Language">
+              {(['en', 'ta', 'hi'] as const).map((langCode) => (
+                <button
+                  key={langCode}
+                  type="button"
+                  onClick={() => setDisplayLang(langCode)}
+                  className={cn(
+                    'px-2 py-1 rounded-md font-semibold transition-colors',
+                    displayLang === langCode
+                      ? 'bg-[#D62927] text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  )}
+                >
+                  {langCode === 'en' ? 'EN' : langCode === 'ta' ? 'தமிழ்' : 'हिंदी'}
+                </button>
+              ))}
+            </div>
+            <BookmarkButton mcq={currentQuestion} topicId={topicId} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowNavigator((v) => !v)}
+              className="min-h-[36px] text-xs gap-1.5"
+            >
+              <Grid className="h-3.5 w-3.5" />
+              <span>{uiLabels.navigator}</span>
+            </Button>
+            {timeLeft !== null && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-[36px] text-xs gap-1.5"
+                onClick={handleSaveAndExit}
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Save &amp; Exit</span>
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {showNavigator && (
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2">
+            <div className="flex items-center justify-between text-xs text-slate-600">
+              <span className="font-semibold text-[#0F172A]">Question Navigator</span>
+              <span>Answered: {answeredCount}/{quizMcqs.length}</span>
+            </div>
+            <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+              {quizMcqs.map((_, idx) => {
+                const isAnswered = Boolean(selectedAnswers[idx]);
+                const isMarked = Boolean(markedForReview[idx]);
+                const isCurrent = idx === currentQuestionIndex;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setCurrentQuestionIndex(idx);
+                      setShowNavigator(false);
+                    }}
+                    className={cn(
+                      'h-9 rounded-lg text-xs font-bold border transition-colors',
+                      isCurrent && 'ring-2 ring-[#D62927]',
+                      isMarked
+                        ? 'bg-amber-100 text-amber-900 border-amber-300'
+                        : isAnswered
+                        ? 'bg-emerald-100 text-[#15803D] border-emerald-300'
+                        : 'bg-white text-slate-700 border-slate-200'
+                    )}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <Progress value={progress} className="h-2" />
       </CardHeader>
 
       <AlertDialog open={showResumeDialog} onOpenChange={setShowResumeDialog}>
@@ -366,7 +505,7 @@ export function MCQClient({ topicId }: MCQClientProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Resume Previous Session?</AlertDialogTitle>
             <AlertDialogDescription>
-              We found a saved progress for this exam. Would you like to resume where you left off or start a new attempt?
+              We found saved progress for this exam. Would you like to resume where you left off or start a new attempt?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -375,17 +514,43 @@ export function MCQClient({ topicId }: MCQClientProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={showSubmitConfirm} onOpenChange={setShowSubmitConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Submit Examination?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have answered {answeredCount} of {quizMcqs.length} questions. Answers and explanations will be revealed after final submission.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Continue Exam</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleFinish}
+              className="bg-[#D62927] hover:bg-[#b8201e] text-white"
+            >
+              Confirm Submit
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <CardContent>
-        <div className="font-semibold text-lg mb-4" dangerouslySetInnerHTML={{ __html: currentQuestion.question }} />
+        {displayLang !== 'en' && !hasTranslatedQuestion && (
+          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900">
+            {uiLabels.fallback}
+          </div>
+        )}
+        <div className="font-semibold text-base sm:text-lg mb-4 text-[#0F172A] leading-relaxed break-words" dangerouslySetInnerHTML={{ __html: displayQuestionHtml }} />
         {quizData.isMockTest && currentQuestion.topic && (
             <Badge variant="outline" className="mb-4">Topic: {currentQuestion.topic}</Badge>
         )}
         <RadioGroup
           key={currentQuestionIndex}
-          value={userAnswer}
+          value={userAnswer || ''}
           onValueChange={handleAnswerSelect}
-          className="space-y-4"
-          disabled={isQuestionAnswered}
+          className="space-y-3"
+          disabled={!isFormalExam && isQuestionAnswered}
         >
           {currentQuestion.options.map((option, index) => {
               const isTheCorrectAnswer = normalizeAnswer(currentQuestion.correctAnswer) === normalizeAnswer(option);
@@ -394,52 +559,93 @@ export function MCQClient({ topicId }: MCQClientProps) {
               return (
                 <div key={index}
                     className={cn(
-                        "flex items-center gap-3 p-3 rounded-md border transition-colors",
-                        isQuestionAnswered && isTheCorrectAnswer ? "bg-green-100 border-green-300 dark:bg-green-900/30 dark:border-green-700" : "",
-                        isQuestionAnswered && isUserChoice && !isTheCorrectAnswer ? "bg-red-100 border-red-300 dark:bg-red-900/30 dark:border-red-700" : ""
+                        "flex items-center gap-3 p-3.5 min-h-[48px] rounded-xl border transition-colors",
+                        isFormalExam && isUserChoice ? "bg-[#FCE8E9]/50 border-[#D62927]" : "",
+                        revealFeedback && isTheCorrectAnswer ? "bg-green-100 border-green-300" : "",
+                        revealFeedback && isUserChoice && !isTheCorrectAnswer ? "bg-red-100 border-red-300" : ""
                     )}
                 >
-                    <RadioGroupItem value={option} id={`option-${index}`} />
-                    <Label htmlFor={`option-${index}`} className="text-base flex-1 cursor-pointer">
-                        {option}
+                    <RadioGroupItem value={option} id={`option-${index}`} className="shrink-0" />
+                    <Label htmlFor={`option-${index}`} className="text-sm sm:text-base flex-1 cursor-pointer leading-snug break-words">
+                        {displayOptions[index] || option}
                     </Label>
-                    {isQuestionAnswered && isTheCorrectAnswer && <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />}
-                    {isQuestionAnswered && isUserChoice && !isTheCorrectAnswer && <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />}
+                    {revealFeedback && isTheCorrectAnswer && <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />}
+                    {revealFeedback && isUserChoice && !isTheCorrectAnswer && <XCircle className="w-5 h-5 text-red-600 shrink-0" />}
                 </div>
               )
           })}
         </RadioGroup>
 
-        {isQuestionAnswered && currentQuestion.solution && (
+        {/* Formal Exam Controls: Mark for Review & Clear Response */}
+        {isFormalExam && (
+          <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={toggleMarkForReview}
+              className={cn(
+                'min-h-[40px] text-xs font-semibold gap-1.5',
+                markedForReview[currentQuestionIndex] && 'bg-amber-50 border-amber-300 text-amber-900'
+              )}
+            >
+              <Flag className="h-3.5 w-3.5" />
+              {markedForReview[currentQuestionIndex] ? 'Marked for Review' : 'Mark for Review'}
+            </Button>
+            {isQuestionAnswered && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={clearCurrentResponse}
+                className="min-h-[40px] text-xs font-semibold text-slate-600 gap-1.5"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Clear Response
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* Explanations are strictly shown ONLY in Practice Mode before submission */}
+        {revealFeedback && displaySolutionHtml && (
             <Accordion type="single" collapsible className="w-full mt-4">
                 <AccordionItem value="item-1">
                     <AccordionTrigger>
                         <div className="flex items-center gap-2 text-primary">
                             <Lightbulb className="w-5 h-5" />
-                            <span className="font-semibold">{explanationLabel}</span>
+                            <span className="font-semibold">{uiLabels.explanation}</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent>
-                        <div className="p-4 bg-muted/50 rounded-lg border prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: currentQuestion.solution }}/>
+                        <div className="p-4 bg-muted/50 rounded-lg border prose prose-sm max-w-none whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: displaySolutionHtml }}/>
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
         )}
 
       </CardContent>
-      <CardFooter className="justify-between">
-        <Button onClick={handlePrevious} variant="outline" disabled={isFirstQuestion || isSubmitting}>
-            Previous
+      <CardFooter className="justify-between gap-2 border-t pt-4">
+        <Button onClick={handlePrevious} variant="outline" disabled={isFirstQuestion || isSubmitting} className="min-h-[44px]">
+            {uiLabels.prev}
         </Button>
         <div className="flex gap-2">
             {isLastQuestion ? (
-            <Button onClick={handleFinish} disabled={!isQuestionAnswered || isSubmitting}>
+            <Button
+              onClick={() => (isFormalExam ? setShowSubmitConfirm(true) : handleFinish())}
+              disabled={(!isFormalExam && !isQuestionAnswered) || isSubmitting}
+              className="min-h-[44px] bg-[#D62927] hover:bg-[#b8201e] text-white font-semibold"
+            >
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
-                Finish Exam
+                {uiLabels.finish}
             </Button>
             ) : (
-                <Button onClick={handleNext} disabled={!isQuestionAnswered || isSubmitting}>
-                Next
+                <Button
+                  onClick={handleNext}
+                  disabled={(!isFormalExam && !isQuestionAnswered) || isSubmitting}
+                  className="min-h-[44px] bg-[#0F172A] hover:bg-slate-800 text-white font-semibold"
+                >
+                {uiLabels.next}
                 </Button>
             )}
         </div>

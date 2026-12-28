@@ -201,7 +201,7 @@ function DailyTestSpotlight({ test }: { test: DailyTest }) {
     return (
         <Card className="relative overflow-hidden border-2 border-red-500/20 bg-gradient-to-br from-white via-white to-red-50/30 shadow-2xl rounded-[2.5rem]">
             <div className="absolute top-0 right-0 p-8">
-                <Badge className="bg-red-600 text-white animate-bounce shadow-lg shadow-red-500/20 border-none px-4 py-1.5 rounded-full font-bold">TODAY'S SPECIAL</Badge>
+                <Badge className="bg-red-600 text-white animate-bounce shadow-lg shadow-red-500/20 border-none px-4 py-1.5 rounded-full font-bold">TODAY&apos;S SPECIAL</Badge>
             </div>
             
             <div className="grid md:grid-cols-5 gap-0 items-stretch">
@@ -223,7 +223,7 @@ function DailyTestSpotlight({ test }: { test: DailyTest }) {
                             {test.title}
                         </h2>
                         <p className="text-slate-500 text-lg leading-relaxed max-w-xl">
-                            Challenge yourself with today's specialized assessment. Fresh questions designed to test your core conceptual understanding.
+                            Challenge yourself with today&apos;s specialized assessment. Fresh questions designed to test your core conceptual understanding.
                         </p>
                     </div>
 

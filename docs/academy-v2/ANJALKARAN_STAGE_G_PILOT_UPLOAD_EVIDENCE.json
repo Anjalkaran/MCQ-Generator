@@ -1,0 +1,100 @@
+{
+  "timestamp": "2026-12-27T16:46:02.800Z",
+  "bucket": "anjalkaran-videos-prod",
+  "uploadResults": [
+    {
+      "id": "a-ep001-mp4",
+      "objectKey": "pilot/a-ep001/ANJALKARAN_A_EP001_V5_TAMIL_PILOT.mp4",
+      "sha256": "cb33e32bac8db0ea6b94323514a024f76eaae5efc7042b15093f7899035b2390",
+      "status": "UPLOADED",
+      "bytes": 53250034,
+      "etag": "\"279efccacaba5b29f441e3c2dc57786e\""
+    },
+    {
+      "id": "a-ep001-srt",
+      "objectKey": "pilot/a-ep001/A_EP001_V5_TAMIL_PILOT.srt",
+      "sha256": "20ead14035b1196ec3810543168f931883d0bc2fab9e01fd9013fe73e326f618",
+      "status": "UPLOADED",
+      "bytes": 10183,
+      "etag": "W/\"aceeac509f5919e381d6b3c74e71c1f9\""
+    },
+    {
+      "id": "a-ep001-srt-vtt",
+      "objectKey": "pilot/a-ep001/A_EP001_V5_TAMIL_PILOT.vtt",
+      "sha256": "465df8a18650c885475108c326957f4c4a3e6c947887a828422bccf0b734aacf",
+      "status": "UPLOADED",
+      "bytes": 9968,
+      "etag": "\"e443e167882c256754ff687f2c27afc6\""
+    },
+    {
+      "id": "b-math-ep002-1080p",
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_DIGITAL_PEN_PILOT_TA_1080P.mp4",
+      "sha256": "a88450e4cd2defc97acf552dc69ae131c860654a0de2c94e9f8b9d8121fb371e",
+      "status": "UPLOADED",
+      "bytes": 9948017,
+      "etag": "\"ea75809733c50c8d3bdfa2ea35cd5d9d\""
+    },
+    {
+      "id": "b-math-ep002-360p",
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_DIGITAL_PEN_PILOT_TA_360P.mp4",
+      "sha256": "048604f514b9b48c46195e8a9504de1cd2ba3141a1de4d448cefef66359c5b6f",
+      "status": "UPLOADED",
+      "bytes": 6404994,
+      "etag": "\"b7af06f576ff3dd75c3036d7d7ae6821\""
+    },
+    {
+      "id": "b-math-ep002-srt",
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_TA.srt",
+      "sha256": "13a16b31ed97629bbd4e9d774ae1e1c285fc3ffe4eee78b37b214aecfe28b983",
+      "status": "UPLOADED",
+      "bytes": 1675,
+      "etag": "W/\"0b4fb2d1566be0ae7f8507fc4d7c97c0\""
+    },
+    {
+      "id": "b-math-ep002-srt-vtt",
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_TA.vtt",
+      "sha256": "179d2c395fe53a4fc79da9303c53fa034268c7101aad22c2fc1a76d8edd6f91f",
+      "status": "UPLOADED",
+      "bytes": 1628,
+      "etag": "\"204a5f07e368c909be16997404022d44\""
+    }
+  ],
+  "benchmarks": [
+    {
+      "objectKey": "pilot/a-ep001/ANJALKARAN_A_EP001_V5_TAMIL_PILOT.mp4",
+      "startupHttpStatus": 206,
+      "startupBytes": 131072,
+      "startupLatencyMs": 643,
+      "seekHttpStatus": 206,
+      "seekBytes": 262144,
+      "seekLatencyMs": 1302
+    },
+    {
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_DIGITAL_PEN_PILOT_TA_1080P.mp4",
+      "startupHttpStatus": 206,
+      "startupBytes": 131072,
+      "startupLatencyMs": 460,
+      "seekHttpStatus": 206,
+      "seekBytes": 262144,
+      "seekLatencyMs": 544
+    },
+    {
+      "objectKey": "pilot/b-math-ep002/B_MATH_EP002_STAGE_C_V2_DIGITAL_PEN_PILOT_TA_360P.mp4",
+      "startupHttpStatus": 206,
+      "startupBytes": 131072,
+      "startupLatencyMs": 470,
+      "seekHttpStatus": 206,
+      "seekBytes": 262144,
+      "seekLatencyMs": 428
+    }
+  ],
+  "storageUsage": {
+    "totalBytes": 69626499,
+    "totalGB": 0.07,
+    "totalDecimalGB": 0.0696,
+    "totalBinaryGiB": 0.0648,
+    "warningLevel": "OK",
+    "message": "Staging R2 storage usage (0.0696 GB decimal / 0.0648 GiB binary) is well within the 10 GB Standard Storage free allowance.",
+    "disclaimer": "Application-level storage warnings provide operational visibility only and do NOT constitute a hard billing cap or guaranteed spending limit."
+  }
+}

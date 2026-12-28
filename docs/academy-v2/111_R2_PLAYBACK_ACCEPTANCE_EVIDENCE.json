@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-19T15:22:07.000Z",
+  "gitCommit": "09ee413d",
+  "pilotLessonId": "lesson-r2-pilot-ta",
+  "pilotObjectKey": "staging-pilot/a-ep001-ta.mp4",
+  "realAEp001StatusPreserved": "DRAFT (PENDING_FINAL_OWNER_PUBLICATION_APPROVAL)",
+  "checks": [
+    {
+      "name": "Free student denied R2 pilot video",
+      "status": "PASS — LIVE R2",
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "Pro — Test Series student denied R2 pilot video",
+      "status": "PASS — LIVE R2",
+      "detail": "HTTP 403 PREMIUM_VIDEO_REQUIRED"
+    },
+    {
+      "name": "Expired subscriber denied R2 pilot video",
+      "status": "PASS — LIVE R2",
+      "detail": "HTTP 403 SUBSCRIPTION_EXPIRED"
+    },
+    {
+      "name": "Unpublished DRAFT lesson denied even to Premium subscriber",
+      "status": "PASS — LIVE R2",
+      "detail": "HTTP 403 LESSON_UNPUBLISHED"
+    },
+    {
+      "name": "Live R2 short-lived signed URL issued & renewed (non-mock)",
+      "status": "PASS — LIVE R2",
+      "detail": "provider=cloudflare_r2, isStagingMock=false, renewed=true (URLs redacted)"
+    },
+    {
+      "name": "Real Mobile (360x800) HTML5 Playback, Seeking & Speed on Live R2 MP4",
+      "status": "PASS — LIVE R2",
+      "detail": "{\"width\":1920,\"height\":1080,\"duration\":1620.98,\"afterSeekCh7\":334,\"afterPlay\":335.39,\"afterSeekCh10\":1568,\"playbackRate\":1.5,\"readyState\":4}"
+    },
+    {
+      "name": "Browser received real HTTP 206 Partial Content Range responses from R2",
+      "status": "PASS — LIVE R2",
+      "detail": "totalR2Responses=4, range206Count=4"
+    },
+    {
+      "name": "Continue Watching progress persisted locally",
+      "status": "PASS — LIVE R2",
+      "detail": "{\"seconds\":340,\"completed\":false,\"progressPct\":21,\"updatedAt\":1797693681599}"
+    },
+    {
+      "name": "3rd Device BLOCKED on live R2 pilot lesson (2-device policy)",
+      "status": "PASS — LIVE R2",
+      "detail": "HTTP 403 DEVICE_LIMIT_EXCEEDED"
+    }
+  ],
+  "screenshots": [
+    "docs/academy-v2/r2-pilot/screenshots/360x800/01_r2_live_mobile_playback.png",
+    "docs/academy-v2/r2-pilot/screenshots/1366x768/02_r2_live_desktop_playback.png"
+  ],
+  "secretsAndSignedUrlsRedacted": true
+}

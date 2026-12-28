@@ -251,7 +251,7 @@ function FeedbackCard({ feedback }: { feedback: Feedback }) {
                         {format(feedback.createdAt, 'PP')}
                     </div>
                 </div>
-                <p className="text-sm dark:text-gray-300 italic mb-4">"{feedback.comment || 'No comment provided.'}"</p>
+                <p className="text-sm dark:text-gray-300 italic mb-4">&quot;{feedback.comment || 'No comment provided.'}&quot;</p>
                 
                 {feedback.reply && (
                     <div className="bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded-lg p-4 mt-2">

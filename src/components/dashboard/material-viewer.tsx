@@ -65,7 +65,7 @@ export function PdfViewer({ fileUrl, isAdmin = false }: { fileUrl: string, isAdm
                                 </div>
                                 <p className="text-slate-900 font-bold text-lg mb-2">Secure Load Failed</p>
                                 <p className="text-sm text-slate-400 max-w-xs">
-                                    We couldn't initialize the secure viewer for this document. Please try again later.
+                                    We couldn&apos;t initialize the secure viewer for this document. Please try again later.
                                 </p>
                             </div>
                         }

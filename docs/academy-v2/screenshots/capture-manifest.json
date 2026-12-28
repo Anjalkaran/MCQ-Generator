@@ -1,0 +1,452 @@
+{
+  "generatedAt": "2026-12-19T07:27:14.315Z",
+  "count": 44,
+  "consoleErrors": [
+    "[360] [2026-12-19T07:25:58.996Z]  @firebase/firestore: Firestore (11.9.0): Could not reach Cloud Firestore backend. Backend didn't respond within 10 seconds.\nThis typically indicates that your device does not have a healthy Internet connection at the moment. The client will operate in offline mode until it is able to successfully connect to the backend.",
+    "[360] Failed to fetch/recover user data: FirebaseError: Failed to get document because the client is offline.",
+    "[1366] TypeError: Cannot convert undefined or null to object\n    at Object.keys (<anonymous>)\n    at http://localhost:9002/_next/static/chunks/app/dashboard/admin/page-a6e254feba89f460.js:1:202339\n    at Array.map (<anonymous>)\n    at sp (http://localhost:9002/_next/static/chunks/app/dashboard/admin/page-a6e254feba89f460.js:1:201589)\n    at lv (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:41453)\n    at aK (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:61180)\n    at oe (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:72583)\n    at ul (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:111523)\n    at http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:111353\n    at ur (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:111360)\n    at i1 (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:108540)\n    at uL (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:128147)\n    at MessagePort.M (http://localhost:9002/_next/static/chunks/769-b5a4d420eb7ac016.js:1:105180)",
+    "[1366] Root Error Boundary caught: TypeError: Cannot convert undefined or null to object\n    at Object.keys (<anonymous>)\n    at http://localhost:9002/_next/static/chunks/app/dashboard/admin/page-a6e254feba89f460.js:1:202339\n    at Array.map (<anonymous>)\n    at sp (http://localhost:9002/_next/static/chunks/app/dashboard/admin/page-a6e254feba89f460.js:1:201589)\n    at lv (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:41453)\n    at aK (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:61180)\n    at oe (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:72583)\n    at ul (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:111523)\n    at http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:111353\n    at ur (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:111360)\n    at i1 (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:108540)\n    at uL (http://localhost:9002/_next/static/chunks/4bd1b696-fde8d2de213ad97c.js:1:128147)\n    at MessagePort.M (http://localhost:9002/_next/static/chunks/769-b5a4d420eb7ac016.js:1:105180)"
+  ],
+  "items": [
+    {
+      "file": "360x800/01_homepage_en.png",
+      "label": "01. Public Homepage (English)",
+      "group": "Public & Auth",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/"
+    },
+    {
+      "file": "360x800/01b_homepage_tamil.png",
+      "label": "01b. Public Homepage (Tamil)",
+      "group": "Multilingual",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/"
+    },
+    {
+      "file": "360x800/01c_homepage_hindi.png",
+      "label": "01c. Public Homepage (Hindi)",
+      "group": "Multilingual",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/"
+    },
+    {
+      "file": "360x800/02_login.png",
+      "label": "02. Login Screen",
+      "group": "Public & Auth",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/login"
+    },
+    {
+      "file": "360x800/03_registration.png",
+      "label": "03. Registration Screen",
+      "group": "Public & Auth",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/register"
+    },
+    {
+      "file": "360x800/04_new_student_dashboard.png",
+      "label": "04. New Student Dashboard (Free MTS)",
+      "group": "Dashboard",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "360x800/14_locked_premium_lesson.png",
+      "label": "14. Locked Premium Lesson (Free Account)",
+      "group": "Video Classroom",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/video-classes"
+    },
+    {
+      "file": "360x800/05_returning_student_dashboard.png",
+      "label": "05. Returning Student Dashboard (MTS Pro)",
+      "group": "Dashboard",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "360x800/06_course_selection.png",
+      "label": "06. Course Selection Switcher",
+      "group": "Dashboard",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "360x800/07_learn_by_topic_level1_subjects.png",
+      "label": "07. Learn by Topic — Level 1 (Select Subject)",
+      "group": "Learn by Topic",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/syllabus"
+    },
+    {
+      "file": "360x800/10_topic_search_results.png",
+      "label": "10. Topic Search Results (BODMAS)",
+      "group": "Learn by Topic",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/syllabus"
+    },
+    {
+      "file": "360x800/08_learn_by_topic_level2_topics.png",
+      "label": "08. Learn by Topic — Level 2 (Select Topic)",
+      "group": "Learn by Topic",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/syllabus"
+    },
+    {
+      "file": "360x800/09_learn_by_topic_level3_sheet.png",
+      "label": "09. Learn by Topic — Level 3 (Topic Bottom Sheet)",
+      "group": "Learn by Topic",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/syllabus"
+    },
+    {
+      "file": "360x800/11_video_classroom.png",
+      "label": "11. Video Classroom Catalog",
+      "group": "Video Classroom",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/video-classes"
+    },
+    {
+      "file": "360x800/12_free_video_player.png",
+      "label": "12. Free Video Player",
+      "group": "Video Classroom",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/video-classes"
+    },
+    {
+      "file": "360x800/13_premium_video_player.png",
+      "label": "13. Premium Video Player (Staging Mock + Watermark)",
+      "group": "Video Classroom",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/video-classes"
+    },
+    {
+      "file": "360x800/15_study_materials.png",
+      "label": "15. Study Materials",
+      "group": "Learning Resources",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/study-material"
+    },
+    {
+      "file": "360x800/16_material_reader.png",
+      "label": "16. Study Material / PDF Reader",
+      "group": "Learning Resources",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/read-material/mat-bodmas-1"
+    },
+    {
+      "file": "360x800/17_practice_hub.png",
+      "label": "17. Practice Hub",
+      "group": "Practice & Exams",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/practice"
+    },
+    {
+      "file": "360x800/19_tests_hub.png",
+      "label": "19. Tests & Mock Hub",
+      "group": "Practice & Exams",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/tests"
+    },
+    {
+      "file": "360x800/19b_mock_test_instructions.png",
+      "label": "19b. Mock Test Setup",
+      "group": "Practice & Exams",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/mock-test"
+    },
+    {
+      "file": "360x800/23_exam_history.png",
+      "label": "23. Exam History & Review",
+      "group": "Practice & Exams",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/history"
+    },
+    {
+      "file": "360x800/24_my_mistakes.png",
+      "label": "24. My Mistake Book",
+      "group": "Practice & Exams",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/mistakes"
+    },
+    {
+      "file": "360x800/25_study_planner.png",
+      "label": "25. Smart Study Planner",
+      "group": "Planner & Analytics",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/study-planner"
+    },
+    {
+      "file": "360x800/26_daily_challenge.png",
+      "label": "26. Daily 15-Minute Challenge",
+      "group": "Planner & Analytics",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/daily-challenge"
+    },
+    {
+      "file": "360x800/27_performance_dashboard.png",
+      "label": "27. Performance Dashboard",
+      "group": "Planner & Analytics",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/performance"
+    },
+    {
+      "file": "360x800/28_bookmarks.png",
+      "label": "28. Bookmarks",
+      "group": "Learning Resources",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard/bookmarks"
+    },
+    {
+      "file": "360x800/29_previous_year_questions.png",
+      "label": "29. Previous-Year Question Centre",
+      "group": "Learning Resources",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/login"
+    },
+    {
+      "file": "360x800/30_latest_amendments.png",
+      "label": "30. Latest Amendment Centre",
+      "group": "Learning Resources",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/login"
+    },
+    {
+      "file": "360x800/31_subscription_plans.png",
+      "label": "31. Subscription Plans",
+      "group": "Account & Billing",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/login"
+    },
+    {
+      "file": "360x800/33_student_profile.png",
+      "label": "33. Student Profile",
+      "group": "Account & Billing",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/login"
+    },
+    {
+      "file": "360x800/32_payment_history_and_devices.png",
+      "label": "32 & 34. Payment History & Device Management",
+      "group": "Account & Billing",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/auth/login"
+    },
+    {
+      "file": "360x800/05b_dashboard_tamil.png",
+      "label": "05b. Tamil Student Dashboard",
+      "group": "Multilingual",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "360x800/05c_dashboard_hindi.png",
+      "label": "05c. Hindi Student Dashboard",
+      "group": "Multilingual",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "390x844/01_homepage_390.png",
+      "label": "Homepage (390×844)",
+      "group": "Secondary Mobile",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "url": "/"
+    },
+    {
+      "file": "390x844/05_dashboard_390.png",
+      "label": "Dashboard (390×844)",
+      "group": "Secondary Mobile",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "390x844/07_learn_by_topic_390.png",
+      "label": "Learn by Topic (390×844)",
+      "group": "Secondary Mobile",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "url": "/dashboard/syllabus"
+    },
+    {
+      "file": "390x844/33_profile_390.png",
+      "label": "Profile (390×844)",
+      "group": "Secondary Mobile",
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "url": "/dashboard/profile"
+    },
+    {
+      "file": "1366x768/01_homepage_desktop.png",
+      "label": "01. Homepage (Desktop 1366×768)",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "url": "/"
+    },
+    {
+      "file": "1366x768/05_dashboard_desktop.png",
+      "label": "05. Dashboard with 6-Item Sidebar (Desktop)",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "url": "/dashboard"
+    },
+    {
+      "file": "1366x768/35_admin_dashboard.png",
+      "label": "35. Admin Dashboard Overview",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "url": "/dashboard/admin"
+    },
+    {
+      "file": "1366x768/36_admin_video_library.png",
+      "label": "36. Admin Video Library 2.0",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "url": "/dashboard/admin"
+    },
+    {
+      "file": "1366x768/39_admin_question_management.png",
+      "label": "39. Admin Question / MCQ Bank Management",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "url": "/dashboard/admin"
+    },
+    {
+      "file": "1366x768/40_admin_subscription_management.png",
+      "label": "40. Admin Subscription & Payment Management",
+      "group": "Desktop & Admin",
+      "viewport": "1366x768",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "url": "/dashboard/admin"
+    }
+  ]
+}

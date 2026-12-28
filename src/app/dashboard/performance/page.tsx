@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { getExamHistoryForUser } from '@/lib/firestore';
 import { PerformanceClient } from '@/components/performance/performance-client';
+import { CompactRankSummary } from '@/components/leaderboard/compact-rank-summary';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from 'lucide-react';
 import type { MCQHistory } from '@/lib/types';
@@ -77,6 +78,7 @@ export default function PerformancePage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Your Performance</h1>
+      <CompactRankSummary />
       <PerformanceClient history={historyData} />
     </div>
   );

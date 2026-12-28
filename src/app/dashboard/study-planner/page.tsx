@@ -197,7 +197,7 @@ export default function StudyPlannerPage() {
             <h1 className="text-4xl font-extrabold text-slate-900 dark:text-white">Welcome, {userData?.name || 'Aspirant'}!</h1>
             <p className="text-slate-500 dark:text-slate-400 text-lg max-w-2xl mx-auto">
               Your exam for <span className="text-red-600 dark:text-red-400 font-bold">{userData?.examCategory || 'MTS'}</span> awaits. 
-              Let's build a scientific study plan tailored to your timeline.
+              Let&apos;s build a scientific study plan tailored to your timeline.
             </p>
           </div>
 

@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-20T09:57:36.967Z",
+  "gitCommit": "7c83e347",
+  "stagingUrl": "https://anjalkaran-staging.web.app",
+  "webhookUrl": "https://anjalkaran-staging.web.app/api/payment/webhook",
+  "requiredWebhookEvents": [
+    "payment.captured",
+    "order.paid",
+    "payment.failed",
+    "refund.created"
+  ],
+  "pendingOwnerInteractiveVerification": [
+    "Configure webhook URL + 4 events in Razorpay Test Mode Dashboard",
+    "Perform interactive Razorpay Test Mode checkout (success, failure, cancellation) on https://anjalkaran-staging.web.app/dashboard/upgrade",
+    "Verify live Razorpay-originated webhook delivery logs in Razorpay Test Mode Dashboard"
+  ],
+  "checks": [
+    {
+      "name": "Real Razorpay Test Mode order created for MTS Pro (₹99 authoritative, client amount=1 ignored)",
+      "status": "PASS — LIVE RAZORPAY TEST API",
+      "detail": "orderId=order_UEG9c7wKUbDGaC, amountPaise=9900, currency=INR"
+    },
+    {
+      "name": "Real Razorpay Test Mode order created for Staging Premium 30d (₹199)",
+      "status": "PASS — LIVE RAZORPAY TEST API",
+      "detail": "orderId=order_UEG9cmkx4il6Q6, amountPaise=19900"
+    },
+    {
+      "name": "Invalid payment signature rejected on /api/payment/verify",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 400 INVALID_PAYMENT_SIGNATURE"
+    },
+    {
+      "name": "Webhook POST bypasses Basic Auth and rejects missing signature (HTTP 400)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 400, wwwAuth=null"
+    },
+    {
+      "name": "Webhook rejects invalid HMAC signature (HTTP 401)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Signed payment.failed webhook recorded without granting Premium video access",
+      "status": "PASS — CLOUD STAGING SIGNED WEBHOOK",
+      "detail": "webhook=HTTP 200 (recorded), videoAccess=HTTP 403"
+    },
+    {
+      "name": "Signed payment.captured activates subscription & duplicate webhook is idempotent",
+      "status": "PASS — CLOUD STAGING SIGNED WEBHOOK",
+      "detail": "first=HTTP 200, duplicate=HTTP 200 (idempotent=true)"
+    },
+    {
+      "name": "Live Cloudflare R2 Premium video unlocked immediately after subscription activation",
+      "status": "PASS — CLOUD STAGING + LIVE R2",
+      "detail": "HTTP 200, provider=cloudflare_r2, isStagingMock=false (URL redacted)"
+    },
+    {
+      "name": "Signed refund.created webhook revokes entitlement and re-locks R2 video",
+      "status": "PASS — CLOUD STAGING SIGNED WEBHOOK",
+      "detail": "refund=HTTP 200, videoAfterRefund=HTTP 403"
+    }
+  ],
+  "secretsAndSignedUrlsRedacted": true
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { 
   Bookmark as BookmarkIcon, 
   Trash2, 
@@ -22,7 +23,24 @@ import {
 } from "@/components/ui/accordion";
 import { MCQCommentDialog } from "@/components/dashboard/mcq-comment-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+import { cn, formatReadableDate } from "@/lib/utils";
+import { MTS_BLUEPRINT, POSTMAN_BLUEPRINT, PA_BLUEPRINT } from "@/lib/exam-blueprints";
+
+function resolveTopicLabel(topicId?: string): string {
+  if (!topicId) return 'General';
+  for (const bp of [MTS_BLUEPRINT, POSTMAN_BLUEPRINT, PA_BLUEPRINT]) {
+    for (const part of bp.parts || []) {
+      for (const sec of part.sections || []) {
+        for (const t of sec.topics || []) {
+          if (t.id === topicId) return t.name;
+        }
+      }
+    }
+  }
+  // Avoid displaying raw technical IDs
+  if (/^(MTS|POSTMAN|PA|IP)-/i.test(topicId)) return 'Syllabus Practice';
+  return topicId;
+}
 
 export default function BookmarksPage() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
@@ -73,17 +91,7 @@ export default function BookmarksPage() {
     }
   };
 
-  const formatDate = (date: any) => {
-    if (!date) return "N/A";
-    try {
-      if (date && typeof date.toDate === 'function') {
-        return date.toDate().toLocaleDateString();
-      }
-      return new Date(date).toLocaleDateString();
-    } catch (e) {
-      return "Invalid Date";
-    }
-  };
+  const formatDate = (date: any) => formatReadableDate(date) || 'Recently saved';
 
   if (isLoading) {
     return (
@@ -131,7 +139,7 @@ export default function BookmarksPage() {
             Start solving MCQs and click the star icon to save questions you want to review later.
           </CardDescription>
           <Button asChild className="mt-6">
-            <a href="/dashboard/topic-wise-mcq">Start Learning</a>
+            <Link href="/dashboard/topic-wise-mcq">Start Learning</Link>
           </Button>
         </Card>
       ) : (
@@ -143,7 +151,7 @@ export default function BookmarksPage() {
                   <div className="flex flex-wrap gap-2">
                     {bookmark.topicId && (
                       <Badge variant="outline" className="bg-background">
-                        Topic: {bookmark.topicId}
+                        {resolveTopicLabel(bookmark.topicId)}
                       </Badge>
                     )}
                     <Badge variant="secondary" className="bg-background">
@@ -202,7 +210,7 @@ export default function BookmarksPage() {
                       <MessageSquare className="h-4 w-4 text-primary mt-1 shrink-0" />
                       <div>
                         <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1">Your Note</p>
-                        <p className="text-sm text-foreground italic">"{bookmark.comment}"</p>
+                        <p className="text-sm text-foreground italic">&ldquo;{bookmark.comment}&rdquo;</p>
                       </div>
                     </div>
                   </div>

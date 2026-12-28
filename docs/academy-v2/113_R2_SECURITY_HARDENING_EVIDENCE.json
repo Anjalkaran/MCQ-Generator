@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-19T16:56:24.491Z",
+  "gitCommit": "71b36b29",
+  "environment": "local-staging-api + live-cloudflare-r2",
+  "securityNotes": [
+    "A previously issued short-lived signed URL (default TTL 600s) remains usable until its expiry timestamp even if subscription or device is revoked mid-window; renewal is strictly denied.",
+    "Short-lived signed URLs + server entitlement + watermark reduce unauthorized link sharing but do NOT claim complete download prevention or DRM/screen-recording prevention.",
+    "Complete signed URLs and R2 credentials are strictly redacted from logs and evidence."
+  ],
+  "checks": [
+    {
+      "name": "Arbitrary R2 object-key signing denied without lessonId",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "HTTP 403 ARBITRARY_OBJECT_KEY_DENIED"
+    },
+    {
+      "name": "Unregistered R2 object key denied for valid lessonId",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "HTTP 403 ARBITRARY_OBJECT_KEY_DENIED"
+    },
+    {
+      "name": "Path traversal object key rejected",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "HTTP 400 INVALID_ASSET_KEY"
+    },
+    {
+      "name": "Client-side accessTier=free downgrade blocked by server-authoritative lesson lookup",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "HTTP 403 SUBSCRIPTION_REQUIRED"
+    },
+    {
+      "name": "Unpublished DRAFT lesson denied",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "HTTP 403 LESSON_UNPUBLISHED"
+    },
+    {
+      "name": "Live Cloudflare R2 enforces signed URL expiry (2s TTL)",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "beforeExpiry=HTTP 200, afterExpiry=HTTP 403 (URL redacted)"
+    },
+    {
+      "name": "Revoked device session blocked on playback renewal",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "initial=HTTP 200, afterRevoke=HTTP 403 DEVICE_REVOKED"
+    },
+    {
+      "name": "Concurrent device registration enforces strict 2-device atomic cap",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "allowed200=2, blocked403=2"
+    },
+    {
+      "name": "Subscription/account revocation blocks playback URL renewal",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "HTTP 403 ACCOUNT_REVOKED"
+    },
+    {
+      "name": "Playback token endpoint enforces per-user rate limiting (HTTP 429)",
+      "status": "PASS — LIVE R2 SECURITY",
+      "detail": "hit429=true, retryAfter=59s"
+    }
+  ],
+  "secretsAndSignedUrlsRedacted": true
+}

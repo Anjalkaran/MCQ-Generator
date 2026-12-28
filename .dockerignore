@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.firebase
+docs
+scratch
+android-app
+.env
+.env*
+.staging-*
+src/lib/serviceAccountKey.json
+firestore-debug.log
+output.txt
+*.zip
+*.pdf

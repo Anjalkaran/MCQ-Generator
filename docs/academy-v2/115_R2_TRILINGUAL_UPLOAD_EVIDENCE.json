@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-19T17:11:36.788Z",
+  "bucketName": "anjalkaran-videos-staging",
+  "realAEp001StatusPreserved": "DRAFT (PENDING_FINAL_OWNER_PUBLICATION_APPROVAL)",
+  "videos": [
+    {
+      "language": "Tamil",
+      "action": "REUSED_EXISTING_VERIFIED_OBJECT",
+      "objectKey": "staging-pilot/a-ep001-ta.mp4",
+      "sizeBytes": 62574866,
+      "sizeMB_decimal": 62.57,
+      "sizeMiB_binary": 59.68,
+      "localSha256": "b2eff8eae506604ccf443ea3a887c8866de2bb46b15d9fcf4c41af67d83f40ce",
+      "r2Etag": "eb003b26f49dedf821088051c8089b3f",
+      "status": "PASS — LIVE R2"
+    },
+    {
+      "language": "English",
+      "action": "UPLOADED_AND_VERIFIED",
+      "objectKey": "staging-pilot/a-ep001-en.mp4",
+      "sizeBytes": 68551465,
+      "sizeMB_decimal": 68.55,
+      "sizeMiB_binary": 65.38,
+      "localSha256": "b15c779dceb5d1787208741a91bcb3fa4b52812a22245ce04708952ade1ccc5e",
+      "r2Etag": "41bc1bb03471090fd34b45279a4b3049",
+      "range206Status": 206,
+      "contentRange": "bytes 0-1048575/68551465",
+      "status": "PASS — LIVE R2"
+    },
+    {
+      "language": "Hindi",
+      "action": "UPLOADED_AND_VERIFIED",
+      "objectKey": "staging-pilot/a-ep001-hi.mp4",
+      "sizeBytes": 63734702,
+      "sizeMB_decimal": 63.73,
+      "sizeMiB_binary": 60.78,
+      "localSha256": "8e71de917b23e2599b736e33217e14f879d72e47fc4e9ddb5cb27d4d39832a2e",
+      "r2Etag": "d25436d5b18e8776a5cf3eeb62288375",
+      "range206Status": 206,
+      "contentRange": "bytes 0-1048575/63734702",
+      "status": "PASS — LIVE R2"
+    }
+  ],
+  "subtitles": [
+    {
+      "language": "English",
+      "objectKey": "staging-pilot/subtitles/a-ep001-en.vtt",
+      "sizeBytes": 27697,
+      "status": "PASS — LIVE R2"
+    },
+    {
+      "language": "Hindi",
+      "objectKey": "staging-pilot/subtitles/a-ep001-hi.vtt",
+      "sizeBytes": 34511,
+      "status": "PASS — LIVE R2"
+    },
+    {
+      "language": "Tamil",
+      "objectKey": "staging-pilot/subtitles/a-ep001-ta.vtt",
+      "sizeBytes": 36023,
+      "status": "PASS — LIVE R2"
+    }
+  ],
+  "bucketInventory": {
+    "objectCount": 6,
+    "totalBytes": 194959264,
+    "storageWarning": {
+      "totalBytes": 194959264,
+      "totalGB": 0.195,
+      "totalDecimalGB": 0.195,
+      "totalBinaryGiB": 0.1816,
+      "warningLevel": "OK",
+      "message": "Staging R2 storage usage (0.195 GB decimal / 0.1816 GiB binary) is well within the 10 GB Standard Storage free allowance.",
+      "disclaimer": "Application-level storage warnings provide operational visibility only and do NOT constitute a hard billing cap or guaranteed spending limit."
+    }
+  },
+  "secretsAndSignedUrlsRedacted": true
+}

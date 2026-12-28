@@ -1,0 +1,42 @@
+# Firebase App Hosting configuration for ISOLATED PRIVATE CLOUD STAGING
+# Target Firebase Project: anjalkaran-staging (DO NOT USE PRODUCTION PROJECT)
+# Deploy only after owner re-authenticates (`firebase login --reauth`) and approves project creation.
+
+runConfig:
+  memory: 2Gi
+  cpu: 1
+  maxInstances: 1
+
+env:
+  - variable: NEXT_PUBLIC_APP_ENV
+    value: staging
+  - variable: NEXT_PUBLIC_USE_FIREBASE_EMULATOR
+    value: "false"
+  # Staging Firebase Project Web Config (populate after creating anjalkaran-staging)
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: anjalkaran-staging
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: anjalkaran-staging.firebaseapp.com
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: anjalkaran-staging.firebasestorage.app
+  # Private Staging HTTP Basic Auth Gate (Cloud Secret Manager)
+  - variable: STAGING_BASIC_AUTH_USER
+    secret: STAGING_BASIC_AUTH_USER
+  - variable: STAGING_BASIC_AUTH_PASS
+    secret: STAGING_BASIC_AUTH_PASS
+  # Razorpay TEST MODE ONLY (rzp_test_* — NEVER live keys)
+  - variable: RAZORPAY_KEY_ID
+    secret: STAGING_RAZORPAY_TEST_KEY_ID
+  - variable: NEXT_PUBLIC_RAZORPAY_KEY_ID
+    secret: STAGING_RAZORPAY_TEST_KEY_ID
+  - variable: RAZORPAY_KEY_SECRET
+    secret: STAGING_RAZORPAY_TEST_KEY_SECRET
+  - variable: RAZORPAY_WEBHOOK_SECRET
+    secret: STAGING_RAZORPAY_TEST_WEBHOOK_SECRET
+  # Optional Cloudflare Stream Staging Credentials
+  - variable: CLOUDFLARE_STREAM_CUSTOMER_CODE
+    secret: STAGING_CF_STREAM_CUSTOMER_CODE
+  - variable: CLOUDFLARE_STREAM_SIGNING_KEY_ID
+    secret: STAGING_CF_STREAM_KEY_ID
+  - variable: CLOUDFLARE_STREAM_SIGNING_KEY_PEM
+    secret: STAGING_CF_STREAM_KEY_PEM

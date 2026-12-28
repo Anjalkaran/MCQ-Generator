@@ -1,0 +1,66 @@
+{
+  "timestamp": "2026-12-27T15:33:49.364Z",
+  "bucket": "anjalkaran-videos-prod",
+  "actualLocation": "WEUR",
+  "usage": {
+    "totalBytes": 0,
+    "totalGB": 0,
+    "totalDecimalGB": 0,
+    "totalBinaryGiB": 0,
+    "warningLevel": "OK",
+    "message": "Staging R2 storage usage (0 GB decimal / 0 GiB binary) is well within the 10 GB Standard Storage free allowance.",
+    "disclaimer": "Application-level storage warnings provide operational visibility only and do NOT constitute a hard billing cap or guaranteed spending limit."
+  },
+  "results": [
+    {
+      "check": "0. Actual bucket location verified",
+      "status": "PASS",
+      "detail": "location=WEUR"
+    },
+    {
+      "check": "1. Upload permissions",
+      "status": "PASS",
+      "detail": "PUT _prod_healthcheck/stage-g-probe-1798385624149.txt -> HTTP 200"
+    },
+    {
+      "check": "2. Download permissions",
+      "status": "PASS",
+      "detail": "GET -> HTTP 200, payloadMatch=true, Range -> HTTP 206"
+    },
+    {
+      "check": "5. Private object access (unsigned blocked)",
+      "status": "PASS",
+      "detail": "Unsigned GET -> HTTP 400"
+    },
+    {
+      "check": "6. Signed URL generation & expiry/signature enforcement",
+      "status": "PASS",
+      "detail": "ttl=60s, expiresAt=2026-12-27T15:34:44.651Z, tampered=403, modifiedExpiry=403"
+    },
+    {
+      "check": "7. Restricted CORS",
+      "status": "PASS",
+      "detail": "allowedOrigin=https://anjalkaran.in, untrustedOriginHeader=(blocked)"
+    },
+    {
+      "check": "3. Object deletion permissions",
+      "status": "PASS",
+      "detail": "DELETE -> HTTP 204, postDeleteGET -> HTTP 404"
+    },
+    {
+      "check": "4. Cross-bucket isolation",
+      "status": "PASS",
+      "detail": "List anjalkaran-videos-staging with prod token -> HTTP 403"
+    },
+    {
+      "check": "8. Secret Manager access permissions (quizwiz-be479)",
+      "status": "PASS",
+      "detail": "Loaded all 6 R2_* secrets from quizwiz-be479 Secret Manager"
+    },
+    {
+      "check": "9. Credential redaction in logs",
+      "status": "PASS",
+      "detail": "Zero raw credentials in output/report"
+    }
+  ]
+}

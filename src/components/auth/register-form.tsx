@@ -38,11 +38,19 @@ const formSchema = z.object({
     }
   ),
   phone: z.string().min(10, { message: 'A valid 10-digit mobile number is required.' }),
-  employeeId: z.string().length(8, { message: 'Employee ID must be exactly 8 digits.' }).regex(/^\d{8}$/, 'Employee ID must be a number.'),
-  city: z.string().min(2, { message: "City is required." }),
-  division: z.string().min(2, { message: 'Division name is required.' }).refine(val => !val.includes('@'), {
-    message: 'Division cannot be an email address.',
-  }),
+  employeeId: z
+    .string()
+    .optional()
+    .refine((val) => !val || /^\d{8}$/.test(val.trim()), {
+      message: 'Employee ID must be 8 digits if provided.',
+    }),
+  city: z.string().optional(),
+  division: z
+    .string()
+    .optional()
+    .refine((val) => !val || !val.includes('@'), {
+      message: 'Division cannot be an email address.',
+    }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   confirmPassword: z.string(),
   examCategory: z.string().min(1, { message: 'Please select an exam category.' }),
@@ -166,9 +174,9 @@ export function RegisterForm() {
         name: values.name,
         email: values.email,
         phone: values.phone,
-        employeeId: values.employeeId,
-        city: values.city,
-        division: values.division,
+        employeeId: values.employeeId?.trim() || '',
+        city: values.city?.trim() || '',
+        division: values.division?.trim() || '',
         examCategory: values.examCategory,
         subscribedCategory: values.examCategory,
         totalExamsTaken: 0,
@@ -258,7 +266,7 @@ export function RegisterForm() {
                                         <path fill="#1976D2" d="M43.611,20.083L43.595,20L42,20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
                                     </svg>
                                 )}
-                                Sign up with Gmail
+                                Sign up with Google
                             </Button>
                         </HoverScale>
                     </StaggerItem>
@@ -331,7 +339,7 @@ export function RegisterForm() {
                                     name="employeeId"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-slate-700 font-medium">Employee ID</FormLabel>
+                                            <FormLabel className="text-slate-700 font-medium">Employee ID (Optional)</FormLabel>
                                             <FormControl>
                                                 <div className="relative">
                                                     <CreditCard className="absolute left-3 top-3 h-4 w-4 text-slate-400" />

@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-12-19T17:44:26.519Z",
+  "gitCommit": "ca34c0d9",
+  "stagingUrl": "https://anjalkaran-staging.web.app",
+  "firebaseProjectId": "anjalkaran-staging",
+  "performance": {
+    "homepageTtfbMs": 5839,
+    "mobileLoginToDashboardMs": 10135
+  },
+  "consoleErrorCount": 1,
+  "r2Range206Count": 5,
+  "checks": [
+    {
+      "name": "Unauthenticated public visitor blocked by HTTP 401 + noindex",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 401, X-Robots-Tag=\"noindex, nofollow, noarchive\""
+    },
+    {
+      "name": "Authorized staging tester reaches private homepage (HTTP 200 + noindex)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 200, X-Robots-Tag=\"noindex, nofollow, noarchive\", latency=5839ms"
+    },
+    {
+      "name": "Cloud Staging: Free student denied R2 video",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 403 SUBSCRIPTION_REQUIRED"
+    },
+    {
+      "name": "Cloud Staging: Pro — Test Series student denied R2 video",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 403 PREMIUM_VIDEO_REQUIRED"
+    },
+    {
+      "name": "Cloud Staging: Expired subscriber denied R2 video",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 403 SUBSCRIPTION_EXPIRED"
+    },
+    {
+      "name": "Cloud Staging: Real A-EP001 DRAFT lesson denied even to Premium subscriber",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 403 LESSON_UNPUBLISHED"
+    },
+    {
+      "name": "Cloud Staging: Arbitrary R2 object-key signing prevented",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 403 ARBITRARY_OBJECT_KEY_DENIED"
+    },
+    {
+      "name": "Cloud Staging: Live R2 non-mock signed URLs issued for EN, HI, and TA",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "EN=200, HI=200, TA=200, provider=cloudflare_r2, isStagingMock=false (URLs redacted)"
+    },
+    {
+      "name": "Cloud Staging Mobile (360x800) Real Trilingual R2 Playback & Language Switching (TA/EN/HI)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "TA=1621s (seek+1.5x OK), EN=1820s, HI=1726s, R2_206_count=5"
+    },
+    {
+      "name": "Cloud Staging: 3rd device blocked (2-device cap)",
+      "status": "PASS — CLOUD STAGING",
+      "detail": "HTTP 403 DEVICE_LIMIT_EXCEEDED"
+    }
+  ],
+  "screenshots": [
+    "docs/academy-v2/cloud-staging/screenshots/360x800/01_cloud_staging_mobile_dashboard.png",
+    "docs/academy-v2/cloud-staging/screenshots/360x800/02_cloud_staging_mobile_learn.png",
+    "docs/academy-v2/cloud-staging/screenshots/360x800/03_cloud_staging_mobile_r2_trilingual.png",
+    "docs/academy-v2/cloud-staging/screenshots/1366x768/04_cloud_staging_desktop_r2_trilingual.png"
+  ],
+  "secretsAndSignedUrlsRedacted": true
+}

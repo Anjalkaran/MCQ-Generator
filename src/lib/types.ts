@@ -14,6 +14,7 @@ export interface StudyMaterial {
   content: string; // The extracted text content or PDF URL (Default/English)
   content_ta?: string; // Tamil content
   content_hi?: string; // Hindi content
+  examCategories?: ('MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B')[];
   uploadedAt: Date;
 }
 
@@ -27,6 +28,7 @@ export interface MCQ {
   solution?: string;
   explanation?: string; // Support user's preferred field name
   topic?: string;
+  topicName?: string;
   sourceLanguage?: string;
   translations?: Record<string, MCQ>;
 }
@@ -52,6 +54,8 @@ export interface Topic {
   examCategories: ('MTS' | 'POSTMAN' | 'PA' | 'IP' | 'GROUP B')[];
   source?: 'reasoningBank'; 
   material?: string;
+  material_ta?: string;
+  material_hi?: string;
   topicName?: string; // Add topicName to shared material types
 }
 
