@@ -18,7 +18,7 @@ import {
 import { formatGlossaryPromptBlock } from '../../src/lib/mcq-audit/terminology-glossary';
 import { validateTranslatedVariant, checkScriptPurity } from '../../src/lib/mcq-audit/trilingual-validator';
 
-const STAGE_CAP_USD = 3.00;
+const STAGE_CAP_USD = 1.74;
 const REQUEST_TIMEOUT_MS = 35_000;
 const JOB_MAX_RUNTIME_MS = 720_000; // 12 minutes per bounded run
 const MAX_RETRIES = 3;

@@ -82,6 +82,13 @@ const nextConfig = {
     const staticPublicRoutes = ['/', '/book-request', '/refund-policy', '/privacy', '/support'].map(
       (source) => ({ source, headers: publicCacheHeaders })
     );
+    const privateNoStoreHeaders = [
+      { key: 'Cache-Control', value: 'private, no-store, no-cache, must-revalidate' },
+    ];
+    const privateRoutes = ['/dashboard/:path*', '/api/:path*', '/auth/:path*'].map((source) => ({
+      source,
+      headers: privateNoStoreHeaders,
+    }));
 
     if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
       return [
@@ -90,9 +97,10 @@ const nextConfig = {
           headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
         },
         ...staticPublicRoutes,
+        ...privateRoutes,
       ];
     }
-    return staticPublicRoutes;
+    return [...staticPublicRoutes, ...privateRoutes];
   },
   async rewrites() {
     return [
