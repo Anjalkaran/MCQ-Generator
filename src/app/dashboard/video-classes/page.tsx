@@ -3,13 +3,43 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
-import { Search, PlayCircle, Lock, Loader2, ArrowLeft, Video, Crown } from 'lucide-react';
-import { useDashboard } from '@/context/dashboard-context';
+import { Search, PlayCircle, Lock, Loader2, ArrowLeft, Video, CheckCircle2 } from 'lucide-react';
+import { useDashboard, type SupportedLanguage } from '@/context/dashboard-context';
 import { VideoClassroomPlayer } from '@/components/video/video-classroom-player';
 import type { AcademyLesson } from '@/lib/types-v2';
-import { cn, checkIsPro } from '@/lib/utils';
+import { cn, getMembershipSummary } from '@/lib/utils';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { getFirebaseDb } from '@/lib/firebase';
+
+const CLASSROOM_LABELS: Record<SupportedLanguage, { title: string; subtitle: string; continueWatching: string; resume: string; progress: string; completed: string; searchPlaceholder: string }> = {
+  English: {
+    title: 'Video Classroom',
+    subtitle: 'Free demonstration classes and protected subscriber lessons in English, Tamil, and Hindi.',
+    continueWatching: 'Continue Watching',
+    resume: 'Resume',
+    progress: 'Course Progress',
+    completed: 'Completed',
+    searchPlaceholder: 'Search video classes, subject, or episode ID...',
+  },
+  Tamil: {
+    title: 'வீடியோ வகுப்பறை',
+    subtitle: 'தமிழ், ஆங்கிலம் மற்றும் இந்தி மொழிகளில் இலவச மற்றும் சந்தாதாரர் வகுப்புகள்.',
+    continueWatching: 'தொடர்ந்து பார்க்கவும்',
+    resume: 'தொடரவும்',
+    progress: 'பாடநெறி முன்னேற்றம்',
+    completed: 'முடிந்தது',
+    searchPlaceholder: 'வகுப்பு, பாடம் அல்லது எபிசோட் தேடவும்...',
+  },
+  Hindi: {
+    title: 'वीडियो क्लासरूम',
+    subtitle: 'अंग्रेजी, तमिल और हिंदी में निःशुल्क और सब्सक्राइबर वीडियो कक्षाएं।',
+    continueWatching: 'देखना जारी रखें',
+    resume: 'जारी रखें',
+    progress: 'कोर्स प्रगति',
+    completed: 'पूर्ण',
+    searchPlaceholder: 'वीडियो क्लास, विषय या एपिसोड खोजें...',
+  },
+};
 
 /**
  * Sample structured Premium Lesson catalog for staging verification of protected playback.
@@ -107,17 +137,21 @@ const STAGING_PREMIUM_LESSONS: AcademyLesson[] = [
 ];
 
 function VideoClassesContent() {
-  const { user, videoClasses, lessons: contextLessons, userData, isLoading } = useDashboard();
+  const { user, videoClasses, lessons: contextLessons, userData, preferredLanguage, isLoading } = useDashboard();
   const searchParams = useSearchParams();
   const requestedVideoId = searchParams.get('video');
 
   const [categoryTab, setCategoryTab] = useState<'all' | 'free' | 'premium'>('all');
+  const [examFilter, setExamFilter] = useState<'ALL' | 'MTS' | 'POSTMAN' | 'PA'>('ALL');
+  const [langFilter, setLangFilter] = useState<'ALL' | SupportedLanguage>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(requestedVideoId);
   const [publishedLessons, setPublishedLessons] = useState<AcademyLesson[]>([]);
   const [loadedFromFirestore, setLoadedFromFirestore] = useState(false);
   const [pilotStatus, setPilotStatus] = useState<'loading' | 'allowed' | 'denied'>('loading');
   const [isPilotAllowlisted, setIsPilotAllowlisted] = useState<boolean>(false);
+  const [lastWatched, setLastWatched] = useState<{ videoId: string; title: string; subjectName: string; progressPct: number } | null>(null);
+  const [progressMap, setProgressMap] = useState<Record<string, { completed: boolean; progressPct: number }>>({});
 
   useEffect(() => {
     if (isLoading) return;
@@ -175,7 +209,15 @@ function VideoClassesContent() {
       : (contextLessons || []).filter((l) => l.status === 'PUBLISHED')
   ).filter((l: any) => isPilotAllowlisted || (!l.isInternalPilot && !l.pilotOnly));
 
-  const isPro = checkIsPro(userData, userData?.examCategory);
+  const ui = CLASSROOM_LABELS[preferredLanguage] || CLASSROOM_LABELS.English;
+
+  const hasLessonVideoAccess = (lesson: AcademyLesson): boolean => {
+    if (lesson.accessTier === 'free') return true;
+    const exams = Array.isArray(lesson.examCategories) && lesson.examCategories.length > 0
+      ? lesson.examCategories
+      : [userData?.examCategory || 'MTS'];
+    return exams.some((ex) => getMembershipSummary(userData as any, ex).hasVideoAccess);
+  };
 
   // Convert existing Firestore YouTube videoClasses into unified AcademyLesson format (Free Classes)
   const allLessons = useMemo<AcademyLesson[]>(() => {
@@ -232,10 +274,33 @@ function VideoClassesContent() {
     }
   }, [requestedVideoId]);
 
+  useEffect(() => {
+    try {
+      const rawLast = localStorage.getItem('anjalkaran_last_video');
+      if (rawLast) {
+        const parsed = JSON.parse(rawLast);
+        if (parsed?.videoId) setLastWatched(parsed);
+      }
+      const nextMap: Record<string, { completed: boolean; progressPct: number }> = {};
+      for (const l of allLessons) {
+        const raw = localStorage.getItem(`anjalkaran_vprog_${l.id}`);
+        if (raw) {
+          const p = JSON.parse(raw);
+          nextMap[l.id] = { completed: Boolean(p.completed), progressPct: Number(p.progressPct || 0) };
+        }
+      }
+      setProgressMap(nextMap);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [allLessons, selectedLessonId]);
+
   const filteredLessons = useMemo(() => {
     return allLessons.filter((lesson) => {
       if (categoryTab === 'free' && lesson.accessTier !== 'free') return false;
       if (categoryTab === 'premium' && lesson.accessTier !== 'premium') return false;
+      if (examFilter !== 'ALL' && !(lesson.examCategories || []).includes(examFilter)) return false;
+      if (langFilter !== 'ALL' && !lesson.variants?.[langFilter]) return false;
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase();
         return (
@@ -247,7 +312,7 @@ function VideoClassesContent() {
       }
       return true;
     });
-  }, [allLessons, categoryTab, searchTerm]);
+  }, [allLessons, categoryTab, examFilter, langFilter, searchTerm]);
 
   const selectedIndex = useMemo(
     () => allLessons.findIndex((l) => l.id === selectedLessonId),
@@ -306,14 +371,38 @@ function VideoClassesContent() {
     );
   }
 
+  const completedLessonsCount = allLessons.filter((l) => progressMap[l.id]?.completed).length;
+  const courseProgressPct = allLessons.length > 0 ? Math.round((completedLessonsCount / allLessons.length) * 100) : 0;
+
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">Video Classroom</h1>
-        <p className="text-sm text-slate-600">
-          Free demonstration classes and protected subscriber lessons in English, Tamil, and Hindi.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">{ui.title}</h1>
+          <p className="text-sm text-slate-600">{ui.subtitle}</p>
+        </div>
+        <div className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2 shrink-0">
+          {ui.progress}: <span className="text-[#0F172A] font-bold">{completedLessonsCount}/{allLessons.length}</span> ({courseProgressPct}%)
+        </div>
       </div>
+
+      {lastWatched && allLessons.some((l) => l.id === lastWatched.videoId) && (
+        <div className="rounded-xl border border-[#D62927]/25 bg-red-50/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#D62927]">{ui.continueWatching}</p>
+            <p className="text-sm font-bold text-[#0F172A] truncate">{lastWatched.title}</p>
+            <p className="text-xs text-slate-600 truncate">{lastWatched.subjectName} • {Math.round(lastWatched.progressPct || 0)}%</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedLessonId(lastWatched.videoId)}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-lg bg-[#D62927] text-white text-sm font-semibold hover:bg-[#b8201e] shrink-0"
+          >
+            <PlayCircle className="h-4 w-4" />
+            <span>{ui.resume}</span>
+          </button>
+        </div>
+      )}
 
       {/* Category Filter Pills */}
       <div className="flex items-center gap-2" role="tablist" aria-label="Video class categories">
@@ -348,14 +437,44 @@ function VideoClassesContent() {
         ))}
       </div>
 
-      {/* Search Bar */}
+      {/* Search Bar & Exam/Language Filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(['ALL', 'MTS', 'POSTMAN', 'PA'] as const).map((ex) => (
+          <button
+            key={ex}
+            type="button"
+            onClick={() => setExamFilter(ex)}
+            className={cn(
+              'min-h-[34px] px-3 rounded-lg text-xs font-semibold border transition-colors',
+              examFilter === ex ? 'bg-[#D62927] text-white border-[#D62927]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            )}
+          >
+            {ex === 'ALL' ? 'All Exams' : ex}
+          </button>
+        ))}
+        <span className="h-4 w-px bg-slate-200 mx-1 hidden sm:inline-block" />
+        {(['ALL', 'English', 'Tamil', 'Hindi'] as const).map((lang) => (
+          <button
+            key={lang}
+            type="button"
+            onClick={() => setLangFilter(lang)}
+            className={cn(
+              'min-h-[34px] px-3 rounded-lg text-xs font-semibold border transition-colors',
+              langFilter === lang ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            )}
+          >
+            {lang === 'ALL' ? 'All Languages' : lang}
+          </button>
+        ))}
+      </div>
+
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
         <input
           type="search"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search video classes or episode ID..."
+          placeholder={ui.searchPlaceholder}
           className="w-full h-12 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-base text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#D62927]/30"
         />
       </div>
@@ -370,7 +489,8 @@ function VideoClassesContent() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredLessons.map((lesson) => {
-            const locked = lesson.accessTier === 'premium' && !isPro;
+            const locked = !hasLessonVideoAccess(lesson);
+            const prog = progressMap[lesson.id];
             return (
               <button
                 key={lesson.id}
@@ -454,8 +574,14 @@ function VideoClassesContent() {
                         </span>
                       ))}
                     </div>
-                    <span className="shrink-0 text-slate-500">
-                      {Math.max(1, Math.round((Object.values(lesson.variants || {})[0]?.durationSeconds || 600) / 60))} min
+                    <span className="shrink-0 text-slate-500 flex items-center gap-1">
+                      {prog?.completed && (
+                        <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {ui.completed}
+                        </span>
+                      )}
+                      <span>{Math.max(1, Math.round((Object.values(lesson.variants || {})[0]?.durationSeconds || 600) / 60))} min</span>
                     </span>
                   </div>
                 </div>
