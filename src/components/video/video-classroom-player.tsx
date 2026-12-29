@@ -120,11 +120,20 @@ export function VideoClassroomPlayer({
     return () => setHideBottomNav(false);
   }, [isExpanded, setHideBottomNav]);
 
-  // Load saved progress & personal notes for this lesson
+  const lastServerSyncRef = useRef<number>(0);
+
+  // Load user-scoped saved progress & personal notes for this lesson (isolated per uid)
   useEffect(() => {
+    const uid = user?.uid;
+    if (!uid) {
+      setCurrentTime(0);
+      setIsCompleted(false);
+      setNotes([]);
+      return;
+    }
     try {
       const savedProgress = JSON.parse(
-        localStorage.getItem(`anjalkaran_vprog_${lesson.id}`) || 'null'
+        localStorage.getItem(`anjalkaran_vprog_${uid}_${lesson.id}`) || 'null'
       );
       if (savedProgress) {
         setCurrentTime(savedProgress.seconds || 0);
@@ -135,36 +144,76 @@ export function VideoClassroomPlayer({
       }
 
       const savedNotes: VideoNote[] = JSON.parse(
-        localStorage.getItem(`anjalkaran_vnotes_${lesson.id}`) || '[]'
+        localStorage.getItem(`anjalkaran_vnotes_${uid}_${lesson.id}`) || '[]'
       );
       setNotes(Array.isArray(savedNotes) ? savedNotes : []);
     } catch {
       // Ignore storage errors
     }
-  }, [lesson.id]);
 
-  // Persist Continue Learning pointer & playback progress
+    let active = true;
+    user.getIdToken().then((idToken) =>
+      fetch('/api/video/progress', { headers: { Authorization: `Bearer ${idToken}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!active || !data?.ok) return;
+          const serverProg = data.progressByLesson?.[lesson.id];
+          if (serverProg) {
+            setCurrentTime((prev) => (prev > 0 ? prev : Number(serverProg.seconds || 0)));
+            setIsCompleted((prev) => prev || Boolean(serverProg.completed));
+          }
+        })
+        .catch(() => {})
+    ).catch(() => {});
+    return () => { active = false; };
+  }, [lesson.id, user?.uid]);
+
+  // Persist user-scoped Continue Learning pointer & throttled server-side playback progress
   const persistProgress = (seconds: number, completed: boolean) => {
+    const uid = user?.uid;
+    if (!uid) return;
     const duration = variant?.durationSeconds || 600;
     const progressPct = completed ? 100 : Math.min(99, Math.round((seconds / duration) * 100));
+    const now = Date.now();
     try {
       localStorage.setItem(
-        `anjalkaran_vprog_${lesson.id}`,
-        JSON.stringify({ seconds, completed, progressPct, updatedAt: Date.now() })
+        `anjalkaran_vprog_${uid}_${lesson.id}`,
+        JSON.stringify({ seconds, completed, progressPct, updatedAt: now })
       );
       localStorage.setItem(
-        'anjalkaran_last_video',
+        `anjalkaran_last_video_${uid}`,
         JSON.stringify({
           videoId: lesson.id,
           title: lesson.title,
           subjectName: lesson.subjectName,
           language: activeLanguage,
           progressPct,
-          updatedAt: Date.now(),
+          updatedAt: now,
         })
       );
     } catch {
       // Ignore storage errors
+    }
+
+    // Throttled server-side sync (every 10s or immediately on completion)
+    if (completed || now - lastServerSyncRef.current >= 10_000) {
+      lastServerSyncRef.current = now;
+      user.getIdToken().then((idToken) =>
+        fetch('/api/video/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+          body: JSON.stringify({
+            lessonId: lesson.id,
+            seconds,
+            completed,
+            progressPct,
+            language: activeLanguage,
+            examCategory: lessonExams[0] || userData?.examCategory || 'MTS',
+            title: lesson.title,
+            subjectName: lesson.subjectName,
+          }),
+        })
+      ).catch(() => {});
     }
   };
 
@@ -282,7 +331,7 @@ export function VideoClassroomPlayer({
     setNotes(next);
     setNewNoteText('');
     try {
-      localStorage.setItem(`anjalkaran_vnotes_${lesson.id}`, JSON.stringify(next));
+      if (user?.uid) localStorage.setItem(`anjalkaran_vnotes_${user.uid}_${lesson.id}`, JSON.stringify(next));
     } catch {
       // Ignore
     }
@@ -292,7 +341,7 @@ export function VideoClassroomPlayer({
     const next = notes.filter((n) => n.id !== id);
     setNotes(next);
     try {
-      localStorage.setItem(`anjalkaran_vnotes_${lesson.id}`, JSON.stringify(next));
+      if (user?.uid) localStorage.setItem(`anjalkaran_vnotes_${user.uid}_${lesson.id}`, JSON.stringify(next));
     } catch {
       // Ignore
     }

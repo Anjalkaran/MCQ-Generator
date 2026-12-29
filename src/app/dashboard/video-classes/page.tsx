@@ -275,15 +275,23 @@ function VideoClassesContent() {
   }, [requestedVideoId]);
 
   useEffect(() => {
+    const uid = user?.uid;
+    if (!uid) {
+      setLastWatched(null);
+      setProgressMap({});
+      return;
+    }
     try {
-      const rawLast = localStorage.getItem('anjalkaran_last_video');
+      const rawLast = localStorage.getItem(`anjalkaran_last_video_${uid}`);
       if (rawLast) {
         const parsed = JSON.parse(rawLast);
         if (parsed?.videoId) setLastWatched(parsed);
+      } else {
+        setLastWatched(null);
       }
       const nextMap: Record<string, { completed: boolean; progressPct: number }> = {};
       for (const l of allLessons) {
-        const raw = localStorage.getItem(`anjalkaran_vprog_${l.id}`);
+        const raw = localStorage.getItem(`anjalkaran_vprog_${uid}_${l.id}`);
         if (raw) {
           const p = JSON.parse(raw);
           nextMap[l.id] = { completed: Boolean(p.completed), progressPct: Number(p.progressPct || 0) };
@@ -293,7 +301,35 @@ function VideoClassesContent() {
     } catch {
       // Ignore storage errors
     }
-  }, [allLessons, selectedLessonId]);
+
+    let active = true;
+    user.getIdToken().then((idToken) =>
+      fetch('/api/video/progress', { headers: { Authorization: `Bearer ${idToken}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!active || !data?.ok) return;
+          if (data.lastWatched?.lessonId) {
+            setLastWatched({
+              videoId: data.lastWatched.lessonId,
+              title: data.lastWatched.title || '',
+              subjectName: data.lastWatched.subjectName || '',
+              progressPct: Number(data.lastWatched.progressPct || 0),
+            });
+          }
+          if (data.progressByLesson) {
+            setProgressMap((prev) => {
+              const merged = { ...prev };
+              for (const [lid, val] of Object.entries<any>(data.progressByLesson)) {
+                merged[lid] = { completed: Boolean(val.completed), progressPct: Number(val.progressPct || 0) };
+              }
+              return merged;
+            });
+          }
+        })
+        .catch(() => {})
+    ).catch(() => {});
+    return () => { active = false; };
+  }, [allLessons, selectedLessonId, user?.uid]);
 
   const filteredLessons = useMemo(() => {
     return allLessons.filter((lesson) => {
