@@ -79,13 +79,13 @@ const nextConfig = {
         value: 'public, s-maxage=300, stale-while-revalidate=3600',
       },
     ];
-    const staticPublicRoutes = ['/', '/book-request', '/refund-policy', '/privacy', '/support'].map(
+    const staticPublicRoutes = ['/', '/refund-policy', '/privacy', '/support'].map(
       (source) => ({ source, headers: publicCacheHeaders })
     );
     const privateNoStoreHeaders = [
       { key: 'Cache-Control', value: 'private, no-store, no-cache, must-revalidate' },
     ];
-    const privateRoutes = ['/dashboard/:path*', '/api/:path*', '/auth/:path*'].map((source) => ({
+    const privateRoutes = ['/dashboard/:path*', '/api/:path*', '/auth/:path*', '/book-request'].map((source) => ({
       source,
       headers: privateNoStoreHeaders,
     }));
