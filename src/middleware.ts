@@ -37,6 +37,8 @@ export function middleware(request: NextRequest) {
           request.nextUrl.pathname === '/api/bookstore/admin/interest')) ||
       (request.method === 'POST' &&
       (request.nextUrl.pathname === '/api/video/upload-url' ||
+        request.nextUrl.pathname === '/api/video/playback-token' ||
+        request.nextUrl.pathname === '/api/video/progress' ||
         request.nextUrl.pathname === '/api/launch-controls' ||
         request.nextUrl.pathname === '/api/bookstore/upload-asset' ||
         request.nextUrl.pathname === '/api/bookstore/checkout' ||
@@ -54,6 +56,8 @@ export function middleware(request: NextRequest) {
         request.nextUrl.pathname === '/api/syllabus/availability')) ||
       (request.method === 'GET' &&
         (request.nextUrl.pathname === '/api/video/storage-usage' ||
+          request.nextUrl.pathname === '/api/video/progress' ||
+          request.nextUrl.pathname === '/api/cutover/pilot-status' ||
           request.nextUrl.pathname === '/api/launch-controls' ||
           request.nextUrl.pathname === '/api/bookstore/books' ||
           request.nextUrl.pathname === '/api/bookstore/orders' ||
@@ -106,5 +110,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icons/|bird-icon.png).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icons/|bird-icon.png|header-logo.png).*)'],
 };

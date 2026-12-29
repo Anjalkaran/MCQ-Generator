@@ -41,6 +41,7 @@ export function LoginForm() {
   });
 
   const handleGoogleLogin = async () => {
+    form.clearErrors();
     setIsLoading(true);
     const auth = getFirebaseAuth();
     const db = getFirebaseDb();
