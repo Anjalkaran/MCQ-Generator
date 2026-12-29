@@ -73,15 +73,34 @@ const nextConfig = {
     return config;
   },
   async headers() {
+    const publicCacheHeaders = [
+      {
+        key: 'Cache-Control',
+        value: 'public, s-maxage=300, stale-while-revalidate=3600',
+      },
+    ];
+    const staticPublicRoutes = ['/', '/refund-policy', '/privacy', '/support'].map(
+      (source) => ({ source, headers: publicCacheHeaders })
+    );
+    const privateNoStoreHeaders = [
+      { key: 'Cache-Control', value: 'private, no-store, no-cache, must-revalidate' },
+    ];
+    const privateRoutes = ['/dashboard/:path*', '/api/:path*', '/auth/:path*', '/book-request'].map((source) => ({
+      source,
+      headers: privateNoStoreHeaders,
+    }));
+
     if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
       return [
         {
           source: '/:path*',
           headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
         },
+        ...staticPublicRoutes,
+        ...privateRoutes,
       ];
     }
-    return [];
+    return [...staticPublicRoutes, ...privateRoutes];
   },
   async rewrites() {
     return [
