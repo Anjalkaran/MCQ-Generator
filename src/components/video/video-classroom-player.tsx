@@ -207,6 +207,7 @@ export function VideoClassroomPlayer({
             seconds,
             completed,
             progressPct,
+            clientUpdatedAtMs: now,
             language: activeLanguage,
             examCategory: lessonExams[0] || userData?.examCategory || 'MTS',
             title: lesson.title,
